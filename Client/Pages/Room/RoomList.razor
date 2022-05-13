@@ -1,0 +1,53 @@
+﻿@page "/roomlist"
+@using StudentsDistribution.Shared
+@using System.Diagnostics
+@inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
+
+
+<h1>Room Detail</h1>
+<div>
+    <a href="/addroom">
+        <RadzenButton Text="Add New Room" Icon="add_circle_outline" ButtonStyle="ButtonStyle.Secondary" />
+    </a>
+
+    @if (roomList != null)
+    {
+        <RadzenDataGrid AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="5" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
+                    Data="@roomList" TItem="RoomViewModel" ColumnWidth="300px" LogicalFilterOperator="LogicalFilterOperator.Or">
+            <Columns>
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Room Number" Frozen="true" Width="140px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity" Title="Room Capacity" Width="140px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Room Full" Width="200px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions">
+                    <Template Context="data">
+                        <RadzenButton Text="Edit Room" Click="args=>onEdit(data)" ButtonStyle="ButtonStyle.Secondary" />
+                        <RadzenButton Text="Delete Room" Click="args=>onDelete(data)" ButtonStyle="ButtonStyle.Secondary" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    }
+</div>
+@code {
+    List<RoomViewModel> roomList = new();
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _httpClient.GetAsync("api/room");
+        response.EnsureSuccessStatusCode();
+        roomList = await response.Content.ReadFromJsonAsync<List<RoomViewModel>>();
+    }
+
+    protected void onEdit(RoomViewModel room)
+    {
+        string redirectUrl = "/editRoom/" + room.Id;
+        NavigationManager.NavigateTo(redirectUrl);
+
+    }
+    protected void onDelete(RoomViewModel room)
+    {
+        string redirectUrl = "/deleteRoom/" + room.Id;
+        NavigationManager.NavigateTo(redirectUrl);
+
+    }
+}

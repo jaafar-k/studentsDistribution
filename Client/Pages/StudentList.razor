@@ -1,0 +1,51 @@
+﻿@page "/studentlist"
+@using StudentsDistribution.Shared
+@using System.Diagnostics
+@inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
+
+
+<h1>Student Details</h1>
+<div>
+    <a href="/addroom">
+        <RadzenButton Text="Add New Room" Icon="add_circle_outline" ButtonStyle="ButtonStyle.Secondary" />
+    </a>
+    @if (studentList is not null)
+    {
+        <RadzenDataGrid AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="10" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
+                    Data="@studentList" TItem="StudentViewModel" ColumnWidth="300px" LogicalFilterOperator="LogicalFilterOperator.Or">
+            <Columns>
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Student Name" Frozen="true" Width="140px" />
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Student Language" Width="140px" />
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Id" Title="Actions">
+                    <Template Context="data">
+                        <RadzenButton Text="Edit Student" Click="args=>onEdit(data)" ButtonStyle="ButtonStyle.Secondary" />
+                        <RadzenButton Text="Delete Student" Click="args=>onDelete(data)" ButtonStyle="ButtonStyle.Secondary" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    }
+</div>
+@code {
+    List<StudentViewModel> studentList = new();
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _httpClient.GetAsync("api/student");
+        response.EnsureSuccessStatusCode();
+        studentList = await response.Content.ReadFromJsonAsync<List<StudentViewModel>>();
+    }
+
+    protected void onEdit(StudentViewModel student)
+    {
+        string redirectUrl = "/editRoom/" + student.Id;
+        NavigationManager.NavigateTo(redirectUrl);
+
+    }
+    protected void onDelete(StudentViewModel student)
+    {
+        string redirectUrl = "/deleteRoom/" + student.Id;
+        NavigationManager.NavigateTo(redirectUrl);
+
+    }
+}

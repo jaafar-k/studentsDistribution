@@ -1,0 +1,55 @@
+﻿@page "/editroom/{Id}"
+@using StudentsDistribution.Shared
+
+@inject HttpClient Http
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JsRuntime
+
+<h2>Edit Room</h2>
+<div class="row">
+    <div class="col-md-6">
+        <div class="form-group">
+            <label for="Number"> Room Number</label>
+            <input form="Number" class="form-control" @bind="@room.Number" />
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="form-group">
+            <label for="Capacity"> Capacity</label>
+            <input form="Capacity" type="number" min="0" max="99999" class="form-control" @bind="@room.Capacity" />
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="form-group">
+            <input type="button" class="btn btn-primary" @onclick="@Save" value="Save" />
+            <input type="button" class="btn" @onclick="@Cancel" value="Cancel" />
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter]
+    public string Id{ get; set; }
+    RoomViewModel room= new();
+    protected override async Task OnInitializedAsync()
+    {
+        room = await Http.GetFromJsonAsync<RoomViewModel>("api/room/" + Id);
+    }
+    protected async Task Save()
+    {
+        var response = await Http.PutAsJsonAsync("api/room/" + Id, @room);
+        bool roomResponse = await response.Content.ReadFromJsonAsync<bool>();
+        if (roomResponse)
+        {
+            NavigationManager.NavigateTo("roomlist");
+        }
+
+    }
+    void Cancel()
+    {
+        NavigationManager.NavigateTo("roomlist");
+    }
+
+}

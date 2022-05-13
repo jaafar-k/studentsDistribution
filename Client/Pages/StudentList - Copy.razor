@@ -1,0 +1,56 @@
+﻿@page "/students2"
+@using StudentsDistribution.Shared
+@using System.Diagnostics
+@inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
+
+<h1>DataGrid Master Detail Hierarchy</h1>
+
+<p>This page demonstrates how to use templates to create a Radzen Blazor DataGrid hierarchy.</p>
+
+<RadzenDataGrid @ref="grid" AllowFiltering="true" AllowPaging="true" PageSize="10" AllowSorting="true" ExpandMode="DataGridExpandMode.Single"
+                Data="@studentList" TItem="StudentViewModel">
+    <Template Context="student">
+        <RadzenTabs>
+            <Tabs>
+                <RadzenTabsItem Text="Subjects">
+                    <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@student.Subjects" TItem="SubjectViewModel">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Name" Title="Name" />
+                            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Language" Title="Language" />
+                        </Columns>
+                    </RadzenDataGrid>
+                </RadzenTabsItem>
+            </Tabs>
+        </RadzenTabs>
+    </Template>
+    <Columns>
+        <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Student Name" Frozen="true" Width="140px" />
+        <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Student Language" Width="140px" />
+    </Columns>
+</RadzenDataGrid>
+@code {
+    List<StudentViewModel> studentList = new();
+
+    //IEnumerable<Order> orders;
+    RadzenDataGrid<StudentViewModel> grid;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _httpClient.GetAsync("api/student");
+        response.EnsureSuccessStatusCode();
+        studentList = await response.Content.ReadFromJsonAsync<List<StudentViewModel>>();
+    }
+
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            grid.ExpandRow(studentList.FirstOrDefault());
+            StateHasChanged();
+        }
+
+        base.OnAfterRender(firstRender);
+    }
+}

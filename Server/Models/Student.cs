@@ -1,0 +1,20 @@
+﻿namespace StudentsDistribution.Server.Models
+{
+    public class Student
+    {
+        public int Id { get; set; }
+        public string Name { get; set; } = "UnKnown";
+        public string Language { get; set; }
+        public List<Subject> Subjects { get; set; } = new();
+        public Student()
+        {
+
+        }
+        public Student(string name, string language)
+        {
+            Name = name;
+            Language = language;
+        }
+    }
+}
+
