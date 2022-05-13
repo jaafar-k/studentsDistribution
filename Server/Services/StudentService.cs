@@ -19,7 +19,7 @@ namespace StudentsDistribution.Server.Services
             _subjects = _context.Subjects;
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
         }
-        public IEnumerable<Student> GetAll() => _students.Include(s=>s.Subjects).AsEnumerable();
+        public IEnumerable<Student> GetAll() => _students.Include(s => s.Subjects).AsEnumerable();
         public async Task<Student> AddStudentAsync(Student student)
         {
             await _students.AddAsync(student);
@@ -52,6 +52,8 @@ namespace StudentsDistribution.Server.Services
                 string semester;
                 string language;
                 string subMajor;
+                List<Student> students = new();
+                List<Subject> subjects = new();
                 foreach (ExcelWorksheet sheet in package.Workbook.Worksheets)
                 {
                     Regex languageRegex = new(@"(?<=\().+?(?=\))");
@@ -69,26 +71,32 @@ namespace StudentsDistribution.Server.Services
                         Regex numberRegex = new(@"\d+");
                         string letterAddress = letterRegex.Match(cell.Address).Value;
                         string NumberAddress = numberRegex.Match(cell.Address).Value;
-                        if (NumberAddress == "1")
-                            await AddSubjectAsync(new(letterAddress, cell.Value.ToString(), language, semester));
-                        else
+                        if (cell.Value is not null)
                         {
-                            if (cell.Value is not null)
+                            string strundentName = cell.Value.ToString().Trim();
+                            if (NumberAddress == "1")
+                                subjects.Add(new(letterAddress, strundentName, language, semester));
+                            else
                             {
-                                Student student = await _students.SingleOrDefaultAsync(s => s.Name == cell.Value.ToString());
+                                Student student =  students.Find(s => s.Name == strundentName);
                                 if (student is null)
                                 {
-                                    student = new(cell.Value.ToString(), language);
-                                    await AddStudentAsync(student);
+                                    student = new(strundentName, language);
+                                    students.Add(student);
                                 }
-                                var subject = await _subjects.SingleOrDefaultAsync(s => s.Address == letterAddress && s.Semester == semester && s.Language == language);
-                                await UpdateStudentSubjectsAsync(student, subject);
-                                await UpdateSubjectStudentsAsync(student, subject);
+                                var subject = subjects.Find(s => s.Address == letterAddress && s.Semester == semester && s.Language == language);
+                                students.Find(s => s == student).Subjects.Add(subject);
+                                subjects.Find(s => s == subject).Students.Add(student);
+                                //await UpdateStudentSubjectsAsync(student, subject);
+                                //await UpdateSubjectStudentsAsync(student, subject);
                             }
                         }
                     }
 
                 }
+                await _students.AddRangeAsync(students);
+                await _subjects.AddRangeAsync(subjects);
+                await _context.SaveChangesAsync();
 
             }
         }
