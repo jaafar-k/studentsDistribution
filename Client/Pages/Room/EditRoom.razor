@@ -43,13 +43,13 @@
         bool roomResponse = await response.Content.ReadFromJsonAsync<bool>();
         if (roomResponse)
         {
-            NavigationManager.NavigateTo("roomlist");
+            NavigationManager.NavigateTo("rooms");
         }
 
     }
     void Cancel()
     {
-        NavigationManager.NavigateTo("roomlist");
+        NavigationManager.NavigateTo("rooms");
     }
 
 }

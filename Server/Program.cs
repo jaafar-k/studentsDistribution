@@ -10,6 +10,7 @@ builder.Services.AddRazorPages();
 
 // For entity Framework
 builder.Services.AddDbContext<AppDbContext>();
+builder.Services.AddHostedService<AppInitializer>();
 builder.Services.AddServices();
 
 var app = builder.Build();

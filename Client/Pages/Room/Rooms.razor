@@ -1,28 +1,37 @@
-﻿@page "/roomlist"
+﻿@page "/rooms"
 @using StudentsDistribution.Shared
 @using System.Diagnostics
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
 
 
-<h1>Room Detail</h1>
+<h1>Rooms</h1>
 <div>
     <a href="/addroom">
-        <RadzenButton Text="Add New Room" Icon="add_circle_outline" ButtonStyle="ButtonStyle.Secondary" />
-    </a>
+        <RadzenButton Text="New Room" Icon="add_circle_outline" ButtonStyle="ButtonStyle.Primary" />
+    </a> <br /> <br />
+    
+    @if(roomList.Count == 0)
+    {
+        <div class="d-flex justify-content-center align-content-center">
+            <div class="spinner-border m-1" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
 
-    @if (roomList != null)
+    @if (roomList is not null)
     {
         <RadzenDataGrid AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="5" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
                     Data="@roomList" TItem="RoomViewModel" ColumnWidth="300px" LogicalFilterOperator="LogicalFilterOperator.Or">
             <Columns>
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Room Number" Frozen="true" Width="140px" />
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity" Title="Room Capacity" Width="140px" />
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Room Full" Width="200px" />
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions">
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Room Number" Frozen="true" Width="200px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity" Title="Room Capacity" Width="200px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Full" Width="100px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions" Width="50px" Filterable=false Sortable=false>
                     <Template Context="data">
-                        <RadzenButton Text="Edit Room" Click="args=>onEdit(data)" ButtonStyle="ButtonStyle.Secondary" />
-                        <RadzenButton Text="Delete Room" Click="args=>onDelete(data)" ButtonStyle="ButtonStyle.Secondary" />
+                        <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary"/>
+                        <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>

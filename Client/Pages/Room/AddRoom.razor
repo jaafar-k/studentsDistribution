@@ -41,13 +41,13 @@
         RoomViewModel roomResponse = await response.Content.ReadFromJsonAsync<RoomViewModel>();
         if (roomResponse?.Capacity > 0)
         {
-            NavigationManager.NavigateTo("roomlist");
+            NavigationManager.NavigateTo("rooms");
         }
 
     }
     void Cancel()
     {
-        NavigationManager.NavigateTo("roomlist");
+        NavigationManager.NavigateTo("rooms");
     }
 
 }

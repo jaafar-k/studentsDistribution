@@ -7,6 +7,7 @@
             services.AddScoped<RoomService>();
             services.AddScoped<StudentService>();
             services.AddScoped<SubjectService>();
+            services.AddScoped<FileService>();
             return services;
         }
     }

@@ -1,0 +1,139 @@
+﻿@page "/students"
+@using StudentsDistribution.Shared
+@using System.Diagnostics
+@using System.Net.Http.Headers
+@inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
+
+
+<h1>Students</h1>
+<div>
+    <h2></h2>
+    <InputFile OnChange="@AddStudentsFromExcel" multiple class="btn">
+        <span class="oi oi-file" aria-hidden="true"></span> Add From Excel
+    </InputFile>
+    (Up to @maxAllowedFiles files) <br /> <br />
+
+    @if(studentList.Count == 0)
+    {
+        <div class="d-flex justify-content-center align-content-center">
+            <div class="spinner-border m-1" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+
+    @if (studentList is not null)
+    {
+        <RadzenDataGrid AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="10" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
+                    Data="@studentList" TItem="StudentViewModel" ColumnWidth="300px" LogicalFilterOperator="LogicalFilterOperator.Or">
+            <Columns>
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen="true" Width="200px" />
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
+                    <Template Context="data">
+                        <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
+                        <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+        </RadzenDataGrid>
+    }
+</div>
+@code {
+    int maxAllowedFiles = 3;
+    long maxFileSize = 1024 * 1024 * 15;
+    bool upload = false;
+    bool shouldRender = false;
+    List<string> fileNames = new();
+    List<UploadResult> uploadResults = new();
+    List<StudentViewModel> studentList = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _httpClient.GetAsync("api/student");
+        response.EnsureSuccessStatusCode();
+        studentList = await response.Content.ReadFromJsonAsync<List<StudentViewModel>>();
+    }
+
+    protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
+    {
+        var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles));
+        if (upload)
+        {
+            var response = await _httpClient.PostAsync("api/student", content);
+            var newUploads = await response.Content.ReadFromJsonAsync<IList<UploadResult>>();
+            if (newUploads is not null)
+                uploadResults = uploadResults.Concat(newUploads).ToList();
+        }
+        shouldRender = true;
+    }
+
+    private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files)
+    {
+        var content = new MultipartFormDataContent();
+
+        foreach (var file in files)
+        {
+            if (uploadResults.SingleOrDefault(u => u.FileName == file.Name) is null)
+            {
+                try
+                {
+                    var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+                    fileNames.Add(file.Name);
+
+                    content.Add(
+                        content: fileContent,
+                        name: "\"files\"",
+                        fileName: file.Name
+                    );
+
+                    upload = true;
+                }
+                catch (Exception ex)
+                {
+                    uploadResults.Add(
+                        new()
+                            {
+                                FileName = file.Name,
+                                Uploaded = false,
+                                ErrorMessage = "Erro uploading file: " + ex.Message
+                            }
+                    );
+                }
+            }
+        }
+
+        return content;
+    }
+
+    private static bool IsUploaded(IList<UploadResult> uploadResults,
+        string? fileName, out UploadResult result)
+    {
+        result = uploadResults.SingleOrDefault(f => f.FileName == fileName) ?? new();
+
+        if (!result.Uploaded)
+        {
+            result.ErrorMessage = "Error uploading file";
+        }
+
+        return result.Uploaded;
+    }
+
+    protected void onEdit(StudentViewModel student)
+    {
+        string redirectUrl = "/editRoom/" + student.Id;
+        NavigationManager.NavigateTo(redirectUrl);
+
+    }
+    protected void onDelete(StudentViewModel student)
+    {
+        string redirectUrl = "/deleteRoom/" + student.Id;
+        NavigationManager.NavigateTo(redirectUrl);
+
+    }
+}

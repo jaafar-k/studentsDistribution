@@ -6,52 +6,11 @@
     </div>
 
     <main>
-        <div>
-            <RadzenCard class="pb-4">
-                <RadzenBreadCrumb>
-                    <Template Context="item">
-                        <RadzenBadge Text="@item.Text" IsPill="true" />
-                    </Template>
-                    <ChildContent>
-                        @if (currentPageCrumb is not null)
-                        {
-                            @foreach (var uriPiece in currentPageCrumb)
-                            {
-                                <RadzenBreadCrumbItem Path="@("/"+uriPiece)" Text="@(uriPiece)" />
-                            }
-                        }
-                    </ChildContent>
-                </RadzenBreadCrumb>
-            </RadzenCard>
-        </div>
-
         <article class="content px-4">
             @Body
         </article>
     </main>
 </div>
 @code {
-    private List<string> currentPageCrumb;
-
-    protected override void OnInitialized()
-    {
-        NavigationManager.LocationChanged += getCrumb;
-    }
-    private void getCrumb(object sender, LocationChangedEventArgs e)
-    {
-        string uri = NavigationManager.Uri;
-        var uriPieces = uri.Split('/');
-        if (uri is not null)
-        {
-            currentPageCrumb = uriPieces.Length > 2 ? splitUri(uriPieces) : new();
-        }
-    }
-    private List<string> splitUri(string[] uri)
-    {
-        List<string> tempList = new();
-        foreach (string uriPiece in uri)
-            tempList.Add(uriPiece);
-        tempList.RemoveRange(0, 3);
-        return tempList;
-    }
+    protected override void OnInitialized() { }
 }

@@ -9,8 +9,7 @@
 
 <p>
     <label>
-        Upload up to @maxAllowedFiles files:
-        <InputFile OnChange="@OnInputFileChange" multiple />
+        Home
     </label>
 </p>
 
@@ -35,7 +34,7 @@
                         {
                             <span>
                                 There was an error uploading the file
-                                (Error: @result.ErrorCode).
+                                (Error: @result.ErrorMessage).
                             </span>
                         }
                     </li>
@@ -89,7 +88,7 @@
                         new()
                         {
                             FileName = file.Name, 
-                            ErrorCode = 6, 
+                            ErrorMessage = "Error uploading file", 
                             Uploaded = false
                         });
                 }
@@ -119,7 +118,7 @@
 
         if (!result.Uploaded)
         {
-            result.ErrorCode = 5;
+            result.ErrorMessage = "Error uploading file";
         }
 
         return result.Uploaded;

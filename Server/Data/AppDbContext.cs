@@ -17,11 +17,6 @@ namespace StudentsDistribution.Server.Data
             DbPath = Path.Join(path, "studentsDistribution.db");
         }
         protected override void OnConfiguring(DbContextOptionsBuilder options)
-       => options.UseSqlite($"Data Source={DbPath}");
-        //protected override void OnModelCreating(ModelBuilder modelBuilder)
-        //{
-
-        //    modelBuilder.ApplyConfigurationsFromAssembly(typeof(EntityConfigurations.RoomConfiguration).Assembly);
-        //}
+            => options.UseSqlite($"Data Source={DbPath}");
     }
 }

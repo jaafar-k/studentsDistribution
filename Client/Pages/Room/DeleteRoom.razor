@@ -50,13 +50,13 @@
         bool deleteResponse = await response.Content.ReadFromJsonAsync<bool>();
         if (deleteResponse)
         {
-            NavigationManager.NavigateTo("roomlist");
+            NavigationManager.NavigateTo("rooms");
         }
 
     }
     void Cancel()
     {
-        NavigationManager.NavigateTo("roomlist");
+        NavigationManager.NavigateTo("rooms");
     }
 
 }
