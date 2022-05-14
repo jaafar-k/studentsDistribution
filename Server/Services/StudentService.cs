@@ -76,34 +76,49 @@ namespace StudentsDistribution.Server.Services
 
             foreach (var sheet in sheets)
             {
-                semester = sheet.Name.Split('(')[0];
-                language = languageRegex.Match(sheet.Name).Value;
-                subMajor = semester.ToLower() == "s6" ? subMajorRegex.Match(sheet.Name).Value : "NA";
-                
+                semester = sheet.Name.Split('(')[0].Trim();
+                language = languageRegex.Match(sheet.Name).Value.Trim();
+                subMajor = semester.ToLower() == "s6" ? subMajorRegex.Match(sheet.Name).Value.Trim() : "NA";
+
                 foreach (var cell in sheet.Cells)
                 {
                     letterAddress = letterRegex.Match(cell.Address).Value;
                     numberAddress = numberRegex.Match(cell.Address).Value;
                     if (cell.Value is not null)
                     {
-                        string strundentName = cell.Value.ToString().Trim();
+                        string cellValue = cell.Value.ToString().Trim();
                         if (numberAddress == "1")
-                            subjects.Add(new(letterAddress, strundentName, language, semester));
+                        {
+                            var firstLanguageSubject = subjects.SingleOrDefault(s => s.Semester == semester && s.Address == letterAddress);
+                            if (firstLanguageSubject is null)
+                            {
+                                Subject subject = new()
+                                {
+                                    Address = letterAddress,
+                                    Semester = semester
+                                };
+                                _ = language == "EN" ? subject.EnglishName = cellValue : subject.FrenchName = cellValue;
+                                subjects.Add(subject);
+                            }
+                            else
+                            {
+                                _ = string.IsNullOrEmpty(firstLanguageSubject.EnglishName) ? firstLanguageSubject.EnglishName = cellValue : firstLanguageSubject.FrenchName = cellValue;
+                            }
+                        }
                         else
                         {
                             var student = students
-                                .SingleOrDefault(s => s.Name == strundentName);
+                                .SingleOrDefault(s => s.Name == cellValue);
 
                             if (student is null)
                             {
-                                student = new(strundentName, language);
+                                student = new(cellValue, language);
                                 students.Add(student);
                             }
 
                             var subject = subjects
-                                .SingleOrDefault(s => s.Address == letterAddress 
-                                            && s.Semester == semester 
-                                            && s.Language == language);
+                                .SingleOrDefault(s => s.Address == letterAddress
+                                            && s.Semester == semester);
                             students.SingleOrDefault(s => s == student).Subjects.Add(subject);
                             subjects.SingleOrDefault(s => s == subject).Students.Add(student);
                         }

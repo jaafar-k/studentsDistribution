@@ -13,7 +13,7 @@ namespace StudentsDistribution.Server.Services
             _context = context;
             _rooms = _context.Rooms;
         }
-        public IEnumerable<Room> GetAll() => _rooms.AsEnumerable();
+        public IEnumerable<Room> GetAll() => _rooms.Include(r=>r.Subject).Include(r=>r.Students).AsEnumerable();
         public async Task<Room> GetByNumber(ushort number, CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.Number == number, cancellationToken);
         public async Task<Room> GetById(int id, CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.Id== id, cancellationToken);
         public async Task<Room> GetByCapacity(ushort capacity, CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.Capacity == capacity, cancellationToken);

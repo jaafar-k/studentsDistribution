@@ -9,12 +9,12 @@
 <h1>Students</h1>
 <div>
     <h2></h2>
-    <InputFile OnChange="@AddStudentsFromExcel" multiple class="btn">
+    <InputFile OnChange="@AddStudentsFromExcel" multiple >
         <span class="oi oi-file" aria-hidden="true"></span> Add From Excel
     </InputFile>
     (Up to @maxAllowedFiles files) <br /> <br />
 
-    @if(studentList.Count == 0)
+    @if (isLoading)
     {
         <div class="d-flex justify-content-center align-content-center">
             <div class="spinner-border m-1" role="status">
@@ -23,15 +23,36 @@
         </div>
     }
 
-    @if (studentList is not null)
+    @if (!isLoading)
     {
-        <RadzenDataGrid AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="10" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
-                    Data="@studentList" TItem="StudentViewModel" ColumnWidth="300px" LogicalFilterOperator="LogicalFilterOperator.Or">
+        <RadzenDataGrid @ref="grid" AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Simple" AllowSorting="true" PageSize="10" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true" ExpandMode="DataGridExpandMode.Multiple"
+                    Data="@studentList" TItem="StudentViewModel" ColumnWidth="300px">
+            <Template Context="student">
+                <RadzenTabs>
+                    <Tabs>
+                        <RadzenTabsItem Text="Subjects">
+                            <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@student.Subjects" TItem="SubjectViewModel">
+                                <Columns>
+                                    @if(student.Language == "EN")
+                                    {
+                                        <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name" />
+                                    }
+                                    </Columns>
+                            </RadzenDataGrid>
+                        </RadzenTabsItem>
+                    </Tabs>
+                </RadzenTabs>
+            </Template>
             <Columns>
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen="true" Width="200px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
                     <Template Context="data">
+
                         <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
                         <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />
                     </Template>
@@ -48,13 +69,15 @@
     List<string> fileNames = new();
     List<UploadResult> uploadResults = new();
     List<StudentViewModel> studentList = new();
-
+    bool isLoading = true;
+    RadzenDataGrid<StudentViewModel> grid = new();
 
     protected override async Task OnInitializedAsync()
     {
         var response = await _httpClient.GetAsync("api/student");
         response.EnsureSuccessStatusCode();
         studentList = await response.Content.ReadFromJsonAsync<List<StudentViewModel>>();
+        isLoading = false;
     }
 
     protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
@@ -135,5 +158,17 @@
         string redirectUrl = "/deleteRoom/" + student.Id;
         NavigationManager.NavigateTo(redirectUrl);
 
+    }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            
+            grid.ExpandRow(studentList.FirstOrDefault());
+            StateHasChanged();
+        }
+
+        base.OnAfterRender(firstRender);
+        
     }
 }

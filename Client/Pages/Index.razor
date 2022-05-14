@@ -1,131 +1,71 @@
 ﻿@page "/"
-@using System.Linq
-@using System.Net.Http.Headers
-@using Microsoft.Extensions.Logging
 @using StudentsDistribution.Shared
 @inject HttpClient Http
 
-<h1>Upload Files</h1>
+<RadzenButton Click="args=>distribute(1)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
 
-<p>
-    <label>
-        Home
-    </label>
-</p>
+<div class="bg-success">You can set an item limit on a dropzone.</div>
 
-@if (files.Count > 0)
-{
-    <div class="card">
-        <div class="card-body">
-            <ul>
-                @foreach (var file in files)
-                {
-                    <li>
-                        File: @file.Name
-                        <br>
-                        @if (FileUpload(uploadResults, file.Name,
-                           out var result))
-                        {
-                            <span>
-                                Stored File Name: @result.StoredFileName
-                            </span>
-                        }
-                        else
-                        {
-                            <span>
-                                There was an error uploading the file
-                                (Error: @result.ErrorMessage).
-                            </span>
-                        }
-                    </li>
-                }
-            </ul>
+<hr />
+
+<div class="bg-light">First Dropzone:</div>
+
+    <Dropzone Items="MyFirstList">
+        <div class="mt-2" style="border: 2px solid blue">
+            @context.Title
         </div>
-    </div>
-}
+    </Dropzone>
+
+<hr />
+
+<div class="bg-light">Second Dropzone: (max items 2)</div>
+
+
+    <Dropzone Items="MySecondList" MaxItems="2" TItem="TodoItem" OnItemDropRejectedByMaxItemLimit="@((i)=>lastRejected = i)">
+        <div style="height:100px">
+
+        <div style="border: 2px solid black">
+            @context.Title
+        </div>
+        </div>
+    </Dropzone>
+
+
+<hr />
+
+
+<hr />
 
 @code {
-    private List<File> files = new();
-    private List<UploadResult> uploadResults = new();
-    private int maxAllowedFiles = 3;
-    private bool shouldRender;
 
-    protected override bool ShouldRender() => shouldRender;
+    
+    private TodoItem lastRejected { get; set; }
 
-    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    public List<TodoItem> MyFirstList = new List<TodoItem>()
+{
+            new TodoItem(){Title = "Item 1"},
+            new TodoItem(){Title = "Item 2"},
+            new TodoItem(){Title = "Item 3"},
+            new TodoItem(){Title = "Item 4"},
+            new TodoItem(){Title = "Item 5"},
+    };
+
+    public List<TodoItem> MySecondList = new List<TodoItem>()
+{
+            new TodoItem(){Title = "Item 6"},
+            new TodoItem(){Title = "Item 7"},
+    };
+    protected override async Task OnInitializedAsync()
     {
-        shouldRender = false;
-        long maxFileSize = 1024 * 1024 * 15;
-        var upload = false;
-
-        using var content = new MultipartFormDataContent();
-
-        foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
-        {
-            if (uploadResults.SingleOrDefault(
-                f => f.FileName == file.Name) is null)
-            {
-                try
-                {
-                    var fileContent = 
-                        new StreamContent(file.OpenReadStream(maxFileSize));
-
-                    fileContent.Headers.ContentType = 
-                        new MediaTypeHeaderValue(file.ContentType);
-
-                    files.Add(new() { Name = file.Name });
-
-                    content.Add(
-                        content: fileContent,
-                        name: "\"files\"",
-                        fileName: file.Name);
-
-                    upload = true;
-                }
-                catch (Exception ex)
-                {
-                    uploadResults.Add(
-                        new()
-                        {
-                            FileName = file.Name, 
-                            ErrorMessage = "Error uploading file", 
-                            Uploaded = false
-                        });
-                }
-            }
-        }
-
-        if (upload)
-        {
-            var response = await Http.PostAsync("api/student", content);
-
-            var newUploadResults = await response.Content
-                .ReadFromJsonAsync<IList<UploadResult>>();
-
-            if (newUploadResults is not null)
-            {
-                uploadResults = uploadResults.Concat(newUploadResults).ToList();
-            }
-        }
-
-        shouldRender = true;
     }
-
-    private static bool FileUpload(IList<UploadResult> uploadResults,
-        string? fileName, out UploadResult result)
+    protected async Task distribute(int id)
     {
-        result = uploadResults.SingleOrDefault(f => f.FileName == fileName) ?? new();
-
-        if (!result.Uploaded)
-        {
-            result.ErrorMessage = "Error uploading file";
-        }
-
-        return result.Uploaded;
+        var response = await Http.GetAsync("api/Home/" + id);
     }
-
-    private class File
+      public class TodoItem
     {
-        public string? Name { get; set; }
+        public string Title { get; set; }
+        public bool IsDone { get; set; }
+        public bool IsNew { get; set; }
     }
 }

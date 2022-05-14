@@ -1,12 +1,17 @@
-﻿namespace StudentsDistribution.Server.Models
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace StudentsDistribution.Server.Models
 {
     public class Room
     {
+        [Key]
         public int Id { get; set; }
         public ushort Number { get; set; }
         public ushort Capacity { get; set; }
-        public bool IsFull { get { try { return !(Students.Count < Capacity); } catch(Exception e) { return false; } } }
-        public ICollection<Student>? Students { get; set; } = null;
+        public int StudentCount => Students.Count;
+        public bool IsFull => !(Students.Count < Capacity);
+        public Subject? Subject { get; set; }
+        public ICollection<Student>? Students { get; set; } = new List<Student>();
         public Room()
         {
 

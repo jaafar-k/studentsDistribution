@@ -29,7 +29,12 @@ namespace StudentsDistribution.Server.Migrations
                     b.Property<ushort>("Number")
                         .HasColumnType("INTEGER");
 
+                    b.Property<int?>("Subjectid")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("Subjectid");
 
                     b.ToTable("Rooms");
                 });
@@ -68,11 +73,11 @@ namespace StudentsDistribution.Server.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Language")
+                    b.Property<string>("EnglishName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Name")
+                    b.Property<string>("FrenchName")
                         .IsRequired()
                         .HasColumnType("TEXT");
 
@@ -100,11 +105,22 @@ namespace StudentsDistribution.Server.Migrations
                     b.ToTable("StudentSubject");
                 });
 
+            modelBuilder.Entity("StudentsDistribution.Server.Models.Room", b =>
+                {
+                    b.HasOne("StudentsDistribution.Server.Models.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("Subjectid");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("StudentsDistribution.Server.Models.Student", b =>
                 {
-                    b.HasOne("StudentsDistribution.Server.Models.Room", null)
+                    b.HasOne("StudentsDistribution.Server.Models.Room", "Room")
                         .WithMany("Students")
                         .HasForeignKey("RoomId");
+
+                    b.Navigation("Room");
                 });
 
             modelBuilder.Entity("StudentSubject", b =>
