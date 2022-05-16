@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Models;
+using System.Threading;
 
 namespace StudentsDistribution.Server.Services
 {
@@ -18,9 +19,15 @@ namespace StudentsDistribution.Server.Services
             _rooms = context.Rooms;
         }
 
-        public async Task Distrubute(int subjectId)
+        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken)
         {
-            Subject subject = _subjects.Include(s => s.Students).SingleOrDefault(s => s.id == subjectId);
+            return await _subjects.Include(s => s.Students).ToListAsync(cancellationToken);
+}
+
+        public async Task DistrubuteAsync(int subjectId, CancellationToken cancellationToken)
+        {
+            Subject subject = await _subjects.Include(s => s.Students)
+                .SingleOrDefaultAsync(s => s.id == subjectId, cancellationToken);
             List<Student> students = subject.Students.FindAll(s => s.Room is null);
             foreach (Room room in _rooms)
             {
@@ -43,7 +50,7 @@ namespace StudentsDistribution.Server.Services
 
                 room.Subject = subject;
             }
-            await _context.SaveChangesAsync();
+            await _context.SaveChangesAsync(cancellationToken);
         }
     }
 

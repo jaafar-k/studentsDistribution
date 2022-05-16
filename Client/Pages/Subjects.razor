@@ -1,0 +1,77 @@
+﻿@page "/subjects"
+@using System.Diagnostics
+@using System.Net.Http.Headers
+@inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
+
+
+<h3>Subjects</h3>
+<br />
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-content-center">
+        <div class="spinner-border m-1" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+
+@if (!isLoading)
+{
+    <RadzenDataGrid @ref="grid" AllowFiltering="true" AllowColumnResize="true"  FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="10" AllowPaging="true"  PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true" ExpandMode="DataGridExpandMode.Multiple"
+                Data="@subjectList" TItem="SubjectViewModel" ColumnWidth="300px">
+        <Template Context="subject">
+            <RadzenTabs>
+                <Tabs>
+                    <RadzenTabsItem Text="Students">
+                        <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@subject.Students" TItem="StudentViewModel">
+                            <Columns>
+                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" />
+                                @*<RadzenDataGridColumn TItem="StudentViewModel" Property="Room.Number" Title="Room" />*@
+                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" />
+                            </Columns>
+                        </RadzenDataGrid>
+                    </RadzenTabsItem>
+                </Tabs>
+            </RadzenTabs>
+        </Template>
+        <Columns>
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen="true" Width="200px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen="true" Width="200px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
+            @*<RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
+        <Template Context="data">
+        <RadzenButton Click="args => distribute(data)" Icon="line_style" ButtonStyle="ButtonStyle.Primary" />
+        </Template>
+        </RadzenDataGridColumn>*@
+        </Columns>
+    </RadzenDataGrid>
+}
+
+@code {
+    bool isLoading = true;
+    List<SubjectViewModel> subjectList = new();
+    RadzenDataGrid<SubjectViewModel> grid = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _httpClient.GetAsync("api/subject");
+        response.EnsureSuccessStatusCode();
+        subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
+        isLoading = false;
+    }
+    protected async Task distribute(int id)
+    {
+        var response = await _httpClient.GetAsync("api/subject/" + id);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            grid.ExpandRow(subjectList.FirstOrDefault());
+            StateHasChanged();
+        }
+        base.OnAfterRender(firstRender);
+    }
+}

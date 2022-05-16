@@ -43,13 +43,21 @@
             <Columns>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Room Number" Frozen="true" Width="200px" />
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity" Title="Room Capacity" Width="200px" />
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Full" Width="100px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Full" Width="50px" />
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Subject" Title="Subject" Width="50px" Filterable=false Sortable=false>
                     <Template Context="room">
-                        <RadzenLabel Text="@room.Subject.EnglishName"/>
+                        @if (room.Subject is not null)
+                        {
+                            <RadzenLabel Text="@room.Subject.EnglishName" /> <br />
+                            <RadzenLabel Text="@room.Subject.FrenchName" />
+                        }
+                        else
+                        {
+                            <RadzenLabel Text="None" />
+                        }
                     </Template>
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions" Width="50px" Filterable=false Sortable=false>
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions" Width="100px" Filterable=false Sortable=false>
                     <Template Context="data">
                         <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
                         <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />

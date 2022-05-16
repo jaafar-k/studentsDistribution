@@ -2,7 +2,7 @@
 {
     public class SubjectViewModel
     {
-        public int id { get; set; }
+        public int Id { get; set; }
         public string Address { get; set; }
         public string EnglishName { get; set; }
         public string FrenchName { get; set; }

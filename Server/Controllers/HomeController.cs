@@ -10,18 +10,5 @@ namespace StudentsDistribution.Server.Controllers
     {
         private readonly SubjectService _subjects;
         public HomeController(SubjectService subject) => _subjects = subject;
-
-        //[HttpGet]
-        //public IEnumerable<Room> GetAll()
-        //{
-        //    _subjects.Distrubute();
-        //}
-
-        [HttpGet("{id}")]
-        public async Task DistributeStudents(int id)
-        {
-            await _subjects.Distrubute(id);
-        }
-
     }
 }
