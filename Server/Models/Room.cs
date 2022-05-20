@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace StudentsDistribution.Server.Models
 {
@@ -12,10 +13,8 @@ namespace StudentsDistribution.Server.Models
         public bool IsFull => !(Students.Count < Capacity);
         public Subject? Subject { get; set; }
         public ICollection<Student>? Students { get; set; } = new List<Student>();
-        public Room()
-        {
-
-        }
+        
+        public Room() { }
         public Room(ushort number, ushort capacity)
         {
             Number = number;

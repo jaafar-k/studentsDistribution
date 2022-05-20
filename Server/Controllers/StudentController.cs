@@ -23,8 +23,8 @@ namespace StudentsDistribution.Server.Controllers
         }
 
         [HttpGet]
-        public IEnumerable<Student> GetAll()
-            => _students.GetAll();
+        public async Task<IEnumerable<Student>> GetAllAsync()
+            => await _students.GetAllAsync();
 
         [HttpPost]
         public async Task<ActionResult<IList<UploadResult>>> AddFromExcel(

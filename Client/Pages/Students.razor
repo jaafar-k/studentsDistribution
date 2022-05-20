@@ -9,7 +9,7 @@
 <h1>Students</h1>
 <div>
     <h2></h2>
-    <InputFile OnChange="@AddStudentsFromExcel" multiple >
+    <InputFile OnChange="@AddStudentsFromExcel" multiple>
         <span class="oi oi-file" aria-hidden="true"></span> Add From Excel
     </InputFile>
     (Up to @maxAllowedFiles files) <br /> <br />
@@ -33,7 +33,7 @@
                         <RadzenTabsItem Text="Subjects">
                             <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@student.Subjects" TItem="SubjectViewModel">
                                 <Columns>
-                                    @if(student.Language == "EN")
+                                    @if (student.Language == "EN")
                                     {
                                         <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name" />
                                     }
@@ -41,7 +41,7 @@
                                     {
                                         <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name" />
                                     }
-                                    </Columns>
+                                </Columns>
                             </RadzenDataGrid>
                         </RadzenTabsItem>
                     </Tabs>
@@ -50,13 +50,25 @@
             <Columns>
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen="true" Width="200px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
-                <RadzenDataGridColumn TItem="StudentViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
-                    <Template Context="data">
-
-                        <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
-                        <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Room" Title="Room" Width="50px">
+                    <Template Context="student">
+                        @if (@student.Room is not null)
+                        {
+                            <RadzenLabel Text="@student.Room.Number.ToString()" />
+                        }
+                        else
+                        {
+                            <RadzenLabel Text="None" />
+                        }
                     </Template>
                 </RadzenDataGridColumn>
+                @*<RadzenDataGridColumn TItem="StudentViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
+            <Template Context="data">
+
+            <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
+            <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />
+            </Template>
+            </RadzenDataGridColumn>*@
             </Columns>
         </RadzenDataGrid>
     }
@@ -163,12 +175,12 @@
     {
         if (firstRender)
         {
-            
+
             grid.ExpandRow(studentList.FirstOrDefault());
             StateHasChanged();
         }
 
         base.OnAfterRender(firstRender);
-        
+
     }
 }

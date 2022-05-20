@@ -3,6 +3,7 @@ using OfficeOpenXml;
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Shared;
+using System.Collections.ObjectModel;
 using System.Text.RegularExpressions;
 
 namespace StudentsDistribution.Server.Services
@@ -13,16 +14,33 @@ namespace StudentsDistribution.Server.Services
         private readonly AppDbContext _context;
         private readonly DbSet<Student> _students;
         private readonly DbSet<Subject> _subjects;
+        private readonly DbSet<Room> _rooms;
+
 
         public StudentService(AppDbContext context)
         {
             _context = context;
             _students = _context.Students;
             _subjects = _context.Subjects;
+            _rooms = _context.Rooms;
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
         }
-        public IEnumerable<Student> GetAll()
-            => _students.Include(s => s.Subjects).AsEnumerable();
+        public async Task<IEnumerable<Student>> GetAllAsync()
+        {
+            var students = _students.AsNoTracking().AsQueryable();
+            await students.ForEachAsync(async s =>
+            {
+                s.Subjects = _subjects.Where(subject => subject.Students.Contains(s)).ToList();
+                s.Room = await _rooms.FirstOrDefaultAsync(r => r.Students.Contains(s));
+            });
+            return students;
+        }
+
+        public IEnumerable<Student> GetByRoom(Room room)
+            => _students.Where(s => s.Room == room).AsEnumerable();
+
+        public IList<Student> GetBySubject(Subject subject)
+            => _students.Where(s => s.Subjects.Contains(subject)).ToList();
 
         public async Task AddFromFiles(IList<UploadResult> files)
         {

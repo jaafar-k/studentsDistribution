@@ -12,7 +12,7 @@ namespace StudentsDistribution.Server.Controllers
         public RoomController(RoomService rooms) => _rooms = rooms;
 
         [HttpGet]
-        public IEnumerable<Room> GetAll() => _rooms.GetAll();
+        public async Task<IEnumerable<Room>> GetAllAsync() => await _rooms.GetAllAsync();
 
         [HttpGet("{id}")]
         public async Task<Room> GetEmptyRoom(int id, CancellationToken cancellationToken)

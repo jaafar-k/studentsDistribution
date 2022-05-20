@@ -7,5 +7,7 @@
         public string EnglishName { get; set; }
         public string FrenchName { get; set; }
         public string Semester { get; set; }
+        public IList<StudentViewModel> Students { get; set; }
+        public IList<RoomViewModel> Rooms { get; set; }
     }
 }

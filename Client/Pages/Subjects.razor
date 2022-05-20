@@ -1,4 +1,5 @@
 ﻿@page "/subjects"
+@using StudentsDistribution.Shared
 @using System.Diagnostics
 @using System.Net.Http.Headers
 @inject HttpClient _httpClient
@@ -7,6 +8,7 @@
 
 <h3>Subjects</h3>
 <br />
+<hr />
 @if (isLoading)
 {
     <div class="d-flex justify-content-center align-content-center">
@@ -18,7 +20,7 @@
 
 @if (!isLoading)
 {
-    <RadzenDataGrid @ref="grid" AllowFiltering="true" AllowColumnResize="true"  FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="10" AllowPaging="true"  PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true" ExpandMode="DataGridExpandMode.Multiple"
+    <RadzenDataGrid @ref="grid" AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="8" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true" ExpandMode="DataGridExpandMode.Multiple"
                 Data="@subjectList" TItem="SubjectViewModel" ColumnWidth="300px">
         <Template Context="subject">
             <RadzenTabs>
@@ -26,9 +28,20 @@
                     <RadzenTabsItem Text="Students">
                         <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@subject.Students" TItem="StudentViewModel">
                             <Columns>
-                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" />
-                                @*<RadzenDataGridColumn TItem="StudentViewModel" Property="Room.Number" Title="Room" />*@
-                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" />
+                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Width="200px" />
+                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Room" Title="Room" Width="50px">
+                                    <Template Context="student">
+                                        @if (@student.Room is not null)
+                                        {
+                                            <RadzenLabel Text="@student.Room.Number.ToString()" />
+                                        }
+                                        else
+                                        {
+                                            <RadzenLabel Text="None" />
+                                        }
+                                    </Template>
+                                </RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
                             </Columns>
                         </RadzenDataGrid>
                     </RadzenTabsItem>
@@ -39,11 +52,11 @@
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen="true" Width="200px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen="true" Width="200px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
-            @*<RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
-        <Template Context="data">
-        <RadzenButton Click="args => distribute(data)" Icon="line_style" ButtonStyle="ButtonStyle.Primary" />
-        </Template>
-        </RadzenDataGridColumn>*@
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
+                <Template Context="subject">
+                    <RadzenButton Click="args => distribute(subject.Id)" ButtonStyle="ButtonStyle.Primary" />
+                </Template>
+            </RadzenDataGridColumn>
         </Columns>
     </RadzenDataGrid>
 }
