@@ -8,7 +8,7 @@
     <div class="row row-cols-5 g-3">
         @foreach(var student in students)
         {
-            <div draggable="true" class="box col">@student.Name</div>
+            <div draggable="true" class="box col">@student.Name (@student.Language)</div>
             <div draggable="true" class="box col"></div>
         }
     </div>
