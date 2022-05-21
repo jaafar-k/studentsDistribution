@@ -30,7 +30,7 @@ namespace StudentsDistribution.Server.Services
         }
 
         public async Task<Room> GetByNumber(ushort number, CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.Number == number, cancellationToken);
-        public async Task<Room> GetById(int id, CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.Id== id, cancellationToken);
+        public async Task<Room> GetById(int id, CancellationToken cancellationToken) => await _rooms.Include(r=>r.Students).Include(r=>r.Subject).SingleOrDefaultAsync(r => r.Id== id, cancellationToken);
         public async Task<Room> GetByCapacity(ushort capacity, CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.Capacity == capacity, cancellationToken);
         public async Task<Room> GetEmptyRoom(CancellationToken cancellationToken) => await _rooms.SingleOrDefaultAsync(r => r.IsFull, cancellationToken);
         public async Task<Room> AddRoomAsync(Room room, CancellationToken cancellationToken)

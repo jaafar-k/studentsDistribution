@@ -59,7 +59,19 @@
         item.addEventListener('dragleave', handleDragLeave, false);
         item.addEventListener('drop', handleDrop, false);
         item.addEventListener('dragend', handleDragEnd, false);
-        console.log(item)
     });
     console.log("Nigger")
+}
+function printDiv() {
+    var divContents = document.getElementById("PrintDiv").innerHTML;
+    var a = window.open('', '', 'height=500, width=500');
+    a.document.write('<html>');
+    a.document.write('<link href="css/bootstrap/bootstrap.min.css" rel="stylesheet" />');
+    a.document.write('<link href="css/app.css" rel="stylesheet" />');
+
+    a.document.write('<body class="container"> <br>');
+    a.document.write(divContents);
+    a.document.write('<script src="js/print.js"></script>');
+    a.document.write('<script>document.onload=makeDraggable()</script>');
+    a.document.write('</body></html>');
 }

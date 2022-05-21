@@ -15,7 +15,7 @@ namespace StudentsDistribution.Server.Controllers
         public async Task<IEnumerable<Room>> GetAllAsync() => await _rooms.GetAllAsync();
 
         [HttpGet("{id}")]
-        public async Task<Room> GetEmptyRoom(int id, CancellationToken cancellationToken)
+        public async Task<Room> GetById(int id, CancellationToken cancellationToken)
         {
             return await _rooms.GetById(id, cancellationToken);
         }
