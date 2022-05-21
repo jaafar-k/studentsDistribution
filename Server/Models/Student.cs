@@ -9,7 +9,9 @@ namespace StudentsDistribution.Server.Models
         public int Id { get; set; }
         public string Name { get; set; } = "UnKnown";
         public string Language { get; set; }
+        [JsonIgnore]
         public Room? Room { get; set; }
+        [JsonIgnore]
         public List<Subject> Subjects { get; set; } = new();
         public Student()
         {

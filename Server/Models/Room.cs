@@ -5,7 +5,6 @@ namespace StudentsDistribution.Server.Models
 {
     public class Room
     {
-        [Key]
         public int Id { get; set; }
         public ushort Number { get; set; }
         public ushort Capacity { get; set; }
@@ -15,10 +14,5 @@ namespace StudentsDistribution.Server.Models
         public ICollection<Student>? Students { get; set; } = new List<Student>();
         
         public Room() { }
-        public Room(ushort number, ushort capacity)
-        {
-            Number = number;
-            Capacity = capacity;
-        }
     }
 }

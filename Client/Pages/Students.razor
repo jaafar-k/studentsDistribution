@@ -103,6 +103,8 @@
                 uploadResults = uploadResults.Concat(newUploads).ToList();
         }
         shouldRender = true;
+        NavigationManager.NavigateTo("students");
+
     }
 
     private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files)

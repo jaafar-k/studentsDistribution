@@ -9,6 +9,6 @@ namespace StudentsDistribution.Shared
         public int StudentCount => Students.Count;
         public bool IsFull => !(Students.Count < Capacity);
         public SubjectViewModel? Subject { get; set; }
-        public List<StudentViewModel> Students { get; set; }
+        public List<StudentViewModel>? Students { get; set; } = new();
     }
 }

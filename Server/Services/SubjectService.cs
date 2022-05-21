@@ -1,8 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Models;
-using System.Collections.ObjectModel;
-using System.Threading;
+using StudentsDistribution.Shared.Exeptions;
 
 namespace StudentsDistribution.Server.Services
 {
@@ -23,16 +22,7 @@ namespace StudentsDistribution.Server.Services
             _students = context.Students;
         }
 
-        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken)
-        {
-            var subjects = _subjects.AsNoTracking().AsQueryable();
-            await subjects.ForEachAsync(s =>
-            {
-                s.Students = _students.Where(student => student.Subjects.Contains(s)).ToList();
-                s.Rooms = _rooms.Where(room => room.Subject == s).ToList();
-            }, cancellationToken);
-            return subjects.ToList();
-        }
+        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken) => await _subjects.Include(s => s.Students).ToListAsync(cancellationToken);
 
         public IList<Subject> GetByStudent(Student student)
         {
@@ -42,30 +32,41 @@ namespace StudentsDistribution.Server.Services
 
         public async Task DistrubuteAsync(int subjectId, CancellationToken cancellationToken)
         {
-            Subject subject = await _subjects.Include(s => s.Students)
+            Subject subject = await _subjects.Include(s => s.Students).ThenInclude(s => s.Room)
                 .SingleOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
             List<Student> students = subject.Students.FindAll(s => s.Room is null);
-            foreach (Room room in _rooms)
-            {
-                if (room.Subject is null)
+            List<Room> emptyRooms = await _rooms.Include(r => r.Students).Where(r => r.Subject == null).ToListAsync(cancellationToken: cancellationToken);
+            if (emptyRooms.Count == 0)
+                throw new NoEmptyRoomsExeption();
+            var emptyRoomsCapacity = emptyRooms.Sum(r => r.Capacity);
+            var studentsCount = subject.Students.Count;
+            double studentsToRoomRatio = (double)studentsCount / (double)emptyRoomsCapacity;
+            if (studentsToRoomRatio <= 1.1&&studentsToRoomRatio >1)
+                throw new NotEnoughCapacityExeption(studentsCount - emptyRoomsCapacity);
+            else if (studentsToRoomRatio > 1.1)
+                throw new NoEmptyRoomsExeption();
+            if (studentsToRoomRatio <= 1)
+                foreach (Room room in _rooms)
                 {
-                    room.Subject = subject;
-                    if (students.Count > 0)
-                        foreach (Student student in students)
-                        {
-                            if (!room.IsFull)
+                    if (room.Subject is null)
+                    {
+                        room.Subject = subject;
+                        if (students.Count > 0)
+                            foreach (Student student in students)
                             {
-                                if (student.Room is null)
+                                if (!room.IsFull)
                                 {
-                                    student.Room = room;
-                                    room.Students.Add(student);
+                                    if (student.Room is null)
+                                    {
+                                        student.Room = room;
+                                        room.Students.Add(student);
+                                    }
                                 }
                             }
-                        }
-                }
+                    }
 
-                room.Subject = subject;
-            }
+                    room.Subject = subject;
+                }
             await _context.SaveChangesAsync(cancellationToken);
         }
     }

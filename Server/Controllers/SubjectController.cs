@@ -25,9 +25,9 @@ namespace StudentsDistribution.Server.Controllers
         }
 
         [HttpGet("{id}")]
-        public async Task DistributeStudents(int subjectId, CancellationToken cancellationToken)
+        public async Task DistributeStudents(int id, CancellationToken cancellationToken)
         {
-            await _subjects.DistrubuteAsync(subjectId, cancellationToken);
+            await _subjects.DistrubuteAsync(id, cancellationToken);
         }
     }
 }

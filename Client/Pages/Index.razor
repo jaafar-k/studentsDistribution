@@ -1,71 +1,21 @@
 ﻿@page "/"
 @using StudentsDistribution.Shared
+@inject IJSRuntime js
 @inject HttpClient Http
-
-<RadzenButton Click="args=>distribute(1)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
-
-<div class="bg-success">You can set an item limit on a dropzone.</div>
-
-<hr />
-
-<div class="bg-light">First Dropzone:</div>
-
-    <Dropzone Items="MyFirstList">
-        <div class="mt-2" style="border: 2px solid blue">
-            @context.Title
-        </div>
-    </Dropzone>
-
-<hr />
-
-<div class="bg-light">Second Dropzone: (max items 2)</div>
-
-
-    <Dropzone Items="MySecondList" MaxItems="2" TItem="TodoItem" OnItemDropRejectedByMaxItemLimit="@((i)=>lastRejected = i)">
-        <div style="height:100px">
-
-        <div style="border: 2px solid black">
-            @context.Title
-        </div>
-        </div>
-    </Dropzone>
-
-
-<hr />
-
-
-<hr />
-
+<div class="container">
+    <div class="row row-cols-3 g-3">
+        <div draggable="true" class="box col">A</div>
+        <div draggable="true" class="box col">B</div>
+        <div draggable="true" class="box col">C</div>
+        <div draggable="true" class="box col">D</div>
+        <div draggable="true" class="box col">E</div>
+        <div draggable="true" class="box col">F</div>
+        <div draggable="true" class="box col">G</div>
+    </div>
+</div>
 @code {
-
-    
-    private TodoItem lastRejected { get; set; }
-
-    public List<TodoItem> MyFirstList = new List<TodoItem>()
-{
-            new TodoItem(){Title = "Item 1"},
-            new TodoItem(){Title = "Item 2"},
-            new TodoItem(){Title = "Item 3"},
-            new TodoItem(){Title = "Item 4"},
-            new TodoItem(){Title = "Item 5"},
-    };
-
-    public List<TodoItem> MySecondList = new List<TodoItem>()
-{
-            new TodoItem(){Title = "Item 6"},
-            new TodoItem(){Title = "Item 7"},
-    };
-    protected override async Task OnInitializedAsync()
+    protected async override void OnAfterRender(bool firstRender)
     {
-    }
-    protected async Task distribute(int id)
-    {
-        var response = await Http.GetAsync("api/Home/" + id);
-    }
-      public class TodoItem
-    {
-        public string Title { get; set; }
-        public bool IsDone { get; set; }
-        public bool IsNew { get; set; }
+        await js.InvokeAsync<string>("makeDraggable");
     }
 }
