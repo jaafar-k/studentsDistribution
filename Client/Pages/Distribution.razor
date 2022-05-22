@@ -1,7 +1,7 @@
 ﻿@page "/distribution/{Id}"
-
-@inject HttpClient _httpClient
+@using StudentsDistribution.Shared
 @inject IJSRuntime js
+@inject HttpClient _httpClient
 
 <h3>Distribution</h3>
 <div id="PrintDiv" class="container">
@@ -19,7 +19,6 @@
 @code {
     [Parameter]
     public string Id { get; set; }
-
     List<StudentViewModel> students = new();
     string subject;
     protected async override Task OnInitializedAsync()
