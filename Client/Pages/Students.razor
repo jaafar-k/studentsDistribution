@@ -62,18 +62,13 @@
                         }
                     </Template>
                 </RadzenDataGridColumn>
-                @*<RadzenDataGridColumn TItem="StudentViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
-            <Template Context="data">
-
-            <RadzenButton Click="args=>onEdit(data)" Icon="edit" ButtonStyle="ButtonStyle.Secondary" />
-            <RadzenButton Click="args=>onDelete(data)" Icon="delete" ButtonStyle="ButtonStyle.Danger" />
-            </Template>
-            </RadzenDataGridColumn>*@
             </Columns>
         </RadzenDataGrid>
     }
 </div>
 @code {
+    bool isLoading = true;
+
     int maxAllowedFiles = 3;
     long maxFileSize = 1024 * 1024 * 15;
     bool upload = false;
@@ -81,7 +76,6 @@
     List<string> fileNames = new();
     List<UploadResult> uploadResults = new();
     List<StudentViewModel> studentList = new();
-    bool isLoading = true;
     RadzenDataGrid<StudentViewModel> grid = new();
 
     protected override async Task OnInitializedAsync()
@@ -94,7 +88,7 @@
 
     protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
     {
-        var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles));
+        var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles), maxFileSize);
         if (upload)
         {
             var response = await _httpClient.PostAsync("api/student", content);
@@ -107,7 +101,7 @@
 
     }
 
-    private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files)
+    private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files, long maxFileSize)
     {
         var content = new MultipartFormDataContent();
 
@@ -161,18 +155,6 @@
         return result.Uploaded;
     }
 
-    protected void onEdit(StudentViewModel student)
-    {
-        string redirectUrl = "/editRoom/" + student.Id;
-        NavigationManager.NavigateTo(redirectUrl);
-
-    }
-    protected void onDelete(StudentViewModel student)
-    {
-        string redirectUrl = "/deleteRoom/" + student.Id;
-        NavigationManager.NavigateTo(redirectUrl);
-
-    }
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender)

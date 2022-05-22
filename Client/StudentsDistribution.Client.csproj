@@ -7,6 +7,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
+	  <Content Remove="Pages\Distribution.razor" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<PackageReference Include="blazor-dragdrop" Version="2.4.0" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="6.0.4" />
 		<PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="6.0.4" PrivateAssets="all" />
@@ -18,5 +22,17 @@
 	</ItemGroup>
 
 	<ProjectExtensions><VisualStudio><UserProperties properties_4launchsettings_1json__JsonSchema="" /></VisualStudio></ProjectExtensions>
+
+	<ItemGroup>
+	  <UpToDateCheckInput Remove="Pages\Distribution.razor" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <_ContentIncludedByDefault Remove="Pages\Distribution.razor" />
+	</ItemGroup>
+
+	<ItemGroup>
+	  <None Include="Pages\Distribution.razor" />
+	</ItemGroup>
 
 </Project>

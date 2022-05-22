@@ -12,7 +12,7 @@
         <RadzenButton Text="New Room" Icon="add_circle_outline" ButtonStyle="ButtonStyle.Primary" />
     </a> <br /> <br />
 
-    @if (roomList.Count == 0)
+    @if (isLoading)
     {
         <div class="d-flex justify-content-center align-content-center">
             <div class="spinner-border m-1" role="status">
@@ -21,7 +21,7 @@
         </div>
     }
 
-    @if (roomList is not null)
+    @if (!isLoading)
     {
         <RadzenDataGrid AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="5" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
                     Data="@roomList" TItem="RoomViewModel" ColumnWidth="300px" ExpandMode="DataGridExpandMode.Multiple">
@@ -68,12 +68,15 @@
     }
 </div>
 @code {
+    bool isLoading = true;
+
     List<RoomViewModel> roomList = new();
     protected override async Task OnInitializedAsync()
     {
         var response = await _httpClient.GetAsync("api/room");
         response.EnsureSuccessStatusCode();
         roomList = await response.Content.ReadFromJsonAsync<List<RoomViewModel>>();
+        isLoading = false;
     }
 
     protected async Task onDelete(RoomViewModel room)

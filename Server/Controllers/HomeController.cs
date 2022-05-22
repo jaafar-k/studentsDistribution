@@ -8,7 +8,6 @@ namespace StudentsDistribution.Server.Controllers
     [ApiController]
     public class HomeController : ControllerBase
     {
-        private readonly SubjectService _subjects;
-        public HomeController(SubjectService subject) => _subjects = subject;
+        
     }
 }
