@@ -35,8 +35,13 @@
         }
 
         if (dragSrcEl != this) {
+            console.log("before: src: " + dragSrcEl.innerHTML + " this:" + this.innerHTML)
+
             dragSrcEl.innerHTML = this.innerHTML;
             this.innerHTML = e.dataTransfer.getData('text/html');
+
+            console.log("after: src" + dragSrcEl.innerHTML + " this:" + this.innerHTML + " dataTransfer:" + e.dataTransfer.getData('text/html'))
+
         }
 
         return false;
@@ -60,18 +65,17 @@
         item.addEventListener('drop', handleDrop, false);
         item.addEventListener('dragend', handleDragEnd, false);
     });
-    console.log("Nigger")
 }
 function printDiv() {
     var divContents = document.getElementById("PrintDiv").innerHTML;
     var a = window.open('', '', 'height=500, width=500');
     a.document.write('<html>');
-    a.document.write('<link href="css/bootstrap/bootstrap.min.css" rel="stylesheet" />');
-    a.document.write('<link href="css/app.css" rel="stylesheet" />');
+    a.document.write('<link href="../../css/bootstrap/bootstrap.min.css" rel="stylesheet" />');
+    a.document.write('<link href="../../css/app.css" rel="stylesheet" />');
 
     a.document.write('<body class="container"> <br>');
     a.document.write(divContents);
-    a.document.write('<script src="js/print.js"></script>');
+    a.document.write('<script src="../../js/app.js"></script>');
     a.document.write('<script>document.onload=makeDraggable()</script>');
     a.document.write('</body></html>');
 }

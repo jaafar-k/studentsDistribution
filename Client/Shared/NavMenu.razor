@@ -1,9 +1,12 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿<div class="top-row ps-1 navbar navbar-dark">
     <div class="container-fluid">
         <button title="Navigation menu" class="navbar-toggler" @onclick="ToggleNavMenu">
             <span class="navbar-toggler-icon oi oi-list" aria-hidden="true"></span>
         </button>
-        <a class="navbar-brand" href="">Students Distribution</a>
+        <a class="navbar-brand" href="">
+            <img alt="LU" src="/logo.jpg" style="width: 20%;"/>
+            <p style="font-size: 12px; display:inline">Students Distribution</p>
+        </a>
     </div>
 </div>
 
@@ -15,6 +18,11 @@
             </NavLink>
         </div>
         <div class="nav-item px-3">
+            <NavLink class="nav-link" href="Subjects">
+                <span class="oi oi-list" aria-hidden="true"></span> Subjects
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
             <NavLink class="nav-link" href="Rooms">
                 <span class="oi oi-list-rich" aria-hidden="true"></span> Rooms
             </NavLink>
@@ -22,11 +30,6 @@
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Students">
                 <span class="oi oi-person" aria-hidden="true"></span> Students
-            </NavLink>
-        </div>
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Subjects">
-                <span class="oi oi-list" aria-hidden="true"></span> Subjects
             </NavLink>
         </div>
     </nav>

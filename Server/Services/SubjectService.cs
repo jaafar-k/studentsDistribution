@@ -36,8 +36,7 @@ namespace StudentsDistribution.Server.Services
         {
             Subject subject = await _subjects.Include(s => s.Students).ThenInclude(s => s.Room)
                 .SingleOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
-            List<Student> students = subject.Students.FindAll(s => s.Room is null);
-            List<Room> emptyRooms = await _rooms.Include(r => r.Students).Where(r => r.Subject == null).ToListAsync(cancellationToken: cancellationToken);
+            List<Room> emptyRooms = await _rooms.Include(r => r.Subject).Include(r => r.Students).Where(r => r.Subject == null).ToListAsync(cancellationToken: cancellationToken);
             if (emptyRooms.Count == 0)
                 throw new NoEmptyRoomsExeption();
             var emptyRoomsCapacity = emptyRooms.Sum(r => r.Capacity);
@@ -48,12 +47,15 @@ namespace StudentsDistribution.Server.Services
             else if (studentsToRoomRatio > 1.1)
                 throw new NoEmptyRoomsExeption();
             if (studentsToRoomRatio <= 1)
-                foreach (Room room in _rooms)
+                foreach (Room room in emptyRooms)
                 {
+                    var students = subject.Students.FindAll(s => s.Room is null);
                     if (room.Subject is null)
                     {
-                        room.Subject = subject;
                         if (students.Count > 0)
+                        {
+                            room.Subject = subject;
+
                             foreach (Student student in students)
                             {
                                 if (!room.IsFull)
@@ -65,15 +67,21 @@ namespace StudentsDistribution.Server.Services
                                     }
                                 }
                             }
+                        }
                     }
-
-                    room.Subject = subject;
                 }
             await _context.SaveChangesAsync(cancellationToken);
         }
 
         public async Task AddFromFiles(IList<UploadResult> files)
         {
+            _subjects.RemoveRange(_subjects.ToList());
+            _students.RemoveRange(_students.ToList());
+            await _rooms.ForEachAsync(r =>
+            {
+                r.Students.Clear();
+                r.Subject = null;
+            });
             foreach (var file in files)
             {
                 if (!string.IsNullOrEmpty(file.Path))
@@ -126,7 +134,10 @@ namespace StudentsDistribution.Server.Services
                             }
                             else
                             {
-                                _ = string.IsNullOrEmpty(firstLanguageSubject.EnglishName) ? firstLanguageSubject.EnglishName = cellValue : firstLanguageSubject.FrenchName = cellValue;
+                                _ = string.IsNullOrEmpty
+                                    (firstLanguageSubject.EnglishName) ?
+                                    firstLanguageSubject.EnglishName = cellValue :
+                                    firstLanguageSubject.FrenchName = cellValue;
                             }
                         }
                         else

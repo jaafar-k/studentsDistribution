@@ -1,0 +1,190 @@
+﻿@page "/rooms"
+@using StudentsDistribution.Shared
+@using System.Diagnostics
+@inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
+@inject DialogService DialogService
+
+
+<h1>Rooms</h1>
+<div>
+    <RadzenButton Click="args => onAdd()" Text="New Room" Icon="add_circle_outline"
+                  ButtonStyle="ButtonStyle.Primary" />
+    <br /> <br />
+
+    @if (isLoading)
+    {
+        <div class="d-flex justify-content-center align-content-center">
+            <div class="spinner-border m-1" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    }
+
+    @if (!isLoading)
+    {
+        <RadzenDataGrid Data="@roomList" TItem="RoomViewModel" @ref="roomGrid"
+                    AllowFiltering AllowColumnResize FilterMode="FilterMode.Advanced"
+                    AllowSorting PageSize="10" AllowPaging
+                    PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
+                    EditMode="DataGridEditMode.Single" ColumnWidth="300px"
+                    ExpandMode="DataGridExpandMode.Multiple">
+            <Columns>
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Number"
+                                  Frozen="true" Width="200px">
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity"
+                                  Title="Capacity" Width="200px">
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Full"
+                                  Width="50px" />
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Subject" Title="Subject"
+                                  Width="50px" Filterable=false Sortable=false>
+                    <Template Context="room">
+                        @if (room.Subject is not null)
+                        {
+                            <RadzenLabel Text="@room.Subject.EnglishName" /> <br />
+                            <RadzenLabel Text="@room.Subject.FrenchName" />
+                        }
+                        else
+                        {
+                            <RadzenLabel Text="None" />
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
+                                  Width="100px" Filterable=false Sortable=false>
+                    <Template Context="data">
+                        <RadzenButton Click="args => onEdit(data)" Icon="edit"
+                                  ButtonStyle="ButtonStyle.Secondary" />
+                        <RadzenButton Click="args => onDelete(data)" Icon="delete"
+                                  ButtonStyle="ButtonStyle.Danger" />
+                    </Template>
+                </RadzenDataGridColumn>
+            </Columns>
+            <Template Context="room">
+                <RadzenLabel Text="Students" />
+                <RadzenDataGrid Data="@room.Students" TItem="StudentViewModel"
+                            AllowFiltering AllowPaging AllowSorting>
+                    <Columns>
+                        <RadzenDataGridColumn TItem="StudentViewModel"
+                                          Property="Name" Title="Name" />
+                        <RadzenDataGridColumn TItem="StudentViewModel"
+                                          Property="Language" Title="Language" />
+                    </Columns>
+                </RadzenDataGrid>
+            </Template>
+        </RadzenDataGrid>
+    }
+</div>
+@code {
+    bool isLoading = true;
+
+    List<RoomViewModel> roomList = new();
+    RadzenDataGrid<RoomViewModel> roomGrid = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetRoomsAsync();
+        isLoading = false;
+    }
+
+    private async Task GetRoomsAsync()
+    {
+        var response = await _httpClient.GetAsync("api/room");
+        response.EnsureSuccessStatusCode();
+        roomList = await response.Content.ReadFromJsonAsync<List<RoomViewModel>>();
+    }
+
+    protected async Task onAdd()
+    {
+        RoomViewModel room = new();
+        var result = await DialogService.OpenAsync(
+        "New Room", ds =>
+    @<div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="Number"> Number</label>
+                    <input form="Number" @bind="@room.Number"
+                       type="number" min="0" max="99999" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="Capacity"> Capacity</label>
+                    <input @bind="@room.Capacity" form="Capacity"
+                       type="number" min="0" max="99999" class="form-control" />
+                </div>
+            </div>
+        </div>
+        <br />
+        <RadzenButton Text="Save" Click="() => ds.Close(true)"
+                  Style="margin-bottom: 10px; width: 150px" />
+        <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
+                  ButtonStyle="ButtonStyle.Secondary"
+                  Style="margin-bottom: 10px; width: 150px" />
+    </div>
+        );
+
+        if (result)
+        {
+            var response = await _httpClient.PostAsJsonAsync("api/Room", @room);
+            var roomResponse = await response.Content.ReadFromJsonAsync<RoomViewModel>();
+            roomList.Add(roomResponse);
+            await roomGrid.Reload();
+        }
+    }
+
+    protected async Task onDelete(RoomViewModel room)
+    {
+        var result = await DialogService.Confirm(
+    "Are you sure want to delete this?",
+    "Delete",
+    new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
+
+        if ((bool)result)
+        {
+            var response = await _httpClient.DeleteAsync("api/room/" + room.Id);
+            bool deleteResponse = await response.Content.ReadFromJsonAsync<bool>();
+            await GetRoomsAsync();
+        }
+    }
+    protected async void onEdit(RoomViewModel room)
+    {
+        var result = await DialogService.OpenAsync(
+        "Edit Room " + room.Number, ds =>
+    @<div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="Number"> Number</label>
+                    <input form="Number" @bind="@room.Number"
+                       type="number" min="0" max="999" class="form-control" />
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="Capacity"> Capacity</label>
+                    <input @bind="@room.Capacity" form="Capacity"
+                       type="number" min="0" max="999" class="form-control" />
+                </div>
+            </div>
+        </div> <br />
+        <RadzenButton Text="Save" Click="() => ds.Close(true)"
+                  Style="margin-bottom: 10px; width: 150px" />
+        <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
+                  ButtonStyle="ButtonStyle.Secondary"
+                  Style="margin-bottom: 10px; width: 150px" />
+    </div>);
+
+        if (result)
+        {
+            var response = await _httpClient.PutAsJsonAsync("api/room/", @room);
+            response.EnsureSuccessStatusCode();
+            bool roomResponse = await response.Content.ReadFromJsonAsync<bool>();
+            await roomGrid.Reload();
+        }
+    }
+}

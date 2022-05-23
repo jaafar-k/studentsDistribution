@@ -3,34 +3,53 @@
 @inject IJSRuntime js
 @inject HttpClient _httpClient
 
-<h3>Distribution</h3>
-<div id="PrintDiv" class="container">
-        <center><h1>@subject</h1></center>
-    <div class="row row-cols-5 g-3">
-        @foreach(var student in students)
-        {
-            <div draggable="true" class="box col">@student.Name</div>
-            <div draggable="true" class="box col"></div>
-        }
-    </div>
+<div class="d-flex justify-content-end">
+    <button class="btn btn-sm btn-primary rounded ms-2 d-inline oi oi-print " @onclick="Print"></button>
 </div>
-<button class="btn btn-primary" @onclick="PrintAsiento">Print</button>
 
+@if (students.Count > 0)
+{
+    <div id="PrintDiv" class="container mh-50">
+        <div class="d-flex flex-nowrap justify-content-between">
+            <p class="flex">Lebanese University<br />Faculty of Technology</p>
+            <input type="text" value="@DateTime.Today.ToLongDateString()" class="border-0" />
+        </div>
+        <div class="d-flex flex-nowrap justify-content-around">
+            <p class="flex">Subject: @subject<br />Room: @room.Number</p>
+            <p class="flex">
+                French: @students.Where(s => s.Language == "FR").Count()
+                <br />English: @students.Where(s => s.Language == "EN").Count()
+            </p>
+        </div>
+        <div class="mb-2 rounded" style="border: 2px solid #222; text-align: center;">Board</div>
+
+        <div class="row row-cols-5 g-1">
+            @foreach (var student in students)
+            {
+                <div draggable="true" class="box col">@student.Name (@student.Language)</div>
+                <div draggable="true" class="box col"></div>
+            }
+        </div>
+    </div>
+}
 @code {
     [Parameter]
     public string Id { get; set; }
+
     List<StudentViewModel> students = new();
+    RoomViewModel room;
     string subject;
+
     protected async override Task OnInitializedAsync()
     {
         var response = await _httpClient.GetAsync("api/room/" + Id);
         response.EnsureSuccessStatusCode();
-        RoomViewModel room = await response.Content.ReadFromJsonAsync<RoomViewModel>();
+        room = await response.Content.ReadFromJsonAsync<RoomViewModel>();
         students = room.Students;
         subject = room.Subject.EnglishName;
     }
 
-    public async Task PrintAsiento()
+    public async Task Print()
     {
         await js.InvokeVoidAsync("printDiv");
     }

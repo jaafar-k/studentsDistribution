@@ -27,12 +27,7 @@ namespace StudentsDistribution.Server.Services
         }
         public async Task<IEnumerable<Student>> GetAllAsync()
         {
-            var students = _students.AsNoTracking().AsQueryable();
-            await students.ForEachAsync(async s =>
-            {
-                s.Subjects = _subjects.Where(subject => subject.Students.Contains(s)).ToList();
-                s.Room = await _rooms.FirstOrDefaultAsync(r => r.Students.Contains(s));
-            });
+            var students = _students.Include(s => s.Room).AsNoTracking().AsQueryable();
             return students;
         }
 

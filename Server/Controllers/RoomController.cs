@@ -32,7 +32,7 @@ namespace StudentsDistribution.Server.Controllers
             await _rooms.DeleteAsync(id, cancellationToken); return true;
         }
 
-        [HttpPut("{id}")]
+        [HttpPut]
         public async Task<bool> UpdateRoom([FromBody] Room room, CancellationToken cancellationToken)
         {
             await _rooms.UpdateRoomAsync(room, cancellationToken); return true;

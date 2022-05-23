@@ -25,30 +25,28 @@
 
     @if (!isLoading)
     {
-        <RadzenDataGrid @ref="grid" AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="10" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true" ExpandMode="DataGridExpandMode.Multiple"
-                    Data="@studentList" TItem="StudentViewModel" ColumnWidth="300px">
-            <Template Context="student">
-                <RadzenTabs>
-                    <Tabs>
-                        <RadzenTabsItem Text="Subjects">
-                            <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@student.Subjects" TItem="SubjectViewModel">
-                                <Columns>
-                                    @if (student.Language == "EN")
-                                    {
-                                        <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name" />
-                                    }
-                                    else
-                                    {
-                                        <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name" />
-                                    }
-                                </Columns>
-                            </RadzenDataGrid>
-                        </RadzenTabsItem>
-                    </Tabs>
-                </RadzenTabs>
-            </Template>
+        <RadzenDataGrid @ref="grid" Data="@studentList" TItem="StudentViewModel"
+                    AllowFiltering AllowColumnResize AllowSorting AllowPaging
+                    FilterMode="FilterMode.Advanced" PageSize="10" ShowPagingSummary
+                    PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
+                    ExpandMode="DataGridExpandMode.Multiple">
+            @*<Template Context="student">
+                <RadzenLabel Text="Subjects" />
+                <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@student.Subjects" TItem="SubjectViewModel">
+                    <Columns>
+                        @if (student.Language == "EN")
+                        {
+                            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name" />
+                        }
+                        else
+                        {
+                            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name" />
+                        }
+                    </Columns>
+                </RadzenDataGrid>
+            </Template>*@
             <Columns>
-                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen="true" Width="200px" />
+                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen Width="200px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Room" Title="Room" Width="50px">
                     <Template Context="student">

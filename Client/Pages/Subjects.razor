@@ -7,8 +7,8 @@
 
 
 <h3>Subjects</h3>
-<br />
 <hr />
+<br />
 <InputFile OnChange="@AddStudentsFromExcel" multiple>
     <span class="oi oi-file" aria-hidden="true"></span> Add From Excel
 </InputFile>
@@ -26,14 +26,16 @@
 
 @if (!isLoading)
 {
-    <RadzenDataGrid @ref="grid" AllowFiltering="true" AllowColumnResize="true" FilterMode="FilterMode.Advanced" AllowSorting="true" PageSize="8" AllowPaging="true" PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true" ExpandMode="DataGridExpandMode.Multiple"
-                Data="@subjectList" TItem="SubjectViewModel" ColumnWidth="300px">
-
+    <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" 
+        AllowFiltering AllowColumnResize
+        FilterMode="FilterMode.Advanced" AllowSorting PageSize="8" AllowPaging
+        PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary
+        ExpandMode="DataGridExpandMode.Multiple" ColumnWidth="300px">
         <Columns>
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen="true" Width="200px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen="true" Width="200px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="175px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen Width="175px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="90px">
                 <Template Context="subject">
                     <RadzenButton Text="Distribute" Click="args => distribute(subject.Id)" ButtonStyle="ButtonStyle.Primary" />
                 </Template>
@@ -45,11 +47,13 @@
                     <RadzenTabsItem Text="Rooms">
                         <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@subject.Rooms" TItem="RoomViewModel">
                             <Columns>
-                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Width="50px" />
-                                <RadzenDataGridColumn TItem="RoomViewModel" Property="StudentCount" Width="50px" />
-                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="50px">
+                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number"
+                                    Title="Number" Width="50px" />
+                                <RadzenDataGridColumn TItem="RoomViewModel"
+                                    Property="StudentCount" Title="Students" Width="50px" />
+                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="100px">
                                     <Template Context="room">
-                                       <RadzenButton Text="Distribute" Click="args => viewDistribution(room.Id)" ButtonStyle="ButtonStyle.Primary" />
+                                       <RadzenButton Text="View Dsitribution" Click="args => viewDistribution(room.Id)" ButtonStyle="ButtonStyle.Primary" />
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
@@ -65,7 +69,7 @@
                         </RadzenDataGrid>
                     </RadzenTabsItem>
                     <RadzenTabsItem Text="Students">
-                        <RadzenDataGrid AllowFiltering="true" AllowPaging="true" AllowSorting="true" Data="@subject.Students" TItem="StudentViewModel">
+                        <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@subject.Students" TItem="StudentViewModel">
                             <Columns>
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Width="200px" />
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Room" Title="Room" Width="50px">
@@ -105,15 +109,16 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var response = await _httpClient.GetAsync("api/subject");
-        response.EnsureSuccessStatusCode();
-        subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
+        await GetSubjectsAsync();
         isLoading = false;
     }
+
     protected async Task distribute(int id)
     {
         var response = await _httpClient.GetAsync("api/subject/" + id);
         response.EnsureSuccessStatusCode();
+        await GetSubjectsAsync();
+        grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
     }
 
     protected void viewDistribution(int id)
@@ -143,6 +148,7 @@
                 uploadResults = uploadResults.Concat(newUploads).ToList();
         }
         shouldRender = true;
+        await GetSubjectsAsync();
         NavigationManager.NavigateTo("subjects");
     }
 
@@ -190,5 +196,12 @@
             result.ErrorMessage = "Error uploading file";
 
         return result.Uploaded;
+    }
+
+    private async Task GetSubjectsAsync()
+    {
+        var response = await _httpClient.GetAsync("api/subject");
+        response.EnsureSuccessStatusCode();
+        subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
     }
 }
