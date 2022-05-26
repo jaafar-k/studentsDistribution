@@ -36,22 +36,6 @@
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity"
                                   Title="Capacity" Width="200px">
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="IsFull" Title="Full"
-                                  Width="50px" />
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Subject" Title="Subject"
-                                  Width="50px" Filterable=false Sortable=false>
-                    <Template Context="room">
-                        @if (room.Subject is not null)
-                        {
-                            <RadzenLabel Text="@room.Subject.EnglishName" /> <br />
-                            <RadzenLabel Text="@room.Subject.FrenchName" />
-                        }
-                        else
-                        {
-                            <RadzenLabel Text="None" />
-                        }
-                    </Template>
-                </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
                                   Width="100px" Filterable=false Sortable=false>
                     <Template Context="data">
@@ -62,18 +46,6 @@
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
-            <Template Context="room">
-                <RadzenLabel Text="Students" />
-                <RadzenDataGrid Data="@room.Students" TItem="StudentViewModel"
-                            AllowFiltering AllowPaging AllowSorting>
-                    <Columns>
-                        <RadzenDataGridColumn TItem="StudentViewModel"
-                                          Property="Name" Title="Name" />
-                        <RadzenDataGridColumn TItem="StudentViewModel"
-                                          Property="Language" Title="Language" />
-                    </Columns>
-                </RadzenDataGrid>
-            </Template>
         </RadzenDataGrid>
     }
 </div>
@@ -102,31 +74,30 @@
         RoomViewModel room = new();
         var result = await DialogService.OpenAsync(
         "New Room", ds =>
-    @<div>
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label for="Number"> Number</label>
-                    <input form="Number" @bind="@room.Number"
-                       type="number" min="0" max="99999" class="form-control" />
+        @<div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="Number"> Number</label>
+                        <input form="Number" @bind="@room.Number"
+                           type="number" min="0" max="99999" class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="Capacity"> Capacity</label>
+                        <input @bind="@room.Capacity" form="Capacity"
+                           type="number" min="0" max="99999" class="form-control" />
+                    </div>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label for="Capacity"> Capacity</label>
-                    <input @bind="@room.Capacity" form="Capacity"
-                       type="number" min="0" max="99999" class="form-control" />
-                </div>
-            </div>
-        </div>
-        <br />
-        <RadzenButton Text="Save" Click="() => ds.Close(true)"
-                  Style="margin-bottom: 10px; width: 150px" />
-        <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
-                  ButtonStyle="ButtonStyle.Secondary"
-                  Style="margin-bottom: 10px; width: 150px" />
-    </div>
-        );
+            <br />
+            <RadzenButton Text="Save" Click="() => ds.Close(true)"
+                      Style="margin-bottom: 10px; width: 150px" />
+            <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
+                      ButtonStyle="ButtonStyle.Secondary"
+                      Style="margin-bottom: 10px; width: 150px" />
+        </div>);
 
         if (result)
         {
@@ -140,14 +111,13 @@
     protected async Task onDelete(RoomViewModel room)
     {
         var result = await DialogService.Confirm(
-    "Are you sure want to delete this?",
-    "Delete",
-    new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
+        "Are you sure want to delete this?",
+        "Delete",
+        new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
 
         if ((bool)result)
         {
-            var response = await _httpClient.DeleteAsync("api/room/" + room.Id);
-            bool deleteResponse = await response.Content.ReadFromJsonAsync<bool>();
+            await _httpClient.DeleteAsync("api/room/" + room.Id);
             await GetRoomsAsync();
         }
     }
@@ -177,13 +147,14 @@
         <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
                   ButtonStyle="ButtonStyle.Secondary"
                   Style="margin-bottom: 10px; width: 150px" />
-    </div>);
+        </div>
+    );
 
         if (result)
         {
             var response = await _httpClient.PutAsJsonAsync("api/room/", @room);
             response.EnsureSuccessStatusCode();
-            bool roomResponse = await response.Content.ReadFromJsonAsync<bool>();
+            var roomResponse = await response.Content.ReadFromJsonAsync<RoomViewModel>();
             await roomGrid.Reload();
         }
     }

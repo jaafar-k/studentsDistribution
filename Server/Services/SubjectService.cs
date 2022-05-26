@@ -13,79 +13,38 @@ namespace StudentsDistribution.Server.Services
     {
         private readonly AppDbContext _context;
         private readonly DbSet<Subject> _subjects;
-        private readonly DbSet<Room> _rooms;
         private readonly DbSet<Student> _students;
+        private readonly DbSet<Distribution> _distributions;
 
         public SubjectService(AppDbContext context)
         {
             _context = context;
             _subjects = context.Subjects;
-            _rooms = context.Rooms;
             _students = context.Students;
+            _distributions = context.Distributions;
         }
 
-        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken) => await _subjects.Include(s => s.Rooms).Include(s => s.Students).ToListAsync(cancellationToken);
-
-        public IList<Subject> GetByStudent(Student student)
-        {
-            var subjects = _subjects.Where(s => s.Students.Contains(student));
-            return subjects.ToList();
-        }
-
-        public async Task DistrubuteAsync(int subjectId, CancellationToken cancellationToken)
-        {
-            Subject subject = await _subjects.Include(s => s.Students).ThenInclude(s => s.Room)
-                .SingleOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
-            List<Room> emptyRooms = await _rooms.Include(r => r.Subject).Include(r => r.Students).Where(r => r.Subject == null).ToListAsync(cancellationToken: cancellationToken);
-            if (emptyRooms.Count == 0)
-                throw new NoEmptyRoomsExeption();
-            var emptyRoomsCapacity = emptyRooms.Sum(r => r.Capacity);
-            var studentsCount = subject.Students.Count;
-            double studentsToRoomRatio = (double)studentsCount / (double)emptyRoomsCapacity;
-            if (studentsToRoomRatio <= 1.1 && studentsToRoomRatio > 1)
-                throw new NotEnoughCapacityExeption(studentsCount - emptyRoomsCapacity);
-            else if (studentsToRoomRatio > 1.1)
-                throw new NoEmptyRoomsExeption();
-            if (studentsToRoomRatio <= 1)
-                foreach (Room room in emptyRooms)
-                {
-                    var students = subject.Students.FindAll(s => s.Room is null);
-                    if (room.Subject is null)
-                    {
-                        if (students.Count > 0)
-                        {
-                            room.Subject = subject;
-
-                            foreach (Student student in students)
-                            {
-                                if (!room.IsFull)
-                                {
-                                    if (student.Room is null)
-                                    {
-                                        student.Room = room;
-                                        room.Students.Add(student);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            await _context.SaveChangesAsync(cancellationToken);
-        }
+        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken) 
+            => await _subjects.Include(s => s.Distributions)
+                                      .ThenInclude(d => d.Room)
+                                      .Include(s => s.Distributions)
+                                      .ThenInclude(d => d.Students)
+                                      .Include(s => s.Students)
+                                      .AsNoTracking()
+                                      .ToListAsync(cancellationToken);
 
         public async Task AddFromFiles(IList<UploadResult> files)
         {
             _subjects.RemoveRange(_subjects.ToList());
             _students.RemoveRange(_students.ToList());
-            await _rooms.ForEachAsync(r =>
-            {
-                r.Students.Clear();
-                r.Subject = null;
-            });
+            _distributions.RemoveRange(_distributions.ToList());
+
             foreach (var file in files)
             {
                 if (!string.IsNullOrEmpty(file.Path))
+                {
                     await addFromFile(new(file.Path));
+                }
                 else continue;
             }
         }
@@ -162,6 +121,7 @@ namespace StudentsDistribution.Server.Services
             }
             await _students.AddRangeAsync(students);
             await _subjects.AddRangeAsync(subjects);
+
             await _context.SaveChangesAsync();
         }
     }

@@ -14,25 +14,29 @@ namespace StudentsDistribution.Server.Controllers
     {
         private readonly SubjectService _subjects;
         private readonly FileService _files;
+        private readonly ILogger<SubjectController> _logger;
 
-        public SubjectController(SubjectService subjects, FileService files)
+        public SubjectController(SubjectService subjects, FileService files, ILogger<SubjectController> logger)
         {
             _subjects = subjects;
             _files = files;
+            _logger = logger;
         }
 
         [HttpGet]
         public async Task<IList<Subject>> GetAllAsync(CancellationToken cancellationToken)
         {
-            return await _subjects.GetAll(cancellationToken);
-
+            Stopwatch sw = new();
+            sw.Start();
+            var subjects = await _subjects.GetAll(cancellationToken);
+            sw.Stop();
+            _logger.LogInformation("SUBJECTS TOOK " + sw.ElapsedMilliseconds);
+            return subjects;
         }
 
-        [HttpGet("{id}")]
-        public async Task DistributeStudents(int id, CancellationToken cancellationToken)
-        {
-            await _subjects.DistrubuteAsync(id, cancellationToken);
-        }
+        //[HttpGet("{id}")]
+        //public async Task DistributeStudents(int id, CancellationToken cancellationToken) 
+        //    => await _subjects.DistrubuteAsync(id, cancellationToken);
 
         [HttpPost]
         public async Task<ActionResult<IList<UploadResult>>> AddFromExcel(

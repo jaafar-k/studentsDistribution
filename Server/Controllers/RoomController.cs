@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Server.Services;
+using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Controllers
 {
@@ -9,33 +10,39 @@ namespace StudentsDistribution.Server.Controllers
     public class RoomController : ControllerBase
     {
         private readonly RoomService _rooms;
-        public RoomController(RoomService rooms) => _rooms = rooms;
+        public RoomController(RoomService rooms) 
+            => _rooms = rooms;
 
         [HttpGet]
-        public async Task<IEnumerable<Room>> GetAllAsync() => await _rooms.GetAllAsync();
+        public async Task<IEnumerable<RoomViewModel>> GetAllAsync()
+        {
+            var rooms = await _rooms.GetAllAsync();
+            return rooms.Select(r => r.AsViewModel());
+        }
 
         [HttpGet("{id}")]
-        public async Task<Room> GetById(int id, CancellationToken cancellationToken)
+        public async Task<RoomViewModel> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
-            return await _rooms.GetById(id, cancellationToken);
+            var room = await _rooms.GetById(id, cancellationToken);
+            return room.AsViewModel();
         }
 
         [HttpPost]
-        public async Task<Room> AddRoom([FromBody] Room Room, CancellationToken cancellationToken)
+        public async Task<RoomViewModel> AddRoom([FromBody] Room Room, CancellationToken cancellationToken)
         {
-            return await _rooms.AddRoomAsync(Room, cancellationToken);
-        }
-
-        [HttpDelete("{id}")]
-        public async Task<bool> DeleteRoom(int id, CancellationToken cancellationToken)
-        {
-            await _rooms.DeleteAsync(id, cancellationToken); return true;
+            var room = await _rooms.AddRoomAsync(Room, cancellationToken);
+            return room.AsViewModel();
         }
 
         [HttpPut]
-        public async Task<bool> UpdateRoom([FromBody] Room room, CancellationToken cancellationToken)
+        public async Task<RoomViewModel> UpdateRoom([FromBody] Room room, CancellationToken cancellationToken)
         {
-            await _rooms.UpdateRoomAsync(room, cancellationToken); return true;
+            await _rooms.UpdateRoomAsync(room, cancellationToken);
+            return room.AsViewModel();
         }
+
+        [HttpDelete("{id}")]
+        public async Task DeleteRoom(int id, CancellationToken cancellationToken)
+            => await _rooms.DeleteAsync(id, cancellationToken);
     }
 }

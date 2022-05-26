@@ -8,6 +8,6 @@
         public string FrenchName { get; set; }
         public string Semester { get; set; }
         public IList<StudentViewModel> Students { get; set; }
-        public IList<RoomViewModel> Rooms { get; set; }
+        public IList<DistributionViewModel> Distributions { get; set; }
     }
 }

@@ -45,8 +45,8 @@
         var response = await _httpClient.GetAsync("api/room/" + Id);
         response.EnsureSuccessStatusCode();
         room = await response.Content.ReadFromJsonAsync<RoomViewModel>();
-        students = room.Students;
-        subject = room.Subject.EnglishName;
+        //students = room.Students;
+        //subject = room.Subject.EnglishName;
     }
 
     public async Task Print()

@@ -5,7 +5,6 @@
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
 
-
 <h3>Subjects</h3>
 <hr />
 <br />
@@ -26,11 +25,11 @@
 
 @if (!isLoading)
 {
-    <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" 
-        AllowFiltering AllowColumnResize
-        FilterMode="FilterMode.Advanced" AllowSorting PageSize="8" AllowPaging
-        PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary
-        ExpandMode="DataGridExpandMode.Multiple" ColumnWidth="300px">
+    <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid"
+                AllowFiltering AllowColumnResize AllowSorting AllowPaging
+                FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
+                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
+                ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="175px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen Width="175px" />
@@ -44,46 +43,39 @@
         <Template Context="subject">
             <RadzenTabs>
                 <Tabs>
-                    <RadzenTabsItem Text="Rooms">
-                        <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@subject.Rooms" TItem="RoomViewModel">
+                    <RadzenTabsItem Text="Distributions">
+                        <RadzenDataGrid Data="subject.Distributions" TItem="DistributionViewModel"
+                                    AllowFiltering AllowSorting AllowPaging ShowPagingSummary>
                             <Columns>
-                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number"
-                                    Title="Number" Width="50px" />
-                                <RadzenDataGridColumn TItem="RoomViewModel"
-                                    Property="StudentCount" Title="Students" Width="50px" />
-                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="100px">
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Property="Id" Title="Room"
+                                                  Filterable=false Sortable=false Width="100px">
+                                    <Template Context="distribution">
+                                        @distribution.Room.Number
+                                    </Template>
+                                </RadzenDataGridColumn>
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Property="Id" Title="Student Count"
+                                                  Filterable=false Sortable=false Width="100px">
+                                    <Template Context="distribution">
+                                        @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
+                                        <br />@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
+                                    </Template>
+                                </RadzenDataGridColumn>
+
+                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
+                                                  Filterable=false Sortable=false Width="100px">
                                     <Template Context="room">
-                                       <RadzenButton Text="View Dsitribution" Click="args => viewDistribution(room.Id)" ButtonStyle="ButtonStyle.Primary" />
+                                        <RadzenButton Text="View Dsitribution"
+                                                  Click="args => viewDistribution(room.Id)"
+                                                  ButtonStyle="ButtonStyle.Primary" />
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
-                            <Template Context="room">
-                                <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@room.Students" TItem="StudentViewModel">
-                                    <Columns>
-                                        <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Width="150px" />
-                                        <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Width="150px" />
-                                        
-                                    </Columns>
-                                </RadzenDataGrid>
-                            </Template>
                         </RadzenDataGrid>
                     </RadzenTabsItem>
                     <RadzenTabsItem Text="Students">
                         <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@subject.Students" TItem="StudentViewModel">
                             <Columns>
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Width="200px" />
-                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Room" Title="Room" Width="50px">
-                                    <Template Context="student">
-                                        @if (@student.Room is not null)
-                                        {
-                                            <RadzenLabel Text="@student.Room.Number.ToString()" />
-                                        }
-                                        else
-                                        {
-                                            <RadzenLabel Text="None" />
-                                        }
-                                    </Template>
-                                </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
                             </Columns>
                         </RadzenDataGrid>
@@ -115,7 +107,8 @@
 
     protected async Task distribute(int id)
     {
-        var response = await _httpClient.GetAsync("api/subject/" + id);
+        var postSubject = new { subjectId = id };
+        var response = await _httpClient.PostAsJsonAsync("api/distribution/" + id, postSubject);
         response.EnsureSuccessStatusCode();
         await GetSubjectsAsync();
         grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
@@ -203,5 +196,10 @@
         var response = await _httpClient.GetAsync("api/subject");
         response.EnsureSuccessStatusCode();
         subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
+    }
+
+    private int CountStudentsByLanguage(List<StudentViewModel> students, string language)
+    {
+        return students.Where(s => s.Language.ToUpper() == language.ToUpper()).Count();
     }
 }

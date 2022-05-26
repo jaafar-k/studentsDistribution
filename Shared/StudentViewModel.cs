@@ -1,5 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
-namespace StudentsDistribution.Shared
+﻿namespace StudentsDistribution.Shared
 {
     public class StudentViewModel
     {
@@ -8,5 +7,6 @@ namespace StudentsDistribution.Shared
         public string Language { get; set; }
         public RoomViewModel Room { get; set; }
         public List<SubjectViewModel> Subjects { get; set; }
+        public List<DistributionViewModel> Distributions { get; set; }
     }
 }

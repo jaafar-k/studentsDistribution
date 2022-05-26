@@ -74,7 +74,6 @@ namespace StudentsDistribution.Server.Services
                     uploadResult.ErrorMessage = "Error uploading " + displayFileName + ": " + ex.Message;
                 }
             }
-
             return uploadResult;
         }
     }

@@ -3,36 +3,7 @@
 @inject IJSRuntime js
 @inject HttpClient _httpClient
 
-<div id="PrintDiv" class="container">
-        <center><h1>@subject</h1></center>
-    <div class="row row-cols-5 g-3">
-        @foreach(var student in students)
-        {
-            <div draggable="true" class="box col">@student.Name (@student.Language)</div>
-            <div draggable="true" class="box col"></div>
-        }
-    </div>
-</div>
-<button class="btn btn-primary" @onclick="PrintAsiento">Imprimir DIV</button>
+
 
 @code {
-    List<StudentViewModel> students = new();
-    string subject;
-    protected async override Task OnInitializedAsync()
-    {
-        var response = await _httpClient.GetAsync("api/room/" + 1);
-        response.EnsureSuccessStatusCode();
-        RoomViewModel room = await response.Content.ReadFromJsonAsync<RoomViewModel>();
-        students = room.Students;
-        subject = room.Subject.EnglishName;
-    }
-
-    public async Task PrintAsiento()
-    {
-        await js.InvokeVoidAsync("printDiv");
-    }
-    protected async override void OnAfterRender(bool firstRender)
-    {
-        await js.InvokeAsync<string>("makeDraggable");
-    }
 }

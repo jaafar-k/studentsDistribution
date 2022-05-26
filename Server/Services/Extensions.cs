@@ -4,6 +4,7 @@
     {
         public static IServiceCollection AddServices(this IServiceCollection services)
         {
+            services.AddScoped<DistributionService>();
             services.AddScoped<RoomService>();
             services.AddScoped<StudentService>();
             services.AddScoped<SubjectService>();

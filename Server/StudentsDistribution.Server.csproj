@@ -18,16 +18,11 @@
 		</PackageReference>
 		<PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.3" />
 		<PackageReference Include="Swashbuckle.AspNetCore" Version="6.3.0" />
-		<PackageReference Include="Z.EntityFramework.Extensions" Version="6.13.19" />
 	</ItemGroup>
 
 	<ItemGroup>
 		<ProjectReference Include="..\Client\StudentsDistribution.Client.csproj" />
 		<ProjectReference Include="..\Shared\StudentsDistribution.Shared.csproj" />
-	</ItemGroup>
-
-	<ItemGroup>
-	  <Folder Include="Migrations\" />
 	</ItemGroup>
 
 

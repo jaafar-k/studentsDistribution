@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+﻿using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Models
 {
@@ -10,10 +10,8 @@ namespace StudentsDistribution.Server.Models
         public string EnglishName { get; set; }
         public string Semester { get; set; }
         public List<Student> Students { get; set; } = new();
-        public List<Room> Rooms { get; set; } = new();
-        public Subject()
-        {
+        public List<Distribution> Distributions { get; set; } = new();
 
-        }
+        public Subject() { }
     }
 }
