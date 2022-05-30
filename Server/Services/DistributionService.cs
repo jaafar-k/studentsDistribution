@@ -78,7 +78,8 @@ namespace StudentsDistribution.Server.Services
                 {
                     distributedStudents = subject.Distributions.SelectMany(d => d.Students);
 
-                    studentsToDistribute = subject.Students.Where(s => !distributedStudents.Contains(s));
+                    studentsToDistribute = subject.Students.Where(s => !distributedStudents.Contains(s))
+                        .OrderBy(s => s.Language);
 
                     if (studentsToDistribute.Count() > 0)
                     {

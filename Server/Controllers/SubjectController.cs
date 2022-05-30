@@ -14,23 +14,17 @@ namespace StudentsDistribution.Server.Controllers
     {
         private readonly SubjectService _subjects;
         private readonly FileService _files;
-        private readonly ILogger<SubjectController> _logger;
 
-        public SubjectController(SubjectService subjects, FileService files, ILogger<SubjectController> logger)
+        public SubjectController(SubjectService subjects, FileService files)
         {
             _subjects = subjects;
             _files = files;
-            _logger = logger;
         }
 
         [HttpGet]
         public async Task<IList<Subject>> GetAllAsync(CancellationToken cancellationToken)
         {
-            Stopwatch sw = new();
-            sw.Start();
             var subjects = await _subjects.GetAll(cancellationToken);
-            sw.Stop();
-            _logger.LogInformation("SUBJECTS TOOK " + sw.ElapsedMilliseconds);
             return subjects;
         }
 

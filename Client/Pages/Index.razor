@@ -1,9 +1,125 @@
 ﻿@page "/"
 @using StudentsDistribution.Shared
-@inject IJSRuntime js
+@using System.Diagnostics
+@using System.Net.Http.Headers
 @inject HttpClient _httpClient
+@inject NavigationManager NavigationManager
 
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-content-center">
+        <div class="spinner-border m-1" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
 
+@if (!isLoading)
+{
+    <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
+                AllowFiltering AllowColumnResize AllowSorting AllowPaging
+                FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
+                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
+                ExpandMode="DataGridExpandMode.Multiple">
+        <Columns>
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="175px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Width="175px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Title="Rooms">
+                <Template Context="subject">
+                    @*@resetTotals()*@
+                    @foreach (var distribution in subject.Distributions)
+                    {
+                        @*@addToFrenchTotal(distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count());
+                        @addToEnglishTotal(distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count());*@
+                        <td>
+                            <th>Room @distribution.Room.Number</th>
+                            <tr>
+                                @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
+                                <br />@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
+                            </tr>
+                        </td>
+                    }
+                    @*<td>
+                        <th>French Total</th>
+                        <tr>@frenchTotal</tr>
+                        <th>English Total</th>
+                        <tr>@englishTotal</tr>
+                        <th>Total</th>
+                        <tr>@(englishTotal + frenchTotal)</tr>
+                    </td>*@
+                </Template>
+            </RadzenDataGridColumn>
+        </Columns>
+    </RadzenDataGrid>
+}
 
 @code {
+    bool isLoading = true;
+
+    List<SubjectViewModel> subjectList = new();
+    RadzenDataGrid<SubjectViewModel> grid = new();
+
+    int frenchTotal = 0;
+    int englishTotal = 0;
+    int total = 0;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await GetSubjectsAsync();
+        isLoading = false;
+    }
+
+    protected async Task distribute(int id)
+    {
+        var postSubject = new { subjectId = id };
+        var response = await _httpClient.PostAsJsonAsync("api/distribution/" + id, postSubject);
+        response.EnsureSuccessStatusCode();
+        await GetSubjectsAsync();
+        grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
+    }
+
+    protected void viewDistribution(int id)
+    {
+        string url = "/distribution/" + id;
+        NavigationManager.NavigateTo(url);
+    }
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            grid.ExpandRow(subjectList.FirstOrDefault());
+            StateHasChanged();
+        }
+        base.OnAfterRender(firstRender);
+    }
+
+    private async Task GetSubjectsAsync()
+    {
+        var response = await _httpClient.GetAsync("api/subject");
+        response.EnsureSuccessStatusCode();
+        subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
+    }
+
+    private int CountStudentsByLanguage(List<StudentViewModel> students, string language)
+    {
+        return students.Where(s => s.Language.ToUpper() == language.ToUpper()).Count();
+    }
+
+    private void resetTotals()
+    {
+        frenchTotal = 0;
+        englishTotal = 0;
+    }
+
+    private void addToFrenchTotal(int value)
+    {
+        frenchTotal += value;
+    }
+
+    private void addToEnglishotal(int value)
+    {
+        englishTotal += value;
+    }
 }

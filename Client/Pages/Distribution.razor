@@ -3,19 +3,20 @@
 @inject IJSRuntime js
 @inject HttpClient _httpClient
 
-<div class="d-flex justify-content-end">
-    <button class="btn btn-sm btn-primary rounded ms-2 d-inline oi oi-print " @onclick="Print"></button>
-</div>
+
 
 @if (students.Count > 0)
 {
+    <div class="d-flex justify-content-end">
+        <button class="btn btn-sm btn-primary rounded ms-2 d-inline oi oi-print " @onclick="Print"></button>
+    </div>
     <div id="PrintDiv" class="container mh-50">
         <div class="d-flex flex-nowrap justify-content-between">
             <p class="flex">Lebanese University<br />Faculty of Technology</p>
             <input type="text" value="@DateTime.Today.ToLongDateString()" class="border-0" />
         </div>
         <div class="d-flex flex-nowrap justify-content-around">
-            <p class="flex">Subject: @subject<br />Room: @room.Number</p>
+            <p class="flex">Subject: @subject<br />Room: @distribution.Room.Number</p>
             <p class="flex">
                 French: @students.Where(s => s.Language == "FR").Count()
                 <br />English: @students.Where(s => s.Language == "EN").Count()
@@ -36,17 +37,17 @@
     [Parameter]
     public string Id { get; set; }
 
+    DistributionViewModel distribution = new();
     List<StudentViewModel> students = new();
-    RoomViewModel room;
-    string subject;
+    string subject = string.Empty;
 
     protected async override Task OnInitializedAsync()
     {
-        var response = await _httpClient.GetAsync("api/room/" + Id);
+        var response = await _httpClient.GetAsync("api/distribution/" + Id);
         response.EnsureSuccessStatusCode();
-        room = await response.Content.ReadFromJsonAsync<RoomViewModel>();
-        //students = room.Students;
-        //subject = room.Subject.EnglishName;
+        distribution = await response.Content.ReadFromJsonAsync<DistributionViewModel>();
+        students = distribution.Students;
+        subject = distribution.Subject.EnglishName;
     }
 
     public async Task Print()

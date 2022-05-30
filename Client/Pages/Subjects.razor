@@ -31,12 +31,16 @@
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
                 ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="175px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen Width="175px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="165px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen Width="165px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="90px">
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="100px">
                 <Template Context="subject">
-                    <RadzenButton Text="Distribute" Click="args => distribute(subject.Id)" ButtonStyle="ButtonStyle.Primary" />
+                    <RadzenButton Text="Distribute" Click="args => distribute(subject.Id)" ButtonStyle="ButtonStyle.Primary" Icon="dashboard"/>
+                        @if (subject.Distributions.Count > 0)
+                        {
+                            <span class="oi oi-check"></span>
+                        }
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -47,32 +51,29 @@
                         <RadzenDataGrid Data="subject.Distributions" TItem="DistributionViewModel"
                                     AllowFiltering AllowSorting AllowPaging ShowPagingSummary>
                             <Columns>
-                                <RadzenDataGridColumn TItem="DistributionViewModel" Property="Id" Title="Room"
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="Room"
                                                   Filterable=false Sortable=false Width="100px">
                                     <Template Context="distribution">
                                         @distribution.Room.Number
                                     </Template>
                                 </RadzenDataGridColumn>
-                                <RadzenDataGridColumn TItem="DistributionViewModel" Property="Id" Title="Student Count"
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="Student Count"
                                                   Filterable=false Sortable=false Width="100px">
                                     <Template Context="distribution">
                                         @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
                                         <br />@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
                                     </Template>
                                 </RadzenDataGridColumn>
-
-                                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
-                                                  Filterable=false Sortable=false Width="100px">
-                                    <Template Context="room">
-                                        <RadzenButton Text="View Dsitribution"
-                                                  Click="args => viewDistribution(room.Id)"
-                                                  ButtonStyle="ButtonStyle.Primary" />
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="View">
+                                    <Template Context="distribution">
+                                        <RadzenButton Text="View" Click="args => viewDistribution(distribution.Id)"
+                                            ButtonStyle="ButtonStyle.Primary" Width="100px"/>
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
                         </RadzenDataGrid>
                     </RadzenTabsItem>
-                    <RadzenTabsItem Text="Students">
+                    <RadzenTabsItem Text="All Students">
                         <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@subject.Students" TItem="StudentViewModel">
                             <Columns>
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Width="200px" />

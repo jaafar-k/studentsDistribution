@@ -13,7 +13,7 @@ namespace StudentsDistribution.Server.Models
         public Room() { }
 
         public RoomViewModel AsViewModel()
-            => new RoomViewModel
+            => new()
             {
                 Id = Id,
                 Number = Number,

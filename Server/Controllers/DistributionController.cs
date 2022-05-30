@@ -21,9 +21,9 @@ namespace StudentsDistribution.Server.Controllers
         public async Task<Distribution> GetByIdAsync(int id, CancellationToken cancellationToken)
             => await _distributions.GetByIdAsync(id, cancellationToken);
 
-        [HttpGet("{subjectId}")]
-        public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
-            => await _distributions.GetBySubjectIdAsync(subjectId, cancellationToken);
+        //[HttpGet("{subjectId}")]
+        //public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
+        //    => await _distributions.GetBySubjectIdAsync(subjectId, cancellationToken);
 
         [HttpPost("{subjectId}")]
         public async Task<List<Distribution>> PostAsync(int subjectId, CancellationToken cancellationToken) 

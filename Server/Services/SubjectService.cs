@@ -1,9 +1,13 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.CodeAnalysis;
+using Microsoft.EntityFrameworkCore;
+
 using OfficeOpenXml;
+
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Shared;
 using StudentsDistribution.Shared.Exeptions;
+
 using System.Text.RegularExpressions;
 
 namespace StudentsDistribution.Server.Services
@@ -24,7 +28,7 @@ namespace StudentsDistribution.Server.Services
             _distributions = context.Distributions;
         }
 
-        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken) 
+        public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken)
             => await _subjects.Include(s => s.Distributions)
                                       .ThenInclude(d => d.Room)
                                       .Include(s => s.Distributions)
