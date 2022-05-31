@@ -46,5 +46,11 @@ namespace StudentsDistribution.Server.Controllers
 
             return new CreatedResult(resourcePath, uploadResults);
         }
+
+        [HttpGet("export")]
+        public void ExportToExcel()
+        {
+            _subjects.ExportToExcel();
+        }
     }
 }

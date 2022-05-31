@@ -1,5 +1,4 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 
 using OfficeOpenXml;
 
@@ -8,6 +7,7 @@ using StudentsDistribution.Server.Models;
 using StudentsDistribution.Shared;
 using StudentsDistribution.Shared.Exeptions;
 
+using System.Drawing;
 using System.Text.RegularExpressions;
 
 namespace StudentsDistribution.Server.Services
@@ -15,17 +15,22 @@ namespace StudentsDistribution.Server.Services
 
     public class SubjectService
     {
+        private readonly IWebHostEnvironment _environment;
+
         private readonly AppDbContext _context;
         private readonly DbSet<Subject> _subjects;
         private readonly DbSet<Student> _students;
         private readonly DbSet<Distribution> _distributions;
+        private readonly DbSet<Room> _rooms;
 
-        public SubjectService(AppDbContext context)
+        public SubjectService(AppDbContext context, IWebHostEnvironment environment)
         {
             _context = context;
             _subjects = context.Subjects;
-            _students = context.Students;
             _distributions = context.Distributions;
+            _students = context.Students;
+            _rooms = context.Rooms;
+            _environment = environment;
         }
 
         public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken)
@@ -127,6 +132,61 @@ namespace StudentsDistribution.Server.Services
             await _subjects.AddRangeAsync(subjects);
 
             await _context.SaveChangesAsync();
+        }
+
+        public void ExportToExcel()
+        {
+            int semesterIncrement = 0, colIncrement = 2, subjectIncrement = 0;
+
+            var semesters = _subjects.Select(s => s.Semester)
+                .Distinct()
+                .OrderBy(s => s);
+
+            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+            using var excel = new ExcelPackage();
+            var worksheet = excel.Workbook.Worksheets.Add("Distribution");
+            foreach (var semester in semesters)
+            {
+                worksheet.Cells[1 + semesterIncrement, 1].Value = semester;
+                worksheet.Cells[1 + semesterIncrement, 1].Style.Font.Bold = true;
+                //worksheet.Cells[1 + semesterIncrement, 1].Style.Fill.BackgroundColor.SetColor(Color.AliceBlue);
+                worksheet.Cells[2 + semesterIncrement, 1].Value = "Subject";
+                var semesterSubjects = _subjects
+                    .Include(s => s.Distributions).ThenInclude(d => d.Room)
+                    .Include(s => s.Distributions).ThenInclude(d => d.Students)
+                    .Where(s => s.Semester.ToLower() == semester.ToLower());
+
+                var rooms = semesterSubjects
+                    .SelectMany(s => s.Distributions.Select(d => d.Room))
+                    .Distinct()
+                    .OrderBy(r => r.Number);
+
+                foreach (var room in rooms)
+                {
+                    worksheet.Cells[2 + semesterIncrement, colIncrement].Value = "Room " + room.Number;
+                    colIncrement++;
+                }
+                foreach (var subject in semesterSubjects)
+                {
+                    colIncrement = 2;
+                    var distributions = subject.Distributions;
+                    //var rooms = subject.Distributions.Select(d => d.Room);
+                    worksheet.Cells[3 + semesterIncrement + subjectIncrement, 1].Value = subject.EnglishName;
+                    
+                    foreach (var distribution in distributions)
+                    {
+                        worksheet.Cells[3 + semesterIncrement + subjectIncrement, colIncrement].Value = distribution.Students.Count;
+                        colIncrement++;
+                    }
+                    subjectIncrement++;
+                }
+                semesterIncrement += semesterSubjects.Count() + 2;
+            }
+            var directory = Path.Combine(_environment.ContentRootPath, _environment.EnvironmentName, "unsafe_uploads");
+            var filename = Path.GetRandomFileName() + ".xlsx";
+            var path = Path.Combine(directory, filename);
+
+            excel.SaveAs(path);
         }
     }
 }

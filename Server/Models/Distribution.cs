@@ -1,8 +1,4 @@
-﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
-using StudentsDistribution.Client.Pages;
-using StudentsDistribution.Shared;
-
-namespace StudentsDistribution.Server.Models
+﻿namespace StudentsDistribution.Server.Models
 {
     public class Distribution
     {
