@@ -1,23 +1,25 @@
-using StudentsDistribution.Server.Data;
-using StudentsDistribution.Server.Services;
 using System.Text.Json.Serialization;
+
+using StudentsDistribution.Server.Data;
+using StudentsDistribution.Server.Exeptions;
+using StudentsDistribution.Server.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllersWithViews().AddJsonOptions(o =>
-{
-    o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles;
-});
+    o.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
+
 builder.Services.AddRazorPages();
-// For entity Framework
 builder.Services.AddDbContext<AppDbContext>();
+
 builder.Services.AddHostedService<AppInitializer>();
+builder.Services.AddScoped<ExceptionMiddleware>();
+
 builder.Services.AddServices();
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionMiddleware>();
 
 if (app.Environment.IsDevelopment())
 {
@@ -32,14 +34,11 @@ else
 
 app.UseHttpsRedirection();
 
-
-//I guess it's importnat? Tried to remove it and i suffered the aftermath...
-app.UseBlazorFrameworkFiles(); //<-- look more into this 
+app.UseBlazorFrameworkFiles();
 
 app.UseStaticFiles();
 
 app.UseRouting();
-
 
 app.MapRazorPages();
 app.MapControllers();

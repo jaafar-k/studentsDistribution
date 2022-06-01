@@ -1,4 +1,4 @@
-﻿namespace StudentsDistribution.Shared.Exeptions
+﻿namespace StudentsDistribution.Server.Exeptions
 {
     public class NoEmptyRoomsExeption : Exception
     {
