@@ -14,9 +14,9 @@ namespace StudentsDistribution.Server.Controllers
             => _rooms = rooms;
 
         [HttpGet]
-        public async Task<IEnumerable<RoomViewModel>> GetAllAsync()
+        public IEnumerable<RoomViewModel> GetAllAsync()
         {
-            var rooms = await _rooms.GetAllAsync();
+            var rooms = _rooms.GetAllAsync();
             return rooms.Select(r => r.AsViewModel());
         }
 

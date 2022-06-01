@@ -25,5 +25,9 @@
 		<ProjectReference Include="..\Shared\StudentsDistribution.Shared.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="Development\unsafe_uploads\" />
+	</ItemGroup>
+
 
 </Project>

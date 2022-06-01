@@ -15,7 +15,7 @@ namespace StudentsDistribution.Server.Services
             _rooms = _context.Rooms;
         }
 
-        public async Task<IEnumerable<Room>> GetAllAsync()
+        public IEnumerable<Room> GetAllAsync()
             => _rooms.AsEnumerable();
 
         public async Task<Room> GetById(int id, CancellationToken cancellationToken) 

@@ -1,14 +1,12 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Text.RegularExpressions;
+
+using Microsoft.EntityFrameworkCore;
 
 using OfficeOpenXml;
 
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Shared;
-using StudentsDistribution.Shared.Exeptions;
-
-using System.Drawing;
-using System.Text.RegularExpressions;
 
 namespace StudentsDistribution.Server.Services
 {
@@ -35,12 +33,13 @@ namespace StudentsDistribution.Server.Services
 
         public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken)
             => await _subjects.Include(s => s.Distributions)
-                                      .ThenInclude(d => d.Room)
-                                      .Include(s => s.Distributions)
-                                      .ThenInclude(d => d.Students)
-                                      .Include(s => s.Students)
-                                      .AsNoTracking()
-                                      .ToListAsync(cancellationToken);
+                              .ThenInclude(d => d.Room)
+                              .Include(s => s.Distributions)
+                              .ThenInclude(d => d.Students)
+                              .Include(s => s.Students)
+                              .AsNoTracking()
+                              .OrderBy(s => s.Semester)
+                              .ToListAsync(cancellationToken);
 
         public async Task AddFromFiles(IList<UploadResult> files)
         {
@@ -147,6 +146,7 @@ namespace StudentsDistribution.Server.Services
             var worksheet = excel.Workbook.Worksheets.Add("Distribution");
             foreach (var semester in semesters)
             {
+                subjectIncrement = 0;
                 worksheet.Cells[1 + semesterIncrement, 1].Value = semester;
                 worksheet.Cells[1 + semesterIncrement, 1].Style.Font.Bold = true;
                 //worksheet.Cells[1 + semesterIncrement, 1].Style.Fill.BackgroundColor.SetColor(Color.AliceBlue);
@@ -180,7 +180,7 @@ namespace StudentsDistribution.Server.Services
                     }
                     subjectIncrement++;
                 }
-                semesterIncrement += semesterSubjects.Count() + 2;
+                semesterIncrement += semesterSubjects.Count() + 3;
             }
             var directory = Path.Combine(_environment.ContentRootPath, _environment.EnvironmentName, "unsafe_uploads");
             var filename = Path.GetRandomFileName() + ".xlsx";
