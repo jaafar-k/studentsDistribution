@@ -35,11 +35,12 @@ namespace StudentsDistribution.Server.Services
             return room;
         }
 
-        public async Task DeleteAsync(int id, CancellationToken cancellationToken)
+        public async Task<ushort> DeleteAsync(int id, CancellationToken cancellationToken)
         {
             Room room = await GetById(id,cancellationToken);
             _rooms.Remove(room);
             await _context.SaveChangesAsync(cancellationToken);
+            return room.Number;
         }
     }
 }

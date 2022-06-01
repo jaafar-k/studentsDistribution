@@ -1,6 +1,6 @@
 ﻿using System.Text.Json;
 
-using StudentsDistribution.Server.Models;
+using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Exeptions
 {
@@ -13,7 +13,7 @@ namespace StudentsDistribution.Server.Exeptions
         }
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
-            Response<string> response = new("", "", true);
+            MyResponse<string> response = new("", "", true);
 
             try
             {
@@ -33,11 +33,11 @@ namespace StudentsDistribution.Server.Exeptions
                         _logger.LogError("Inner Stacktrace" + ex.InnerException.StackTrace);
                     }
 
-                    response = Response.Error<string>("An error occured.");
+                    response = MyResponse.Error<string>("An error occured.");
                 }
                 else if (ex is DistributionException)
                 {
-                    response = Response.Error<string>(ex.Message);
+                    response = MyResponse.Error<string>(ex.Message);
                 }
                 var json = JsonSerializer.Serialize(response);
                 await context.Response.WriteAsync(json);

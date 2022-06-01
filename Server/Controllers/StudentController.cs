@@ -1,7 +1,8 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Server.Services;
-using System.Runtime.CompilerServices;
+using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Controllers
 {
@@ -15,11 +16,11 @@ namespace StudentsDistribution.Server.Controllers
             => _students = students;
 
         [HttpGet]
-        public IEnumerable<Student> GetAllAsync()
-            => _students.GetAllAsync();
+        public MyResponse<IEnumerable<Student>> GetAllAsync()
+            => MyResponse.Success(_students.GetAllAsync(), "Loaded Students");
         
         [HttpGet("{id}")]
-        public async Task<Student> GetAllAsync(int id, CancellationToken cancellationToken)
-            => await _students.GetByIdAsync(id, cancellationToken);
+        public async Task<MyResponse<Student>> GetAllAsync(int id, CancellationToken cancellationToken)
+            => MyResponse.Success(await _students.GetByIdAsync(id, cancellationToken), "Loaded Student");
     }
 }

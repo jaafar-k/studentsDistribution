@@ -1,17 +1,17 @@
-﻿namespace StudentsDistribution.Server.Models
+﻿namespace StudentsDistribution.Shared
 {
-    public static class Response
+    public static class MyResponse
     {
-        public static Response<T> Error<T>(string message, T data = default) =>
+        public static MyResponse<T> Error<T>(string message, T data = default) =>
             new(data, message, true);
 
-        public static Response<T> Success<T>(T data, string message) =>
+        public static MyResponse<T> Success<T>(T data, string message) =>
             new(data, message, false);
     }
 
-    public class Response<T>
+    public class MyResponse<T>
     {
-        public Response(T data, string message, bool error)
+        public MyResponse(T data, string message, bool error)
         {
             Data = data;
             Message = message;
@@ -22,3 +22,4 @@
         public string Message { get; set; }
         public bool Error { get; set; }
     }
+}

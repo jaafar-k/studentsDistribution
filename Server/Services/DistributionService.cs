@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using StudentsDistribution.Server.Data;
+using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Shared;
-using StudentsDistribution.Shared.Exeptions;
 
 namespace StudentsDistribution.Server.Services
 {

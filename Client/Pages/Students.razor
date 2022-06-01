@@ -4,16 +4,11 @@
 @using System.Net.Http.Headers
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
+@inject NotificationService _notification
 
 
 <h1>Students</h1>
 <div>
-    <h2></h2>
-    <InputFile OnChange="@AddStudentsFromExcel" multiple>
-        <span class="oi oi-file" aria-hidden="true"></span> Add From Excel
-    </InputFile>
-    (Up to @maxAllowedFiles files) <br /> <br />
-
     @if (isLoading)
     {
         <div class="d-flex justify-content-center align-content-center">
@@ -25,7 +20,7 @@
 
     @if (!isLoading)
     {
-        <RadzenDataGrid @ref="grid" Data="@studentList" TItem="StudentViewModel"
+        <RadzenDataGrid @ref="grid" Data="@students.Data" TItem="StudentViewModel"
                     AllowFiltering AllowColumnResize AllowSorting AllowPaging
                     FilterMode="FilterMode.Advanced" PageSize="10" ShowPagingSummary
                     PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
@@ -73,96 +68,25 @@
     bool shouldRender = false;
     List<string> fileNames = new();
     List<UploadResult> uploadResults = new();
-    List<StudentViewModel> studentList = new();
+
+    MyResponse<List<StudentViewModel>> students;
     RadzenDataGrid<StudentViewModel> grid = new();
 
     protected override async Task OnInitializedAsync()
     {
         var response = await _httpClient.GetAsync("api/student");
         response.EnsureSuccessStatusCode();
-        studentList = await response.Content.ReadFromJsonAsync<List<StudentViewModel>>();
-        isLoading = false;
-    }
-
-    protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
-    {
-        var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles), maxFileSize);
-        if (upload)
-        {
-            var response = await _httpClient.PostAsync("api/student", content);
-            var newUploads = await response.Content.ReadFromJsonAsync<IList<UploadResult>>();
-            if (newUploads is not null)
-                uploadResults = uploadResults.Concat(newUploads).ToList();
-        }
-        shouldRender = true;
-        NavigationManager.NavigateTo("students");
-
-    }
-
-    private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files, long maxFileSize)
-    {
-        var content = new MultipartFormDataContent();
-
-        foreach (var file in files)
-        {
-            if (uploadResults.SingleOrDefault(u => u.FileName == file.Name) is null)
+        students = await response.Content.ReadFromJsonAsync<MyResponse<List<StudentViewModel>>>();
+        NotificationMessage message = new()
             {
-                try
-                {
-                    var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+                Severity = students.Error ? 
+                    NotificationSeverity.Error : NotificationSeverity.Success,
+                Summary = students.Message,
+                Duration = 2000,
+                Style = "position:absolute;z-index:1002;float:left"
+            };
+        _notification.Notify(message);
 
-                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-
-                    fileNames.Add(file.Name);
-
-                    content.Add(
-                        content: fileContent,
-                        name: "\"files\"",
-                        fileName: file.Name
-                    );
-
-                    upload = true;
-                }
-                catch (Exception ex)
-                {
-                    uploadResults.Add(
-                        new()
-                            {
-                                FileName = file.Name,
-                                Uploaded = false,
-                                ErrorMessage = "Erro uploading file: " + ex.Message
-                            }
-                    );
-                }
-            }
-        }
-
-        return content;
-    }
-
-    private static bool IsUploaded(IList<UploadResult> uploadResults,
-        string? fileName, out UploadResult result)
-    {
-        result = uploadResults.SingleOrDefault(f => f.FileName == fileName) ?? new();
-
-        if (!result.Uploaded)
-        {
-            result.ErrorMessage = "Error uploading file";
-        }
-
-        return result.Uploaded;
-    }
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender)
-        {
-
-            grid.ExpandRow(studentList.FirstOrDefault());
-            StateHasChanged();
-        }
-
-        base.OnAfterRender(firstRender);
-
+        isLoading = false;
     }
 }
