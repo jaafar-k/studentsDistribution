@@ -4,16 +4,22 @@
 @using System.Net.Http.Headers
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
+@inject NotificationService _notification
 
 <h3>Subjects</h3>
 <hr />
-<br />
-<InputFile OnChange="@AddStudentsFromExcel" multiple>
-    <span class="oi oi-file" aria-hidden="true"></span> Add From Excel
-</InputFile>
-    (Up to @maxAllowedFiles files)
-<br />
-<br />
+<div class="d-flex justify-content-between">
+    <div>
+            <RadzenButton ButtonStyle="ButtonStyle.Danger"  style="position:relative">
+                <span class="oi oi-file" aria-hidden="true"></span> Import From Excel (Up to @maxAllowedFiles)
+        <InputFile OnChange="@AddStudentsFromExcel" multiple 
+            style="position:absolute; top: 0; left: 0; opacity: 0; width: 100%; height: 100%;" />
+            </RadzenButton>
+    </div>
+
+    <RadzenButton Click="export" Icon="get_app" Text="Export"
+                  ButtonStyle="ButtonStyle.Info" class="mb-1" />
+</div>
 @if (isLoading)
 {
     <div class="d-flex justify-content-center align-content-center">
@@ -36,11 +42,11 @@
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="100px">
                 <Template Context="subject">
-                    <RadzenButton Text="Distribute" Click="args => distribute(subject.Id)" ButtonStyle="ButtonStyle.Primary" Icon="dashboard"/>
-                        @if (subject.Distributions.Count > 0)
-                        {
-                            <span class="oi oi-check"></span>
-                        }
+                    <RadzenButton Text="Distribute" Click="args => distribute(subject)" ButtonStyle="ButtonStyle.Primary" Icon="dashboard" />
+                    @if (subject.Distributions.Count > 0)
+                    {
+                        <span class="oi oi-check"></span>
+                    }
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -67,7 +73,7 @@
                                 <RadzenDataGridColumn TItem="DistributionViewModel" Title="View">
                                     <Template Context="distribution">
                                         <RadzenButton Text="View" Click="args => viewDistribution(distribution.Id)"
-                                            ButtonStyle="ButtonStyle.Primary" Width="100px"/>
+                                                  ButtonStyle="ButtonStyle.Primary" Width="100px" />
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
@@ -106,13 +112,24 @@
         isLoading = false;
     }
 
-    protected async Task distribute(int id)
+    protected async Task distribute(SubjectViewModel subject)
     {
+        var id = subject.Id;
         var postSubject = new { subjectId = id };
+
         var response = await _httpClient.PostAsJsonAsync("api/distribution/" + id, postSubject);
         response.EnsureSuccessStatusCode();
-        await GetSubjectsAsync();
+        var distributionResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<DistributionViewModel>>>();
+
+        var distributedSubject = subjectList.SingleOrDefault(s => s.Id == id);
+        distributedSubject.Distributions = distributionResponse.Data;
+
+        //await GetSubjectsAsync();
+        await grid.Reload();
         grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
+
+        _notification.Notify(
+            Notification.GetMessage(distributionResponse.Error, distributionResponse.Message));
     }
 
     protected void viewDistribution(int id)
@@ -143,6 +160,7 @@
         }
         shouldRender = true;
         await GetSubjectsAsync();
+        await grid.Reload();
         NavigationManager.NavigateTo("subjects");
     }
 
@@ -196,7 +214,21 @@
     {
         var response = await _httpClient.GetAsync("api/subject");
         response.EnsureSuccessStatusCode();
-        subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
+        var subjectResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<SubjectViewModel>>>();
+        subjectList = subjectResponse.Data;
+        //_notification.Notify(
+        //  Notification.GetMessage(subjectResponse.Error, subjectResponse.Message));
+    }
+
+    private async Task export()
+    {
+        var response = await _httpClient.GetAsync("api/subject/export");
+        response.EnsureSuccessStatusCode();
+        var exportResponse = await response.Content.ReadFromJsonAsync<MyResponse<string>>();
+
+        _notification.Notify(
+            Notification.GetMessage(exportResponse.Error, exportResponse.Message)
+        );
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)

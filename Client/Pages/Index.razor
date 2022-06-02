@@ -19,8 +19,7 @@
     <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
-                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
-                ExpandMode="DataGridExpandMode.Multiple">
+                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="175px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Width="175px" />
@@ -99,7 +98,8 @@
     {
         var response = await _httpClient.GetAsync("api/subject");
         response.EnsureSuccessStatusCode();
-        subjectList = await response.Content.ReadFromJsonAsync<List<SubjectViewModel>>();
+        var subjectResopnse = await response.Content.ReadFromJsonAsync<MyResponse<List<SubjectViewModel>>>();
+        subjectList = subjectResopnse.Data;
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)

@@ -82,14 +82,32 @@ SPDX-License-Identifier: Apache-2.0 */
     font-size: 15px;
     text-align: center;
 }
+
     .box.over {
         border: 3px dotted #666;
     }
-    .box:hover{
+
+    .box:hover {
         border: 1px solid #222;
         background-color: #ddd;
     }
 
 [draggable] {
     user-select: none;
+}
+
+/*InputFile*/
+
+input[type=file]::file-selector-button
+{
+    border: 2px solid #6c5ce7;
+    padding: .2em .4em;
+    border-radius: .2em;
+    background-color: #a29bfe;
+    transition: 1s;
+}
+
+input[type=file]::file-selector-button:hover {
+    background-color: #81ecec;
+    border: 2px solid #00cec9;
 }

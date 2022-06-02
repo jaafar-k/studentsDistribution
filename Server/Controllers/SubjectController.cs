@@ -20,10 +20,10 @@ namespace StudentsDistribution.Server.Controllers
         }
 
         [HttpGet]
-        public async Task<IList<Subject>> GetAllAsync(CancellationToken cancellationToken)
+        public async Task<MyResponse<IList<Subject>>> GetAllAsync(CancellationToken cancellationToken)
         {
             var subjects = await _subjects.GetAll(cancellationToken);
-            return subjects;
+            return MyResponse.Success(subjects, "Loaded Subjects");
         }
 
         //[HttpGet("{id}")]
@@ -46,9 +46,10 @@ namespace StudentsDistribution.Server.Controllers
         }
 
         [HttpGet("export")]
-        public void ExportToExcel()
+        public MyResponse<string> ExportToExcel()
         {
             _subjects.ExportToExcel();
+            return MyResponse.Success("Exported", "Exported distributions to excel file");
         }
     }
 }

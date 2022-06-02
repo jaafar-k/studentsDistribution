@@ -6,7 +6,6 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService _notification
 
-
 <h1>Students</h1>
 <div>
     @if (isLoading)
@@ -20,45 +19,19 @@
 
     @if (!isLoading)
     {
-        <RadzenDataGrid @ref="grid" Data="@students.Data" TItem="StudentViewModel"
+        <RadzenDataGrid @ref="grid" Data="@students" TItem="StudentViewModel"
                     AllowFiltering AllowColumnResize AllowSorting AllowPaging
                     FilterMode="FilterMode.Advanced" PageSize="10" ShowPagingSummary
                     PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
                     ExpandMode="DataGridExpandMode.Multiple">
-            @*<Template Context="student">
-                <RadzenLabel Text="Subjects" />
-                <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@student.Subjects" TItem="SubjectViewModel">
-                    <Columns>
-                        @if (student.Language == "EN")
-                        {
-                            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name" />
-                        }
-                        else
-                        {
-                            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name" />
-                        }
-                    </Columns>
-                </RadzenDataGrid>
-            </Template>*@
             <Columns>
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen Width="200px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
-                <RadzenDataGridColumn TItem="StudentViewModel" Property="Room" Title="Room" Width="50px">
-                    <Template Context="student">
-                        @if (@student.Room is not null)
-                        {
-                            <RadzenLabel Text="@student.Room.Number.ToString()" />
-                        }
-                        else
-                        {
-                            <RadzenLabel Text="None" />
-                        }
-                    </Template>
-                </RadzenDataGridColumn>
             </Columns>
         </RadzenDataGrid>
     }
 </div>
+
 @code {
     bool isLoading = true;
 
@@ -69,23 +42,16 @@
     List<string> fileNames = new();
     List<UploadResult> uploadResults = new();
 
-    MyResponse<List<StudentViewModel>> students;
+    List<StudentViewModel> students;
     RadzenDataGrid<StudentViewModel> grid = new();
 
     protected override async Task OnInitializedAsync()
     {
         var response = await _httpClient.GetAsync("api/student");
         response.EnsureSuccessStatusCode();
-        students = await response.Content.ReadFromJsonAsync<MyResponse<List<StudentViewModel>>>();
-        NotificationMessage message = new()
-            {
-                Severity = students.Error ? 
-                    NotificationSeverity.Error : NotificationSeverity.Success,
-                Summary = students.Message,
-                Duration = 2000,
-                Style = "position:absolute;z-index:1002;float:left"
-            };
-        _notification.Notify(message);
+        var studentsResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<StudentViewModel>>>();
+        students = studentsResponse.Data;
+        //_notification.Notify(Notification.GetMessage(studentsResponse.Error, studentsResponse.Message));
 
         isLoading = false;
     }

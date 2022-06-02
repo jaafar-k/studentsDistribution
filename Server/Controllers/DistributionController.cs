@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using StudentsDistribution.Server.Services;
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Controllers
 {
@@ -26,7 +27,7 @@ namespace StudentsDistribution.Server.Controllers
         //    => await _distributions.GetBySubjectIdAsync(subjectId, cancellationToken);
 
         [HttpPost("{subjectId}")]
-        public async Task<List<Distribution>> PostAsync(int subjectId, CancellationToken cancellationToken) 
-            => await _distributions.DistrubuteAsync(subjectId, cancellationToken);
+        public async Task<MyResponse<List<Distribution>>> PostAsync(int subjectId, CancellationToken cancellationToken) 
+            => MyResponse.Success(await _distributions.DistrubuteAsync(subjectId, cancellationToken), "Distributed students");
     }
 }
