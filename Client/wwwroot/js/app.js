@@ -79,3 +79,25 @@ function printDiv() {
     a.document.write('<script>document.onload=makeDraggable()</script>');
     a.document.write('</body></html>');
 }
+
+
+// export file download
+
+async function downloadFileFromStream(fileName, contentStreamReference) {
+    const arrayBuffer = await contentStreamReference.arrayBuffer();
+    const blob = new Blob([arrayBuffer]);
+    const url = URL.createObjectURL(blob);
+
+    triggerFileDownload(fileName, url);
+
+    URL.revokeObjectURL(url);
+}
+
+function triggerFileDownload(fileName, url) {
+    const anchorElement = document.createElement('a');
+    anchorElement.href = url;
+    console.log("url: " + anchorElement.href);
+    anchorElement.download = fileName ?? '';
+    anchorElement.click();
+    anchorElement.remove();
+}

@@ -1,10 +1,12 @@
 ﻿using System.Text.RegularExpressions;
 
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 using OfficeOpenXml;
 
 using StudentsDistribution.Server.Data;
+using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Shared;
 
@@ -133,7 +135,7 @@ namespace StudentsDistribution.Server.Services
             await _context.SaveChangesAsync();
         }
 
-        public void ExportToExcel()
+        public FileStreamResult ExportToExcel()
         {
             int semesterIncrement = 0, colIncrement = 2, subjectIncrement = 0;
 
@@ -144,6 +146,7 @@ namespace StudentsDistribution.Server.Services
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
             using var excel = new ExcelPackage();
             var worksheet = excel.Workbook.Worksheets.Add("Distribution");
+
             foreach (var semester in semesters)
             {
                 subjectIncrement = 0;
@@ -172,7 +175,7 @@ namespace StudentsDistribution.Server.Services
                     var distributions = subject.Distributions;
                     //var rooms = subject.Distributions.Select(d => d.Room);
                     worksheet.Cells[3 + semesterIncrement + subjectIncrement, 1].Value = subject.EnglishName;
-                    
+
                     foreach (var distribution in distributions)
                     {
                         worksheet.Cells[3 + semesterIncrement + subjectIncrement, colIncrement].Value = distribution.Students.Count;
@@ -182,11 +185,25 @@ namespace StudentsDistribution.Server.Services
                 }
                 semesterIncrement += semesterSubjects.Count() + 3;
             }
+
             var directory = Path.Combine(_environment.ContentRootPath, _environment.EnvironmentName, "unsafe_uploads");
-            var filename = Path.GetRandomFileName() + ".xlsx";
+            var filename = "export_" + DateTime.Now.ToString() + ".xlsx";
             var path = Path.Combine(directory, filename);
 
-            excel.SaveAs(path);
+            try
+            {
+                excel.SaveAs(path);
+            }
+            catch (Exception ex)
+            {
+                throw new DistributionException("Failed to save file");
+            }
+            var stream = File.OpenRead(path);
+
+            return new FileStreamResult(stream, "application/vnd.ms-excel")
+            {
+                FileDownloadName = Path.GetFileName(path) 
+            };
         }
     }
 }

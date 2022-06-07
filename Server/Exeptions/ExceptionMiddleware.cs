@@ -13,7 +13,7 @@ namespace StudentsDistribution.Server.Exeptions
         }
         public async Task InvokeAsync(HttpContext context, RequestDelegate next)
         {
-            MyResponse<string> response = new("", "", true);
+            MyResponse<string> response = new(string.Empty, string.Empty, true);
 
             try
             {
@@ -21,11 +21,11 @@ namespace StudentsDistribution.Server.Exeptions
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex.Message);
+                _logger.LogError("Error: " + ex.Message);
 
                 if (ex is not DistributionException)
                 {
-                    _logger.LogError("Error: " + ex.StackTrace);
+                    _logger.LogError("Trace: " + ex.StackTrace);
 
                     if (ex.InnerException != null)
                     {
@@ -33,7 +33,7 @@ namespace StudentsDistribution.Server.Exeptions
                         _logger.LogError("Inner Stacktrace" + ex.InnerException.StackTrace);
                     }
 
-                    response = MyResponse.Error<string>("An error occured.");
+                    response = MyResponse.Error<string>("An error occured. Reload the page.");
                 }
                 else if (ex is DistributionException)
                 {

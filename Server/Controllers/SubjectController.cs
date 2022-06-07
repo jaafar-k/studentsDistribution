@@ -46,10 +46,10 @@ namespace StudentsDistribution.Server.Controllers
         }
 
         [HttpGet("export")]
-        public MyResponse<string> ExportToExcel()
+        public MyResponse<FileStreamResult> ExportToExcel()
         {
-            _subjects.ExportToExcel();
-            return MyResponse.Success("Exported", "Exported distributions to excel file");
+            var path = _subjects.ExportToExcel();
+            return MyResponse.Success(path, "Exported distributions to excel file");
         }
     }
 }

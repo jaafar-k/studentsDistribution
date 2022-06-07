@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+
 using StudentsDistribution.Server.Data;
+using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
 
 namespace StudentsDistribution.Server.Services
@@ -18,29 +20,52 @@ namespace StudentsDistribution.Server.Services
         public IEnumerable<Room> GetAllAsync()
             => _rooms.AsEnumerable();
 
-        public async Task<Room> GetById(int id, CancellationToken cancellationToken) 
-            => await _rooms.SingleOrDefaultAsync(r => r.Id== id, cancellationToken);
+        public async Task<Room> GetById(int id, CancellationToken cancellationToken)
+            => await _rooms.SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
 
         public async Task<Room> AddRoomAsync(Room room, CancellationToken cancellationToken)
         {
-            await _rooms.AddAsync(room, cancellationToken);
-            await _context.SaveChangesAsync(cancellationToken);
-            return room;
+            if (_rooms.Any(r => r.Number == room.Number))
+                throw new DistributionException("Room " + room.Number + " already exists");
+            if (room.Number < 0 || room.Number > 999)
+                throw new DistributionException(room.Number + " is not a valid room number");
+            if (room.Capacity < 0 || room.Capacity > 999)
+                throw new DistributionException(room.Capacity + " is not a valid room capacity");
+            else
+            {
+                await _rooms.AddAsync(room, cancellationToken);
+                await _context.SaveChangesAsync(cancellationToken);
+                return room;
+            }
         }
 
         public async Task<Room> UpdateRoomAsync(Room room, CancellationToken cancellationToken)
         {
-            _rooms.Update(room);
-            await _context.SaveChangesAsync(cancellationToken);
-            return room;
+            if (_rooms.Any(r => r.Number == room.Number))
+                throw new DistributionException("Room " + room.Number + " already exists");
+            if (room.Number < 0 || room.Number > 999)
+                throw new DistributionException(room.Number + " is not a valid room number");
+            if (room.Capacity < 0 || room.Capacity > 999)
+                throw new DistributionException(room.Capacity + " is not a valid room capacity");
+            else
+            {
+                _rooms.Update(room);
+                await _context.SaveChangesAsync(cancellationToken);
+                return room;
+            }
         }
 
         public async Task<ushort> DeleteAsync(int id, CancellationToken cancellationToken)
         {
-            Room room = await GetById(id,cancellationToken);
-            _rooms.Remove(room);
-            await _context.SaveChangesAsync(cancellationToken);
-            return room.Number;
+            if (!_rooms.Any(r => r.Id == id))
+                throw new DistributionException("Invalid room");
+            else
+            {
+                Room room = await GetById(id, cancellationToken);
+                _rooms.Remove(room);
+                await _context.SaveChangesAsync(cancellationToken);
+                return room.Number;
+            }
         }
     }
 }

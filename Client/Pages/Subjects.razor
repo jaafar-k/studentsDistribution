@@ -2,6 +2,8 @@
 @using StudentsDistribution.Shared
 @using System.Diagnostics
 @using System.Net.Http.Headers
+@using System.IO
+@inject IJSRuntime JS
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
 @inject NotificationService _notification
@@ -10,11 +12,12 @@
 <hr />
 <div class="d-flex justify-content-between">
     <div>
-            <RadzenButton ButtonStyle="ButtonStyle.Danger"  style="position:relative">
-                <span class="oi oi-file" aria-hidden="true"></span> Import From Excel (Up to @maxAllowedFiles)
-        <InputFile OnChange="@AddStudentsFromExcel" multiple 
-            style="position:absolute; top: 0; left: 0; opacity: 0; width: 100%; height: 100%;" />
-            </RadzenButton>
+        <RadzenButton ButtonStyle="ButtonStyle.Danger" style="position:relative">
+            <span class="oi oi-file" aria-hidden="true"></span>
+            Import From Excel (Up to @maxAllowedFiles)
+            <InputFile OnChange="@AddStudentsFromExcel" multiple class="importButton"
+                       accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+        </RadzenButton>
     </div>
 
     <RadzenButton Click="export" Icon="get_app" Text="Export"
@@ -37,12 +40,17 @@
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
                 ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="165px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Frozen Width="165px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions" Filterable=false Sortable=false Width="100px">
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName"
+                              Title="Name (En)" Frozen Width="165px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName"
+                              Title="Name (Fr)" Frozen Width="165px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester"
+                              Width="60px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions"
+                              Filterable=false Sortable=false Width="100px">
                 <Template Context="subject">
-                    <RadzenButton Text="Distribute" Click="args => distribute(subject)" ButtonStyle="ButtonStyle.Primary" Icon="dashboard" />
+                    <RadzenButton Text="Distribute" Click="args => distribute(subject)"
+                              ButtonStyle="ButtonStyle.Primary" Icon="dashboard" />
                     @if (subject.Distributions.Count > 0)
                     {
                         <span class="oi oi-check"></span>
@@ -54,7 +62,8 @@
             <RadzenTabs>
                 <Tabs>
                     <RadzenTabsItem Text="Distributions">
-                        <RadzenDataGrid Data="subject.Distributions" TItem="DistributionViewModel"
+                        <RadzenDataGrid Data="subject.Distributions"
+                                    TItem="DistributionViewModel"
                                     AllowFiltering AllowSorting AllowPaging ShowPagingSummary>
                             <Columns>
                                 <RadzenDataGridColumn TItem="DistributionViewModel" Title="Room"
@@ -63,27 +72,34 @@
                                         @distribution.Room.Number
                                     </Template>
                                 </RadzenDataGridColumn>
-                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="Student Count"
-                                                  Filterable=false Sortable=false Width="100px">
+                                <RadzenDataGridColumn TItem="DistributionViewModel"
+                                                  Title="Student Count" Width="100px" Sortable=false
+                                                  Filterable=false>
                                     <Template Context="distribution">
                                         @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
-                                        <br />@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
+                                        <br />
+                                        @distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
                                     </Template>
                                 </RadzenDataGridColumn>
-                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="View">
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="View"
+                                    Filterable=false Sortable=false Width="100px">
                                     <Template Context="distribution">
-                                        <RadzenButton Text="View" Click="args => viewDistribution(distribution.Id)"
-                                                  ButtonStyle="ButtonStyle.Primary" Width="100px" />
+                                        <RadzenButton Text="View" Width="100px"
+                                            Click="args => viewDistribution(distribution.Id)"
+                                            ButtonStyle="ButtonStyle.Primary"/>
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
                         </RadzenDataGrid>
                     </RadzenTabsItem>
                     <RadzenTabsItem Text="All Students">
-                        <RadzenDataGrid AllowFiltering AllowPaging AllowSorting Data="@subject.Students" TItem="StudentViewModel">
+                        <RadzenDataGrid Data="@subject.Students" TItem="StudentViewModel"
+                                    AllowFiltering AllowPaging AllowSorting>
                             <Columns>
-                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Width="200px" />
-                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
+                                <RadzenDataGridColumn TItem="StudentViewModel" Property="Name"
+                                                  Title="Name" Width="200px" />
+                                <RadzenDataGridColumn TItem="StudentViewModel" Title="Language"
+                                                  Property="Language" Width="50px" />
                             </Columns>
                         </RadzenDataGrid>
                     </RadzenTabsItem>
@@ -112,6 +128,18 @@
         isLoading = false;
     }
 
+    private async Task GetSubjectsAsync()
+    {
+        var response = await _httpClient.GetAsync("api/subject");
+        response.EnsureSuccessStatusCode();
+
+        var subjectResponse = await response.Content
+        .ReadFromJsonAsync<MyResponse<List<SubjectViewModel>>>();
+
+        if (!subjectResponse.Error)
+            subjectList = subjectResponse.Data;
+    }
+
     protected async Task distribute(SubjectViewModel subject)
     {
         var id = subject.Id;
@@ -121,12 +149,14 @@
         response.EnsureSuccessStatusCode();
         var distributionResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<DistributionViewModel>>>();
 
-        var distributedSubject = subjectList.SingleOrDefault(s => s.Id == id);
-        distributedSubject.Distributions = distributionResponse.Data;
+        if (!distributionResponse.Error)
+        {
+            var distributedSubject = subjectList.SingleOrDefault(s => s.Id == id);
+            distributedSubject.Distributions = distributionResponse.Data;
 
-        //await GetSubjectsAsync();
-        await grid.Reload();
-        grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
+            await grid.Reload();
+            await grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
+        }
 
         _notification.Notify(
             Notification.GetMessage(distributionResponse.Error, distributionResponse.Message));
@@ -136,16 +166,6 @@
     {
         string url = "/distribution/" + id;
         NavigationManager.NavigateTo(url);
-    }
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender)
-        {
-            grid.ExpandRow(subjectList.FirstOrDefault());
-            StateHasChanged();
-        }
-        base.OnAfterRender(firstRender);
     }
 
     protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
@@ -210,16 +230,6 @@
         return result.Uploaded;
     }
 
-    private async Task GetSubjectsAsync()
-    {
-        var response = await _httpClient.GetAsync("api/subject");
-        response.EnsureSuccessStatusCode();
-        var subjectResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<SubjectViewModel>>>();
-        subjectList = subjectResponse.Data;
-        //_notification.Notify(
-        //  Notification.GetMessage(subjectResponse.Error, subjectResponse.Message));
-    }
-
     private async Task export()
     {
         var response = await _httpClient.GetAsync("api/subject/export");
@@ -227,8 +237,16 @@
         var exportResponse = await response.Content.ReadFromJsonAsync<MyResponse<string>>();
 
         _notification.Notify(
-            Notification.GetMessage(exportResponse.Error, exportResponse.Message)
-        );
+            Notification.GetMessage(exportResponse.Error, exportResponse.Message));
+
+        if (!exportResponse.Error)
+        {
+            var filename = "export_" + DateTime.Now.ToShortDateString();
+            var path = NavigationManager.BaseUri + exportResponse.Data;
+            //using var streamRef = new DotNetStreamReference(stream: new FileStream(path, FileMode.Open));
+            await JS.InvokeVoidAsync("triggerFileDownload", filename, path);
+        }
+
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)
