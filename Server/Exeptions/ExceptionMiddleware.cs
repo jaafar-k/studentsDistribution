@@ -1,13 +1,15 @@
 ﻿using System.Text.Json;
 
+using ILogger = Serilog.ILogger;
+
 using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Exeptions
 {
     internal class ExceptionMiddleware : IMiddleware
     {
-        private readonly ILogger<ExceptionMiddleware> _logger;
-        public ExceptionMiddleware(ILogger<ExceptionMiddleware> logger)
+        private readonly ILogger _logger;
+        public ExceptionMiddleware(ILogger logger)
         {
             _logger = logger;
         }
@@ -18,19 +20,20 @@ namespace StudentsDistribution.Server.Exeptions
             try
             {
                 await next(context);
+                _logger.Information("Handled " + next.Method.Name);
             }
             catch (Exception ex)
             {
-                _logger.LogError("Error: " + ex.Message);
+                _logger.Error("Error: " + ex.Message);
 
                 if (ex is not DistributionException)
                 {
-                    _logger.LogError("Trace: " + ex.StackTrace);
+                    _logger.Error("Trace: " + ex.StackTrace);
 
                     if (ex.InnerException != null)
                     {
-                        _logger.LogError("Inner Message" + ex.InnerException.Message);
-                        _logger.LogError("Inner Stacktrace" + ex.InnerException.StackTrace);
+                        _logger.Error("Inner Message" + ex.InnerException.Message);
+                        _logger.Error("Inner Stacktrace" + ex.InnerException.StackTrace);
                     }
 
                     response = MyResponse.Error<string>("An error occured. Reload the page.");

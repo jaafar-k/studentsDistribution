@@ -21,7 +21,6 @@ namespace StudentsDistribution.Server.Services
         private readonly DbSet<Subject> _subjects;
         private readonly DbSet<Student> _students;
         private readonly DbSet<Distribution> _distributions;
-        private readonly DbSet<Room> _rooms;
 
         public SubjectService(AppDbContext context, IWebHostEnvironment environment)
         {
@@ -29,7 +28,6 @@ namespace StudentsDistribution.Server.Services
             _subjects = context.Subjects;
             _distributions = context.Distributions;
             _students = context.Students;
-            _rooms = context.Rooms;
             _environment = environment;
         }
 
@@ -39,8 +37,8 @@ namespace StudentsDistribution.Server.Services
                               .Include(s => s.Distributions)
                               .ThenInclude(d => d.Students)
                               .Include(s => s.Students)
-                              .AsNoTracking()
                               .OrderBy(s => s.Semester)
+                              .AsNoTracking()
                               .ToListAsync(cancellationToken);
 
         public async Task AddFromFiles(IList<UploadResult> files)

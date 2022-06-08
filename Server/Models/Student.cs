@@ -13,9 +13,8 @@ namespace StudentsDistribution.Server.Models
         [JsonIgnore]
         public List<Subject> Subjects { get; set; } = new();
         public List<Distribution> Distributions { get; set; }
-        public Student()
-        {
-        }
+
+        public Student() { }
         public Student(string name, string language)
         {
             Name = name;
