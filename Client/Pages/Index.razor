@@ -17,12 +17,12 @@
 @if (!isLoading)
 {
     <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
-                AllowFiltering AllowColumnResize AllowSorting AllowPaging
+                AllowFiltering AllowColumnResize AllowSorting AllowPaging 
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px">
         <Columns>
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="175px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Width="175px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="100px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Width="100px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Title="Rooms">
                 <Template Context="subject">
@@ -31,9 +31,9 @@
                     {
                         @*@addToFrenchTotal(distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count());
                         @addToEnglishTotal(distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count());*@
-                        <td>
+                        <td style="border: 0;">
                             <th>Room @distribution.Room.Number</th>
-                            <tr>
+                            <tr style="border: 0;">
                                 @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
                                 <br />@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
                             </tr>

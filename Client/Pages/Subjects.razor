@@ -7,6 +7,7 @@
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
 @inject NotificationService _notification
+@inject DialogService DialogService
 
 <h3>Subjects</h3>
 <hr />
@@ -82,11 +83,11 @@
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="DistributionViewModel" Title="View"
-                                    Filterable=false Sortable=false Width="100px">
+                                                  Filterable=false Sortable=false Width="100px">
                                     <Template Context="distribution">
                                         <RadzenButton Text="View" Width="100px"
-                                            Click="args => viewDistribution(distribution.Id)"
-                                            ButtonStyle="ButtonStyle.Primary"/>
+                                                  Click="args => viewDistribution(distribution.Id)"
+                                                  ButtonStyle="ButtonStyle.Primary" />
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
@@ -170,18 +171,26 @@
 
     protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
     {
-        var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles), maxFileSize);
-        if (upload)
+        var result = await DialogService.Confirm(
+        "Are you sure want to uplaod a new file? This will overwrite all your data!",
+        "Alert",
+        new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
+
+        if ((bool)result)
         {
-            var response = await _httpClient.PostAsync("api/subject", content);
-            var newUploads = await response.Content.ReadFromJsonAsync<IList<UploadResult>>();
-            if (newUploads is not null)
-                uploadResults = uploadResults.Concat(newUploads).ToList();
+            var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles), maxFileSize);
+            if (upload)
+            {
+                var response = await _httpClient.PostAsync("api/subject", content);
+                var newUploads = await response.Content.ReadFromJsonAsync<IList<UploadResult>>();
+                if (newUploads is not null)
+                    uploadResults = uploadResults.Concat(newUploads).ToList();
+            }
+            shouldRender = true;
+            await GetSubjectsAsync();
+            await grid.Reload();
+            NavigationManager.NavigateTo("subjects");
         }
-        shouldRender = true;
-        await GetSubjectsAsync();
-        await grid.Reload();
-        NavigationManager.NavigateTo("subjects");
     }
 
     private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files, long maxFileSize)

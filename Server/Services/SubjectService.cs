@@ -185,7 +185,7 @@ namespace StudentsDistribution.Server.Services
             }
 
             var directory = Path.Combine(_environment.ContentRootPath, _environment.EnvironmentName, "unsafe_uploads");
-            var filename = "export_" + DateTime.Now.ToString() + ".xlsx";
+            var filename = "export_" + DateTime.Now.ToString("yy_MM_dd_H_mm_ss") + ".xlsx";
             var path = Path.Combine(directory, filename);
 
             try

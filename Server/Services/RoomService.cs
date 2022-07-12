@@ -41,7 +41,7 @@ namespace StudentsDistribution.Server.Services
 
         public async Task<Room> UpdateRoomAsync(Room room, CancellationToken cancellationToken)
         {
-            if (_rooms.Any(r => r.Number == room.Number))
+            if (_rooms.Where(r => r.Id != room.Id).Any(r => r.Number == room.Number))
                 throw new DistributionException("Room " + room.Number + " already exists");
             if (room.Number < 0 || room.Number > 999)
                 throw new DistributionException(room.Number + " is not a valid room number");
