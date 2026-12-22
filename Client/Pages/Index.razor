@@ -26,27 +26,25 @@
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Title="Rooms">
                 <Template Context="subject">
-                    @*@resetTotals()*@
-                    @foreach (var distribution in subject.Distributions)
+                    @if (subject.Distributions is null || subject.Distributions.Count == 0)
                     {
-                        @*@addToFrenchTotal(distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count());
-                        @addToEnglishTotal(distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count());*@
-                        <td style="border: 0;">
-                            <th>Room @distribution.Room.Number</th>
-                            <tr style="border: 0;">
-                                @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
-                                <br />@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
-                            </tr>
-                        </td>
+                        <span class="text-muted small">Not distributed</span>
                     }
-                    @*<td>
-                        <th>French Total</th>
-                        <tr>@frenchTotal</tr>
-                        <th>English Total</th>
-                        <tr>@englishTotal</tr>
-                        <th>Total</th>
-                        <tr>@(englishTotal + frenchTotal)</tr>
-                    </td>*@
+                    else
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-3 small">
+                            @foreach (var distribution in subject.Distributions)
+                            {
+                                <div>
+                                    <div class="fw-semibold">Room @distribution.Room?.Number</div>
+                                    <div class="text-muted">
+                                        @CountStudentsByLanguage(distribution.Students, "EN") EN · @CountStudentsByLanguage(distribution.Students, "FR") FR
+                                    </div>
+                                </div>
+                            }
+                            <div class="fw-semibold">Total: @subject.Distributions.Sum(d => d.Students.Count)</div>
+                        </div>
+                    }
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
