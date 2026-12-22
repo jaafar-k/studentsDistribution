@@ -6,6 +6,7 @@
         public SubjectViewModel Subject { get; set; }
         public RoomViewModel Room { get; set; }
         public List<StudentViewModel> Students { get; set; } = new();
+        public List<int?>? Seats { get; set; }
     }
 }
 

@@ -19,8 +19,12 @@ namespace StudentsDistribution.Server.Controllers
             => await _distributions.GetAllAsync(cancellationToken);
 
         [HttpGet("{id}")]
-        public async Task<Distribution> GetByIdAsync(int id, CancellationToken cancellationToken)
-            => await _distributions.GetByIdAsync(id, cancellationToken);
+        public async Task<MyResponse<Distribution>> GetByIdAsync(int id, CancellationToken cancellationToken)
+            => MyResponse.Success(await _distributions.GetByIdAsync(id, cancellationToken), "Loaded distribution");
+
+        [HttpPut("{id}/seats")]
+        public async Task<MyResponse<List<int?>>> PutSeatsAsync(int id, List<int?> seats, CancellationToken cancellationToken)
+            => MyResponse.Success(await _distributions.SaveSeatsAsync(id, seats, cancellationToken), "Saved seats");
 
         //[HttpGet("{subjectId}")]
         //public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)

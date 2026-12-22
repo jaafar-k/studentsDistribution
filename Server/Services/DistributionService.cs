@@ -32,7 +32,27 @@ namespace StudentsDistribution.Server.Services
                                     .Include(d => d.Subject)
                                     .Include(d => d.Room)
                                     .Include(d => d.Students)
-                                    .SingleOrDefaultAsync(d => d.Id == id, cancellationToken);
+                                    .SingleOrDefaultAsync(d => d.Id == id, cancellationToken)
+               ?? throw new DistributionException("Distribution not found");
+
+        public async Task<List<int?>> SaveSeatsAsync(int id, List<int?>? seats, CancellationToken cancellationToken)
+        {
+            var distribution = await _distributions.Include(d => d.Students)
+                                                   .SingleOrDefaultAsync(d => d.Id == id, cancellationToken)
+                ?? throw new DistributionException("Distribution not found");
+
+            var studentIds = distribution.Students.Select(s => s.Id).ToHashSet();
+            var seatedIds = seats?.Where(s => s.HasValue).Select(s => s!.Value).ToList() ?? new();
+
+            // The chart has one seat per student plus one empty seat beside each
+            if (seats is null || seats.Count < studentIds.Count || seats.Count > studentIds.Count * 2
+                || seatedIds.Count != studentIds.Count || !studentIds.SetEquals(seatedIds))
+                throw new DistributionException("Invalid seat layout");
+
+            distribution.Seats = seats;
+            await _context.SaveChangesAsync(cancellationToken);
+            return seats;
+        }
         
         public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
             => await _distributions.Include(d => d.Subject)
