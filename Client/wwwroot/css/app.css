@@ -454,23 +454,68 @@ SPDX-License-Identifier: Apache-2.0 */
 }
 
 .box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .375rem;
+    width: 100%;
+    min-height: 2rem;
     border: 1px solid #666;
     background-color: #fff;
+    color: inherit;
     border-radius: .5em;
-    padding: 2px;
-    cursor: move;
+    padding: 2px 4px;
     font-size: 15px;
+    line-height: 1.25;
     text-align: center;
 }
 
-    .box.over {
-        border: 3px dotted #666;
-    }
+button.box {
+    cursor: pointer;
+}
 
-    .box:hover {
-        border: 1px solid #222;
+    button.box:hover {
+        border-color: #222;
         background-color: var(--app-surface-muted);
     }
+
+    button.box:focus-visible {
+        outline: 2px solid var(--app-accent);
+        outline-offset: 2px;
+    }
+
+    .box.over {
+        border: 1px dashed #222;
+        background-color: var(--app-surface-muted);
+    }
+
+    /* Selected for click-to-swap; inset outline thickens the border without shifting layout */
+    .box.selected, .box.selected:hover {
+        border-color: var(--app-accent);
+        outline: 1px solid var(--app-accent);
+        outline-offset: -2px;
+        background-color: var(--app-accent-soft);
+    }
+
+.seat-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Language tag: text, so it survives grayscale printing */
+.seat-lang {
+    flex-shrink: 0;
+    font-size: .7rem;
+    font-weight: 600;
+    color: var(--app-muted);
+}
+
+.seat-board {
+    margin-bottom: .5rem;
+    border: 2px solid #222;
+    border-radius: .25rem;
+    text-align: center;
+}
 
 /* Seating grid: 5 seat columns plus a narrow gutter for row numbers */
 .seat-grid {
@@ -486,8 +531,12 @@ SPDX-License-Identifier: Apache-2.0 */
     color: #adb5bd;
 }
 
-#PrintDiv.surface {
+.seat-chart.surface {
     padding: 1.5rem;
+}
+
+.seat-chart + .seat-chart {
+    margin-top: 1.5rem;
 }
 
 [draggable] {
@@ -534,10 +583,16 @@ input[type=file]::file-selector-button:hover {
         background-color: #fff;
     }
 
-    #PrintDiv, #PrintDiv.surface {
+    .seat-chart, .seat-chart.surface {
         max-width: none;
         border: none;
         padding: 0;
+    }
+
+    /* One room per printed page */
+    .seat-chart + .seat-chart {
+        margin-top: 0;
+        break-before: page;
     }
 
     .seat-label {
@@ -545,7 +600,16 @@ input[type=file]::file-selector-button:hover {
     }
 
     .box {
-        cursor: default;
         break-inside: avoid;
+    }
+
+        .box.selected {
+            border-color: #666;
+            outline: none;
+            background-color: #fff;
+        }
+
+    .seat-lang {
+        color: #555;
     }
 }

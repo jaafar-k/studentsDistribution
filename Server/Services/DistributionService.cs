@@ -27,11 +27,12 @@ namespace StudentsDistribution.Server.Services
                                    .Include(d => d.Students)
                                    .ToListAsync(cancellationToken);
 
+        // Subject.Distributions (without students) lets the client tell how many rooms the subject uses
         public async Task<Distribution> GetByIdAsync(int id, CancellationToken cancellationToken)
             => await _distributions
-                                    .Include(d => d.Subject)
+                                    .Include(d => d.Subject).ThenInclude(s => s.Distributions)
                                     .Include(d => d.Room)
-                                    .Include(d => d.Students)
+                                    .Include(d => d.Students.OrderBy(s => s.Id))
                                     .SingleOrDefaultAsync(d => d.Id == id, cancellationToken)
                ?? throw new DistributionException("Distribution not found");
 
@@ -53,6 +54,38 @@ namespace StudentsDistribution.Server.Services
             await _context.SaveChangesAsync(cancellationToken);
             return seats;
         }
+
+        // Clears the saved layout so the default arrangement is used again
+        public async Task ResetSeatsAsync(int id, CancellationToken cancellationToken)
+        {
+            int updated = await _distributions.Where(d => d.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(d => d.Seats, (List<int?>?)null), cancellationToken);
+            if (updated == 0)
+                throw new DistributionException("Distribution not found");
+        }
+
+        // Seating charts of every room of a subject, ordered by room number, in one query
+        public async Task<List<DistributionViewModel>> GetChartsBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
+            => await _distributions.Where(d => d.Subject.Id == subjectId)
+                .OrderBy(d => d.Room.Number)
+                .Select(d => new DistributionViewModel
+                {
+                    Id = d.Id,
+                    Subject = new SubjectViewModel
+                    {
+                        Id = d.Subject.Id,
+                        Address = d.Subject.Address,
+                        EnglishName = d.Subject.EnglishName,
+                        FrenchName = d.Subject.FrenchName,
+                        Semester = d.Subject.Semester
+                    },
+                    Room = new RoomViewModel { Id = d.Room.Id, Number = d.Room.Number, Capacity = d.Room.Capacity },
+                    Students = d.Students.OrderBy(s => s.Id)
+                        .Select(s => new StudentViewModel { Id = s.Id, Name = s.Name, Language = s.Language })
+                        .ToList(),
+                    Seats = d.Seats
+                })
+                .ToListAsync(cancellationToken);
         
         public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
             => await _distributions.Include(d => d.Subject)

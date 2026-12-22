@@ -1,0 +1,128 @@
+<div class="seat-chart container surface">
+    <div class="d-flex flex-nowrap justify-content-between">
+        <p class="flex">Lebanese University<br />Faculty of Technology</p>
+        <span>@date</span>
+    </div>
+    <div class="d-flex flex-nowrap justify-content-around">
+        <p class="flex">Subject: @Distribution.Subject.EnglishName<br />Room: @Distribution.Room.Number</p>
+        <p class="flex">
+            French: @Distribution.Students.Count(s => IsLanguage(s, "FR"))
+            <br />English: @Distribution.Students.Count(s => IsLanguage(s, "EN"))
+        </p>
+    </div>
+    <div class="seat-board">Board</div>
+
+    <div class="seat-grid" @onkeydown="OnKeyDown">
+        <span></span>
+        @for (int c = 1; c <= Columns; c++)
+        {
+            <span class="seat-label">@c</span>
+        }
+        @for (int i = 0; i < Seats.Count; i++)
+        {
+            var index = i;
+            var student = Seats[index];
+            if (index % Columns == 0)
+            {
+                <span class="seat-label">@(index / Columns + 1)</span>
+            }
+            if (Editable)
+            {
+                <button type="button" draggable="true"
+                        class="box @(index == SelectedIndex ? "selected" : "") @(index == overIndex ? "over" : "")"
+                        aria-label="@Describe(index)" aria-pressed="@(index == SelectedIndex ? "true" : "false")"
+                        @onclick="() => SeatClicked.InvokeAsync(index)"
+                        @ondragstart="() => dragIndex = index"
+                        @ondragenter="() => overIndex = index"
+                        @ondragend="() => { dragIndex = null; overIndex = null; }"
+                        @ondragover:preventDefault
+                        @ondrop="() => DropAsync(index)">
+                    @SeatContent(student)
+                </button>
+            }
+            else
+            {
+                <div class="box">@SeatContent(student)</div>
+            }
+        }
+    </div>
+</div>
+
+@code {
+    public const int Columns = 5;
+
+    [Parameter, EditorRequired]
+    public DistributionViewModel Distribution { get; set; } = default!;
+
+    // Seat position -> student, null = empty seat
+    [Parameter, EditorRequired]
+    public IReadOnlyList<StudentViewModel?> Seats { get; set; } = default!;
+
+    [Parameter]
+    public bool Editable { get; set; }
+
+    [Parameter]
+    public int? SelectedIndex { get; set; }
+
+    [Parameter]
+    public EventCallback<int> SeatClicked { get; set; }
+
+    [Parameter]
+    public EventCallback<(int From, int To)> SeatDropped { get; set; }
+
+    [Parameter]
+    public EventCallback SelectionCancelled { get; set; }
+
+    readonly string date = DateTime.Today.ToLongDateString();
+    int? dragIndex;
+    int? overIndex;
+
+    static RenderFragment SeatContent(StudentViewModel? student) => __builder =>
+    {
+        if (student is not null)
+        {
+            <span class="seat-name">@student.Name</span>
+            <span class="seat-lang">@student.Language?.ToUpperInvariant()</span>
+        }
+    };
+
+    static bool IsLanguage(StudentViewModel student, string language)
+        => string.Equals(student.Language, language, StringComparison.OrdinalIgnoreCase);
+
+    public static string Position(int index) => $"row {index / Columns + 1}, seat {index % Columns + 1}";
+
+    string Describe(int index) => Seats[index] is { } s
+        ? $"{s.Name}, {s.Language?.ToUpperInvariant()}, {Position(index)}"
+        : $"Empty seat, {Position(index)}";
+
+    // Each student followed by an empty seat
+    public static List<StudentViewModel?> DefaultSeats(IEnumerable<StudentViewModel> students)
+        => students.SelectMany(s => new StudentViewModel?[] { s, null }).ToList();
+
+    // Falls back to the default layout if the saved one doesn't match the students
+    public static List<StudentViewModel?> BuildSeats(List<StudentViewModel> students, List<int?>? saved)
+    {
+        var byId = students.ToDictionary(s => s.Id);
+        var seated = saved?.Where(id => id.HasValue).Select(id => id!.Value).ToList();
+        if (saved is not null && seated!.Count == byId.Count && seated.All(byId.ContainsKey)
+            && seated.Distinct().Count() == byId.Count)
+            return saved.Select(id => id.HasValue ? byId[id.Value] : null).ToList();
+
+        return DefaultSeats(students);
+    }
+
+    async Task DropAsync(int index)
+    {
+        overIndex = null;
+        if (dragIndex is not int from || from == index)
+            return;
+        dragIndex = null;
+        await SeatDropped.InvokeAsync((from, index));
+    }
+
+    async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            await SelectionCancelled.InvokeAsync();
+    }
+}
