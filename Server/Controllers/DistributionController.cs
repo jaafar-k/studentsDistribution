@@ -26,6 +26,17 @@ namespace StudentsDistribution.Server.Controllers
         public async Task<MyResponse<List<int?>>> PutSeatsAsync(int id, List<int?> seats, CancellationToken cancellationToken)
             => MyResponse.Success(await _distributions.SaveSeatsAsync(id, seats, cancellationToken), "Saved seats");
 
+        [HttpDelete("{id}/seats")]
+        public async Task<MyResponse<bool>> ResetSeatsAsync(int id, CancellationToken cancellationToken)
+        {
+            await _distributions.ResetSeatsAsync(id, cancellationToken);
+            return MyResponse.Success(true, "Reset seating layout");
+        }
+
+        [HttpGet("subject/{subjectId}")]
+        public async Task<MyResponse<List<DistributionViewModel>>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
+            => MyResponse.Success(await _distributions.GetChartsBySubjectIdAsync(subjectId, cancellationToken), "Loaded distributions");
+
         //[HttpGet("{subjectId}")]
         //public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
         //    => await _distributions.GetBySubjectIdAsync(subjectId, cancellationToken);

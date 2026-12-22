@@ -3,6 +3,7 @@
 @inject IJSRuntime js
 @inject HttpClient _httpClient
 @inject NotificationService _notification
+@inject DialogService DialogService
 
 @if (isLoading)
 {
@@ -25,74 +26,53 @@ else
     <div class="page-header no-print">
         <div>
             <h1 class="page-title">@distribution.Subject.EnglishName · Room @distribution.Room.Number</h1>
-            <p class="page-description">Drag a student onto another seat to swap. Changes are saved automatically.</p>
+            <p class="page-description" aria-live="polite">@Hint</p>
         </div>
         <div class="page-actions">
+            <button class="btn btn-outline-secondary" @onclick="UndoAsync" disabled="@(undo.Count == 0 || saving)">
+                <span class="oi oi-action-undo me-1" aria-hidden="true"></span> Undo
+            </button>
+            <button class="btn btn-outline-secondary" @onclick="ResetAsync" disabled="@(IsDefaultLayout || saving)">
+                Reset layout
+            </button>
             <a class="btn btn-outline-secondary" href="subjects">Back to subjects</a>
+            @if (distribution.Subject.Distributions?.Count > 1)
+            {
+                <a class="btn btn-outline-secondary" href="distribution/subject/@distribution.Subject.Id">
+                    Print all rooms
+                </a>
+            }
             <button class="btn btn-primary" @onclick="Print">
                 <span class="oi oi-print me-1" aria-hidden="true"></span> Print
             </button>
         </div>
     </div>
-    <div id="PrintDiv" class="container mh-50 surface">
-        <div class="d-flex flex-nowrap justify-content-between">
-            <p class="flex">Lebanese University<br />Faculty of Technology</p>
-            <label id="date">@date</label>
-        </div>
-        <div class="d-flex flex-nowrap justify-content-around">
-            <p class="flex">Subject: @distribution.Subject.EnglishName<br />Room: @distribution.Room.Number</p>
-            <p class="flex">
-                French: @students.Count(s => s.Language == "FR")
-                <br />English: @students.Count(s => s.Language == "EN")
-            </p>
-        </div>
-        <div class="mb-2 rounded" style="border: 2px solid #222; text-align: center;">Board</div>
-
-        <div class="seat-grid">
-            <span></span>
-            @for (int c = 1; c <= SeatColumns; c++)
-            {
-                <span class="seat-label">@c</span>
-            }
-            @for (int i = 0; i < seats.Count; i++)
-            {
-                var index = i;
-                var student = seats[index];
-                if (index % SeatColumns == 0)
-                {
-                    <span class="seat-label">@(index / SeatColumns + 1)</span>
-                }
-                <div draggable="true" class="box @(index == overIndex ? "over" : "")"
-                     @ondragstart="() => dragIndex = index"
-                     @ondragenter="() => overIndex = index"
-                     @ondragend="() => { dragIndex = null; overIndex = null; }"
-                     @ondragover:preventDefault
-                     @ondrop="() => DropAsync(index)">
-                    @if (student is not null)
-                    {
-                        @($"{student.Name} ({student.Language})")
-                    }
-                </div>
-            }
-        </div>
-    </div>
+    <SeatChart Distribution="distribution" Seats="seats" Editable
+               SelectedIndex="selectedIndex"
+               SeatClicked="SelectAsync"
+               SeatDropped="e => SwapAsync(e.From, e.To)"
+               SelectionCancelled="() => selectedIndex = null" />
 }
 
 @code {
     [Parameter]
     public string Id { get; set; }
 
-    const int SeatColumns = 5;
-
-    string date = DateTime.Today.ToLongDateString();
     bool isLoading = true;
     string? error;
     DistributionViewModel distribution = new();
     List<StudentViewModel> students = new();
-    // Seat position -> student, null = empty seat
     List<StudentViewModel?> seats = new();
-    int? dragIndex;
-    int? overIndex;
+    int? selectedIndex;
+    // Swaps that can be undone, most recent on top
+    readonly Stack<(int A, int B)> undo = new();
+    bool saving;
+
+    string Hint => selectedIndex is int i
+        ? $"{(seats[i]?.Name ?? "Empty seat")} selected ({SeatChart.Position(i)}). Click another seat to swap, or press Esc to cancel."
+        : "Click a seat, then another seat to swap them, or drag a student. Changes are saved automatically.";
+
+    bool IsDefaultLayout => seats.SequenceEqual(SeatChart.DefaultSeats(students));
 
     protected override async Task OnInitializedAsync()
     {
@@ -106,7 +86,7 @@ else
             {
                 distribution = response.Data;
                 students = distribution.Students;
-                seats = BuildSeats(distribution.Seats);
+                seats = SeatChart.BuildSeats(students, distribution.Seats);
             }
         }
         catch (HttpRequestException)
@@ -116,34 +96,79 @@ else
         isLoading = false;
     }
 
-    // Falls back to the default layout (each student followed by an empty seat) if the saved one doesn't match
-    List<StudentViewModel?> BuildSeats(List<int?>? saved)
+    async Task SelectAsync(int index)
     {
-        var byId = students.ToDictionary(s => s.Id);
-        var seated = saved?.Where(id => id.HasValue).Select(id => id!.Value).ToList();
-        if (saved is not null && seated!.Count == byId.Count && seated.All(byId.ContainsKey)
-            && seated.Distinct().Count() == byId.Count)
-            return saved.Select(id => id.HasValue ? byId[id.Value] : null).ToList();
-
-        return students.SelectMany(s => new StudentViewModel?[] { s, null }).ToList();
+        if (selectedIndex is not int from)
+            selectedIndex = index;
+        else
+        {
+            selectedIndex = null;
+            if (from != index)
+                await SwapAsync(from, index);
+        }
     }
 
-    async Task DropAsync(int index)
+    async Task SwapAsync(int a, int b)
     {
-        overIndex = null;
-        if (dragIndex is not int from || from == index)
+        // Swapping two empty seats changes nothing
+        if (saving || (seats[a] is null && seats[b] is null))
             return;
-        dragIndex = null;
+        Swap(a, b);
+        if (await SaveAsync())
+            undo.Push((a, b));
+        else
+            Swap(a, b);
+    }
 
-        Swap(from, index);
+    async Task UndoAsync()
+    {
+        if (saving || !undo.TryPop(out var last))
+            return;
+        selectedIndex = null;
+        Swap(last.A, last.B);
         if (!await SaveAsync())
-            Swap(from, index);
+        {
+            Swap(last.A, last.B);
+            undo.Push(last);
+        }
+    }
+
+    async Task ResetAsync()
+    {
+        var confirmed = await DialogService.Confirm(
+            "Seats go back to the default order: each student followed by an empty seat. Undo history is cleared.",
+            "Reset layout",
+            new ConfirmOptions() { OkButtonText = "Reset layout", CancelButtonText = "Cancel" });
+        if (confirmed != true || saving)
+            return;
+
+        saving = true;
+        MyResponse<bool> response;
+        try
+        {
+            response = await (await _httpClient.DeleteAsync($"api/distribution/{Id}/seats"))
+                .ReadMyResponseAsync<bool>();
+        }
+        catch (HttpRequestException)
+        {
+            response = MyResponse.Error<bool>("Could not reach the server.");
+        }
+        saving = false;
+
+        if (!response.Error)
+        {
+            seats = SeatChart.DefaultSeats(students);
+            selectedIndex = null;
+            undo.Clear();
+        }
+        _notification.Notify(Notification.GetMessage(response.Error, response.Message));
     }
 
     void Swap(int a, int b) => (seats[a], seats[b]) = (seats[b], seats[a]);
 
     async Task<bool> SaveAsync()
     {
+        saving = true;
         MyResponse<List<int?>> response;
         try
         {
@@ -154,6 +179,7 @@ else
         {
             response = MyResponse.Error<List<int?>>("Could not reach the server.");
         }
+        saving = false;
         if (response.Error)
             _notification.Notify(Notification.GetMessage(true, response.Message));
         return !response.Error;

@@ -1,0 +1,75 @@
+@page "/distribution/subject/{SubjectId:int}"
+@using StudentsDistribution.Shared
+@inject IJSRuntime js
+@inject HttpClient _httpClient
+
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-content-center">
+        <div class="spinner-border m-1" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (distributions.Count == 0)
+{
+    <div class="surface empty-state">
+        <h2>No seating charts for this subject</h2>
+        <p>Distribute the subject on the <a href="subjects">Subjects</a> page first.</p>
+    </div>
+}
+else
+{
+    <div class="page-header no-print">
+        <div>
+            <h1 class="page-title">@distributions[0].Subject.EnglishName · All rooms</h1>
+            <p class="page-description">
+                @distributions.Count rooms. Each room prints on its own page.
+            </p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" href="subjects">Back to subjects</a>
+            <button class="btn btn-primary" @onclick="Print">
+                <span class="oi oi-print me-1" aria-hidden="true"></span> Print all rooms
+            </button>
+        </div>
+    </div>
+    @foreach (var distribution in distributions)
+    {
+        <SeatChart @key="distribution.Id" Distribution="distribution"
+                   Seats="SeatChart.BuildSeats(distribution.Students, distribution.Seats)" />
+    }
+}
+
+@code {
+    [Parameter]
+    public int SubjectId { get; set; }
+
+    bool isLoading = true;
+    string? error;
+    List<DistributionViewModel> distributions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await (await _httpClient.GetAsync($"api/distribution/subject/{SubjectId}"))
+                .ReadMyResponseAsync<List<DistributionViewModel>>();
+            if (response.Error || response.Data is null)
+                error = response.Message ?? "Could not load the seating charts.";
+            else
+                distributions = response.Data;
+        }
+        catch (HttpRequestException)
+        {
+            error = "Could not reach the server.";
+        }
+        isLoading = false;
+    }
+
+    async Task Print() => await js.InvokeVoidAsync("print");
+}
