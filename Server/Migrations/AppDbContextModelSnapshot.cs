@@ -14,7 +14,7 @@ namespace StudentsDistribution.Server.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "6.0.4");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("DistributionStudent", b =>
                 {
@@ -31,6 +31,21 @@ namespace StudentsDistribution.Server.Migrations
                     b.ToTable("DistributionStudent");
                 });
 
+            modelBuilder.Entity("StudentSubject", b =>
+                {
+                    b.Property<int>("StudentsId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SubjectsId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("StudentsId", "SubjectsId");
+
+                    b.HasIndex("SubjectsId");
+
+                    b.ToTable("StudentSubject");
+                });
+
             modelBuilder.Entity("StudentsDistribution.Server.Models.Distribution", b =>
                 {
                     b.Property<int>("Id")
@@ -39,6 +54,9 @@ namespace StudentsDistribution.Server.Migrations
 
                     b.Property<int>("RoomId")
                         .HasColumnType("INTEGER");
+
+                    b.PrimitiveCollection<string>("Seats")
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("SubjectId")
                         .HasColumnType("INTEGER");
@@ -115,21 +133,6 @@ namespace StudentsDistribution.Server.Migrations
                     b.ToTable("Subjects");
                 });
 
-            modelBuilder.Entity("StudentSubject", b =>
-                {
-                    b.Property<int>("StudentsId")
-                        .HasColumnType("INTEGER");
-
-                    b.Property<int>("SubjectsId")
-                        .HasColumnType("INTEGER");
-
-                    b.HasKey("StudentsId", "SubjectsId");
-
-                    b.HasIndex("SubjectsId");
-
-                    b.ToTable("StudentSubject");
-                });
-
             modelBuilder.Entity("DistributionStudent", b =>
                 {
                     b.HasOne("StudentsDistribution.Server.Models.Distribution", null)
@@ -141,6 +144,21 @@ namespace StudentsDistribution.Server.Migrations
                     b.HasOne("StudentsDistribution.Server.Models.Student", null)
                         .WithMany()
                         .HasForeignKey("StudentsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("StudentSubject", b =>
+                {
+                    b.HasOne("StudentsDistribution.Server.Models.Student", null)
+                        .WithMany()
+                        .HasForeignKey("StudentsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("StudentsDistribution.Server.Models.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectsId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -162,21 +180,6 @@ namespace StudentsDistribution.Server.Migrations
                     b.Navigation("Room");
 
                     b.Navigation("Subject");
-                });
-
-            modelBuilder.Entity("StudentSubject", b =>
-                {
-                    b.HasOne("StudentsDistribution.Server.Models.Student", null)
-                        .WithMany()
-                        .HasForeignKey("StudentsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("StudentsDistribution.Server.Models.Subject", null)
-                        .WithMany()
-                        .HasForeignKey("SubjectsId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("StudentsDistribution.Server.Models.Room", b =>

@@ -120,3 +120,24 @@ input[type=file]::file-selector-button:hover {
     width: 100%;
     height: 100%;
 }
+
+/* Print only the seating chart */
+@media print {
+    .sidebar, .no-print, #blazor-error-ui, .rz-notification {
+        display: none !important;
+    }
+
+    .page, main, article.content {
+        display: block;
+        padding: 0 !important;
+    }
+
+    #PrintDiv {
+        max-width: none;
+    }
+
+    .box {
+        cursor: default;
+        break-inside: avoid;
+    }
+}
