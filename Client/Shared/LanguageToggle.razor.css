@@ -1,0 +1,44 @@
+.language-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.oi-globe {
+    color: #8a9bb4;
+    font-size: 0.85rem;
+    margin-inline-end: 0.25rem;
+}
+
+.language-option {
+    min-width: 2rem;
+    height: 1.75rem;
+    padding: 0 0.375rem;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 6px;
+    background-color: transparent;
+    color: #b9c6d8;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+}
+
+    .language-option:hover {
+        background-color: rgba(255, 255, 255, 0.06);
+        color: #fff;
+    }
+
+    .language-option.active {
+        background-color: rgba(255, 255, 255, 0.14);
+        border-color: rgba(255, 255, 255, 0.28);
+        color: #fff;
+    }
+
+    .language-option:focus-visible {
+        outline: 2px solid #8fb0ec;
+        outline-offset: 1px;
+    }
+
+    .language-option:lang(ar) {
+        font-size: 0.95rem;
+    }

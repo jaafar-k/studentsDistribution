@@ -1,7 +1,7 @@
 @implements IDisposable
 @inject NavigationManager NavigationManager
 
-<nav aria-label="breadcrumb" class="no-print">
+<nav aria-label="@L["Breadcrumb.Label"]" class="no-print">
     <ol class="breadcrumb app-breadcrumb">
         @for (int i = 0; i < crumbs.Count; i++)
         {
@@ -21,12 +21,12 @@
 @code {
     record Crumb(string Label, string Href);
 
-    static readonly Crumb Home = new("Dashboard", "");
+    // Values are SharedResource keys
     static readonly Dictionary<string, string> Sections = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["subjects"] = "Subjects",
-        ["rooms"] = "Rooms",
-        ["students"] = "Students",
+        ["subjects"] = "Nav.Subjects",
+        ["rooms"] = "Nav.Rooms",
+        ["students"] = "Nav.Students",
     };
 
     List<Crumb> crumbs = new();
@@ -48,17 +48,17 @@
         var segments = NavigationManager.ToBaseRelativePath(uri).Split('?', '#')[0]
             .Split('/', StringSplitOptions.RemoveEmptyEntries);
 
-        var result = new List<Crumb> { Home };
+        var result = new List<Crumb> { new(L["Nav.Dashboard"], "") };
         if (segments.Length == 0)
             return result;
 
-        if (Sections.TryGetValue(segments[0], out var label))
-            result.Add(new(label, segments[0].ToLowerInvariant()));
+        if (Sections.TryGetValue(segments[0], out var key))
+            result.Add(new(L[key], segments[0].ToLowerInvariant()));
         // Distributions are opened from the Subjects page
         else if (segments[0].Equals("distribution", StringComparison.OrdinalIgnoreCase))
         {
-            result.Add(new("Subjects", "subjects"));
-            result.Add(new("Seating chart", string.Join('/', segments)));
+            result.Add(new(L["Nav.Subjects"], "subjects"));
+            result.Add(new(L["Breadcrumb.SeatingChart"], string.Join('/', segments)));
         }
         return result;
     }

@@ -1,0 +1,37 @@
+@using System.Globalization
+@inject IJSRuntime JS
+
+<div class="language-toggle" role="group" aria-label="@L["Language.Label"]">
+    <span class="oi oi-globe" aria-hidden="true" title="@L["Language.Label"]"></span>
+    @foreach (var language in Languages)
+    {
+        var current = IsCurrent(language.Culture);
+        <button type="button" class="language-option @(current ? "active" : null)"
+                lang="@language.Culture" title="@language.Name" aria-label="@language.Name"
+                aria-pressed="@(current ? "true" : "false")"
+                @onclick="() => Select(language.Culture)">
+            @language.Short
+        </button>
+    }
+</div>
+
+@code {
+    record Language(string Culture, string Short, string Name);
+
+    // Culture names must match the supported list in wwwroot/js/culture.js
+    static readonly Language[] Languages =
+    [
+        new("en", "EN", "English"),
+        new("fr", "FR", "Français"),
+        new("ar-LB", "ع", "العربية"),
+    ];
+
+    static bool IsCurrent(string culture) => CultureInfo.CurrentUICulture.Name == culture;
+
+    async Task Select(string culture)
+    {
+        // Reloads the app so satellite resources and RTL styles for the new culture load from the start
+        if (!IsCurrent(culture))
+            await JS.InvokeVoidAsync("appCulture.set", culture);
+    }
+}

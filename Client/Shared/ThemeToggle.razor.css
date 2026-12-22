@@ -47,10 +47,3 @@
         font-size: 0.75rem;
         top: 0;
     }
-
-/* Mobile: show the toggle only while the nav menu is expanded */
-@media (max-width: 640.98px) {
-    .collapse ~ .theme-toggle {
-        display: none;
-    }
-}

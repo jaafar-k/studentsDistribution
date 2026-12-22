@@ -1,6 +1,8 @@
 using System.Net.Http.Json;
+using System.Resources;
 using System.Text.Json;
 
+using StudentsDistribution.Client.Resources;
 using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Client.Shared
@@ -28,8 +30,11 @@ namespace StudentsDistribution.Client.Shared
             catch (NotSupportedException) { }
 
             return MyResponse.Error<T>(response.IsSuccessStatusCode
-                ? "Unexpected response from the server."
-                : $"Request failed: {(int)response.StatusCode} {response.ReasonPhrase}");
+                ? Strings.GetString("Error.UnexpectedResponse")!
+                : string.Format(Strings.GetString("Error.RequestFailed")!, (int)response.StatusCode, response.ReasonPhrase));
         }
+
+        // Static helper without DI, so it reads SharedResource directly (uses CurrentUICulture)
+        private static readonly ResourceManager Strings = new(typeof(SharedResource));
     }
 }

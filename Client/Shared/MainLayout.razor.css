@@ -13,6 +13,29 @@ main {
     background-color: var(--app-sidebar);
 }
 
+/* Theme and language toggles share one row */
+.sidebar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin: 0 1rem 0.75rem;
+}
+
+    .sidebar-footer ::deep .theme-toggle {
+        margin: 0;
+    }
+
+    .sidebar-footer ::deep .theme-option {
+        flex: 0 0 auto;
+        width: 1.875rem;
+    }
+
+    .sidebar-footer ::deep .theme-label,
+    .sidebar-footer ::deep .oi-globe {
+        display: none;
+    }
+
 .top-row {
     background-color: #f7f7f7;
     border-bottom: 1px solid #d6d5d5;
@@ -38,6 +61,11 @@ main {
     }
 
 @media (max-width: 640.98px) {
+    /* Show the toggles only while the nav menu is expanded */
+    .sidebar ::deep .collapse ~ .sidebar-footer {
+        display: none;
+    }
+
     .top-row:not(.auth) {
         display: none;
     }
@@ -64,7 +92,13 @@ main {
         height: 100vh;
         position: sticky;
         top: 0;
+        display: flex;
+        flex-direction: column;
     }
+
+        .sidebar-footer {
+            margin: auto 1rem 1rem;
+        }
 
     .top-row {
         position: sticky;
