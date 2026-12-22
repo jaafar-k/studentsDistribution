@@ -1,0 +1,38 @@
+@inject IJSRuntime JS
+
+<div class="theme-toggle" role="group" aria-label="Color theme">
+    @foreach (var option in options)
+    {
+        var selected = mode == option.Mode;
+        <button type="button" class="theme-option @(selected ? "selected" : null)"
+                aria-pressed="@(selected ? "true" : "false")" title="@option.Title"
+                @onclick="() => SetModeAsync(option.Mode)">
+            <span class="oi @option.Icon" aria-hidden="true"></span>
+            <span class="theme-label">@option.Label</span>
+        </button>
+    }
+</div>
+
+@code {
+    private record ThemeOption(string Mode, string Label, string Icon, string Title);
+
+    private static readonly ThemeOption[] options =
+    {
+        new("light", "Light", "oi-sun", "Light theme"),
+        new("dark", "Dark", "oi-moon", "Dark theme"),
+        new("system", "System", "oi-monitor", "Match system theme"),
+    };
+
+    private string? mode;
+
+    protected override async Task OnInitializedAsync()
+    {
+        mode = await JS.InvokeAsync<string>("appTheme.getMode");
+    }
+
+    private async Task SetModeAsync(string value)
+    {
+        mode = value;
+        await JS.InvokeVoidAsync("appTheme.setMode", value);
+    }
+}

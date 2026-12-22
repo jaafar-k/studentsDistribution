@@ -1,0 +1,56 @@
+/* margin-top: auto pins the toggle to the bottom of the flex-column sidebar */
+.theme-toggle {
+    display: flex;
+    gap: 2px;
+    margin: auto 1rem 1rem;
+    padding: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    background-color: rgba(0, 0, 0, 0.15);
+}
+
+.theme-option {
+    flex: 1 1 0;
+    min-width: 0;
+    height: 1.875rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    padding: 0 0.25rem;
+    border: 0;
+    border-radius: 6px;
+    background-color: transparent;
+    color: #b9c6d8;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+    .theme-option:hover {
+        background-color: rgba(255, 255, 255, 0.06);
+        color: #fff;
+    }
+
+    .theme-option.selected {
+        background-color: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        font-weight: 600;
+    }
+
+    .theme-option:focus-visible {
+        outline: 2px solid #8fb0ec;
+        outline-offset: 1px;
+    }
+
+    .theme-option .oi {
+        font-size: 0.75rem;
+        top: 0;
+    }
+
+/* Mobile: show the toggle only while the nav menu is expanded */
+@media (max-width: 640.98px) {
+    .collapse ~ .theme-toggle {
+        display: none;
+    }
+}

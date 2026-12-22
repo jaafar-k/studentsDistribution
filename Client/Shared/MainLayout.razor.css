@@ -57,6 +57,8 @@ main {
     }
 
     .sidebar {
+        display: flex;
+        flex-direction: column;
         width: 220px;
         flex-shrink: 0;
         height: 100vh;
