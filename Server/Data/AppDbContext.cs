@@ -18,7 +18,11 @@ public class AppDbContext : DbContext
         DbPath = Path.Join(path, "studentsDistribution.db");
     }
     protected override void OnConfiguring(DbContextOptionsBuilder options)
-        => options.UseSqlite($"Data Source={DbPath}");
+    {
+        // Tests pass their own options; don't override them with the file database
+        if (!options.IsConfigured)
+            options.UseSqlite($"Data Source={DbPath}");
+    }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         
