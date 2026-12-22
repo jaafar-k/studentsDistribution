@@ -1,0 +1,28 @@
+@inject HttpClient _httpClient
+@inject IJSRuntime JS
+@inject NotificationService _notification
+
+<button type="button" class="btn btn-link p-0 align-baseline" @onclick="download">Download template</button>
+
+@code {
+    private async Task download()
+    {
+        const string xlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+
+        using var response = await _httpClient.GetAsync("api/subject/template");
+        if (!response.IsSuccessStatusCode
+            || response.Content.Headers.ContentType?.MediaType != xlsxContentType)
+        {
+            var errorResponse = await response.ReadMyResponseAsync<string>();
+            _notification.Notify(Notification.GetMessage(true, errorResponse.Message));
+            return;
+        }
+
+        var disposition = response.Content.Headers.ContentDisposition;
+        var fileName = disposition?.FileNameStar ?? disposition?.FileName?.Trim('"') ?? "subjects_template.xlsx";
+
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var streamRef = new DotNetStreamReference(stream);
+        await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+    }
+}

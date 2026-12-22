@@ -37,15 +37,38 @@ namespace StudentsDistribution.Server.Services
                               .AsNoTracking()
                               .ToListAsync(cancellationToken);
 
+        public async Task<ImportPreview> PreviewFiles(IList<UploadResult> files, CancellationToken cancellationToken)
+        {
+            var parsed = parseFiles(files);
+
+            // One round trip for all three counts
+            var counts = await _context.Database.SqlQuery<DataCounts>($"""
+                SELECT (SELECT COUNT(*) FROM Subjects) AS Subjects,
+                       (SELECT COUNT(*) FROM Students) AS Students,
+                       (SELECT COUNT(*) FROM Distributions) AS Distributions
+                """).SingleAsync(cancellationToken);
+
+            return new ImportPreview
+            {
+                Files = parsed.Files,
+                Errors = limitErrors(parsed.Errors),
+                CurrentSubjects = counts.Subjects,
+                CurrentStudents = counts.Students,
+                CurrentDistributions = counts.Distributions
+            };
+        }
+
+        private sealed class DataCounts
+        {
+            public int Subjects { get; set; }
+            public int Students { get; set; }
+            public int Distributions { get; set; }
+        }
+
         public async Task AddFromFiles(IList<UploadResult> files, CancellationToken cancellationToken)
         {
-            List<string> errors = new();
-            List<Student> students = new();
-            List<Subject> subjects = new();
-
             // Parse and validate every file before touching existing data
-            foreach (var file in files)
-                readFile(file, students, subjects, errors);
+            var (subjects, students, _, errors) = parseFiles(files);
 
             if (errors.Count > 0)
                 throw new DistributionException(formatErrors(errors));
@@ -69,13 +92,27 @@ namespace StudentsDistribution.Server.Services
             }
         }
 
+        private sealed record ParsedFiles(List<Subject> Subjects, List<Student> Students, List<ImportFilePreview> Files, List<string> Errors);
+
+        // Shared by preview and import so both apply exactly the same rules
+        private static ParsedFiles parseFiles(IList<UploadResult> files)
+        {
+            ParsedFiles parsed = new(new(), new(), new(), new());
+            foreach (var file in files)
+                parsed.Files.Add(readFile(file, parsed.Students, parsed.Subjects, parsed.Errors));
+            return parsed;
+        }
+
         private static string formatErrors(List<string> errors)
+            => "Import failed. No data was changed.\n" + string.Join("\n", limitErrors(errors));
+
+        private static List<string> limitErrors(List<string> errors)
         {
             const int maxShown = 10;
-            var message = "Import failed. No data was changed.\n" + string.Join("\n", errors.Take(maxShown));
+            var shown = errors.Take(maxShown).ToList();
             if (errors.Count > maxShown)
-                message += $"\n...and {errors.Count - maxShown} more.";
-            return message;
+                shown.Add($"...and {errors.Count - maxShown} more.");
+            return shown;
         }
 
         // Returns null when the file is not a readable .xlsx workbook
@@ -95,22 +132,23 @@ namespace StudentsDistribution.Server.Services
             }
         }
 
-        private static void readFile(UploadResult file, List<Student> allStudents, List<Subject> allSubjects, List<string> errors)
+        private static ImportFilePreview readFile(UploadResult file, List<Student> allStudents, List<Subject> allSubjects, List<string> errors)
         {
             var fileName = $"\"{file.FileName}\"";
+            ImportFilePreview preview = new() { FileName = file.FileName };
 
             using var package = openPackage(file.Path!);
             if (package is null)
             {
                 errors.Add($"{fileName}: not a valid Excel (.xlsx) file.");
-                return;
+                return preview;
             }
 
             var sheets = package.Workbook.Worksheets;
             if (sheets.Count == 0)
             {
                 errors.Add($"{fileName}: workbook has no sheets.");
-                return;
+                return preview;
             }
 
             Regex languageRegex = new(@"(?<=\().+?(?=\))");
@@ -220,6 +258,42 @@ namespace StudentsDistribution.Server.Services
 
             allStudents.AddRange(students);
             allSubjects.AddRange(subjects);
+
+            preview.Semesters = subjects.Select(s => s.Semester).Distinct().Order().ToList();
+            preview.Subjects = subjects.Count;
+            preview.EnglishStudents = students.Count(s => s.Language == "EN");
+            preview.FrenchStudents = students.Count(s => s.Language == "FR");
+            return preview;
+        }
+
+        // Matches what readFile accepts: one "<semester> (EN)" and one "<semester> (FR)" sheet, subject names
+        // in row 1 (same column = same subject in both languages), students listed below their subject
+        public static byte[] CreateTemplate()
+        {
+            using var excel = new ExcelPackage();
+            addTemplateSheet(excel, "S1 (EN)", new[]
+            {
+                new[] { "Mathematics", "Ali Haddad", "Sara Khoury" },
+                new[] { "Physics", "Ali Haddad" },
+            });
+            addTemplateSheet(excel, "S1 (FR)", new[]
+            {
+                new[] { "Mathématiques", "Jean Nassar" },
+                new[] { "Physique", "Jean Nassar", "Maya Saad" },
+            });
+            return excel.GetAsByteArray();
+        }
+
+        private static void addTemplateSheet(ExcelPackage excel, string name, string[][] columns)
+        {
+            var sheet = excel.Workbook.Worksheets.Add(name);
+            for (int c = 0; c < columns.Length; c++)
+            {
+                for (int r = 0; r < columns[c].Length; r++)
+                    sheet.Cells[r + 1, c + 1].Value = columns[c][r];
+                sheet.Column(c + 1).Width = 22;
+            }
+            sheet.Row(1).Style.Font.Bold = true;
         }
 
         public async Task<byte[]> ExportToExcelAsync(CancellationToken cancellationToken)

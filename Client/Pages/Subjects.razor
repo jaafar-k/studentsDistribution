@@ -40,8 +40,7 @@
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
-                ExpandMode="DataGridExpandMode.Multiple"
-                EmptyText="No subjects yet. Use Import from Excel to add subjects and students.">
+                ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName"
                               Title="Name (En)" Frozen Width="165px" />
@@ -109,6 +108,23 @@
                 </Tabs>
             </RadzenTabs>
         </Template>
+        <EmptyTemplate>
+            @* Also shown when filters match nothing *@
+            @if (subjectList.Count == 0)
+            {
+                <div class="empty-state">
+                    <h2>No subjects yet</h2>
+                    <p>Use Import from Excel to add subjects and students.</p>
+                    <p class="mt-2"><TemplateDownloadLink /></p>
+                </div>
+            }
+            else
+            {
+                <div class="empty-state">
+                    <p>No subjects match the filters.</p>
+                </div>
+            }
+        </EmptyTemplate>
     </AppDataGrid>
 }
 
@@ -187,14 +203,25 @@
             return;
         }
 
-        var result = await DialogService.Confirm(
-        "Are you sure want to uplaod a new file? This will overwrite all your data!",
-        "Alert",
-        new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
+        using (var previewContent = prepareFiles(files))
+        {
+            var previewHttpResponse = await _httpClient.PostAsync("api/subject/preview", previewContent);
+            var previewResponse = await previewHttpResponse.ReadMyResponseAsync<ImportPreview>();
+            if (previewResponse.Error)
+            {
+                await showImportError(previewResponse.Message);
+                return;
+            }
 
-        if (result != true)
-            return;
+            var confirmed = await DialogService.OpenAsync<ImportPreviewDialog>(
+                previewResponse.Data.Errors.Count > 0 ? "Files can't be imported" : "Import from Excel",
+                new Dictionary<string, object> { [nameof(ImportPreviewDialog.Preview)] = previewResponse.Data },
+                new DialogOptions { Width = "600px" });
+            if (confirmed is not true)
+                return;
+        }
 
+        // Re-upload: the server deletes files after each request
         using var content = prepareFiles(files);
         var response = await _httpClient.PostAsync("api/subject", content);
         var importResponse = await response.ReadMyResponseAsync<List<UploadResult>>();
