@@ -1,10 +1,15 @@
 using System.Text.Json.Serialization;
 
+using OfficeOpenXml;
+
 using Serilog;
 
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Services;
+
+// EPPlus throws on open/save without a license context
+ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
 
 var builder = WebApplication.CreateBuilder(args);
 var configuration = builder.Configuration;

@@ -17,7 +17,7 @@
             <span class="oi oi-file" aria-hidden="true"></span>
             Import From Excel (Up to @maxAllowedFiles)
             <InputFile OnChange="@AddStudentsFromExcel" multiple class="importButton"
-                       accept="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel" />
+                       accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
         </RadzenButton>
     </div>
 
@@ -118,10 +118,6 @@
 
     int maxAllowedFiles = 3;
     long maxFileSize = 1024 * 1024 * 15;
-    bool upload = false;
-    bool shouldRender = false;
-    List<string> fileNames = new();
-    List<UploadResult> uploadResults = new();
 
     protected override async Task OnInitializedAsync()
     {
@@ -171,73 +167,76 @@
 
     protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
     {
+        if (e.FileCount > maxAllowedFiles)
+        {
+            await showImportError($"You can import up to {maxAllowedFiles} files at once. You selected {e.FileCount}.");
+            return;
+        }
+
+        var files = e.GetMultipleFiles(maxAllowedFiles);
+        var invalidFiles = files
+            .Where(f => !f.Name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
+            .Select(f => $"\"{f.Name}\" is not an .xlsx file.")
+            .Concat(files
+                .Where(f => f.Size > maxFileSize)
+                .Select(f => $"\"{f.Name}\" is larger than {maxFileSize / (1024 * 1024)} MB."))
+            .ToList();
+        if (invalidFiles.Count > 0)
+        {
+            await showImportError(string.Join("\n", invalidFiles));
+            return;
+        }
+
         var result = await DialogService.Confirm(
         "Are you sure want to uplaod a new file? This will overwrite all your data!",
         "Alert",
         new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
 
-        if ((bool)result)
+        if (result != true)
+            return;
+
+        using var content = prepareFiles(files);
+        var response = await _httpClient.PostAsync("api/subject", content);
+        if (!response.IsSuccessStatusCode)
         {
-            var content = prepareFiles(e.GetMultipleFiles(maxAllowedFiles), maxFileSize);
-            if (upload)
-            {
-                var response = await _httpClient.PostAsync("api/subject", content);
-                var newUploads = await response.Content.ReadFromJsonAsync<IList<UploadResult>>();
-                if (newUploads is not null)
-                    uploadResults = uploadResults.Concat(newUploads).ToList();
-            }
-            shouldRender = true;
-            await GetSubjectsAsync();
-            await grid.Reload();
-            NavigationManager.NavigateTo("subjects");
+            await showImportError($"Upload failed: server returned {(int)response.StatusCode} {response.ReasonPhrase}. No data was changed.");
+            return;
         }
+
+        var importResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<UploadResult>>>();
+        if (importResponse is null || importResponse.Error)
+        {
+            await showImportError(importResponse?.Message ?? "Import failed. No data was changed.");
+            return;
+        }
+
+        _notification.Notify(Notification.GetMessage(false, importResponse.Message));
+        await GetSubjectsAsync();
+        await grid.Reload();
     }
 
-    private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files, long maxFileSize)
+    private MultipartFormDataContent prepareFiles(IReadOnlyList<IBrowserFile> files)
     {
         var content = new MultipartFormDataContent();
 
         foreach (var file in files)
         {
-            if (uploadResults.SingleOrDefault(u => u.FileName == file.Name) is null)
-            {
-                try
-                {
-                    var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
-                    fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
-                    fileNames.Add(file.Name);
-                    content.Add(
-                        content: fileContent,
-                        name: "\"files\"",
-                        fileName: file.Name
-                    );
-                    upload = true;
-                }
-                catch (Exception ex)
-                {
-                    uploadResults.Add(
-                        new()
-                            {
-                                FileName = file.Name,
-                                Uploaded = false,
-                                ErrorMessage = "Erro uploading file: " + ex.Message
-                            }
-                    );
-                }
-            }
+            var fileContent = new StreamContent(file.OpenReadStream(maxFileSize));
+            if (!string.IsNullOrEmpty(file.ContentType))
+                fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+            content.Add(
+                content: fileContent,
+                name: "\"files\"",
+                fileName: file.Name
+            );
         }
         return content;
     }
 
-    private static bool IsUploaded(IList<UploadResult> uploadResults,
-        string? fileName, out UploadResult result)
-    {
-        result = uploadResults.SingleOrDefault(f => f.FileName == fileName) ?? new();
-        if (!result.Uploaded)
-            result.ErrorMessage = "Error uploading file";
-
-        return result.Uploaded;
-    }
+    // Dialog instead of a toast so multi-line error details stay readable
+    private Task showImportError(string message)
+        => DialogService.OpenAsync("Import failed", ds =>
+            @<div style="white-space: pre-line">@message</div>);
 
     private async Task export()
     {

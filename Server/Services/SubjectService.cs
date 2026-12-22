@@ -41,30 +41,85 @@ namespace StudentsDistribution.Server.Services
                               .AsNoTracking()
                               .ToListAsync(cancellationToken);
 
-        public async Task AddFromFiles(IList<UploadResult> files)
+        public async Task AddFromFiles(IList<UploadResult> files, CancellationToken cancellationToken)
         {
+            List<string> errors = new();
+            List<Student> students = new();
+            List<Subject> subjects = new();
+
+            // Parse and validate every file before touching existing data
+            foreach (var file in files)
+                readFile(file, students, subjects, errors);
+
+            if (errors.Count > 0)
+                throw new DistributionException(formatErrors(errors));
+
+            _distributions.RemoveRange(_distributions.ToList());
             _subjects.RemoveRange(_subjects.ToList());
             _students.RemoveRange(_students.ToList());
-            _distributions.RemoveRange(_distributions.ToList());
 
-            foreach (var file in files)
+            await _students.AddRangeAsync(students, cancellationToken);
+            await _subjects.AddRangeAsync(subjects, cancellationToken);
+
+            // Single SaveChanges is one transaction: existing data survives a failure
+            try
             {
-                if (!string.IsNullOrEmpty(file.Path))
-                {
-                    await addFromFile(new(file.Path));
-                }
-                else continue;
+                await _context.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex)
+            {
+                throw new DistributionException("Import failed. No data was changed.\nCould not save the imported data: "
+                    + (ex.InnerException?.Message ?? ex.Message));
             }
         }
 
-        private async Task addFromFile(FileInfo file)
+        private static string formatErrors(List<string> errors)
         {
-            using var package = new ExcelPackage(file);
+            const int maxShown = 10;
+            var message = "Import failed. No data was changed.\n" + string.Join("\n", errors.Take(maxShown));
+            if (errors.Count > maxShown)
+                message += $"\n...and {errors.Count - maxShown} more.";
+            return message;
+        }
+
+        // Returns null when the file is not a readable .xlsx workbook
+        private static ExcelPackage? openPackage(string path)
+        {
+            ExcelPackage? package = null;
+            try
+            {
+                package = new ExcelPackage(new FileInfo(path));
+                _ = package.Workbook.Worksheets.Count;
+                return package;
+            }
+            catch (Exception)
+            {
+                package?.Dispose();
+                return null;
+            }
+        }
+
+        private static void readFile(UploadResult file, List<Student> allStudents, List<Subject> allSubjects, List<string> errors)
+        {
+            var fileName = $"\"{file.FileName}\"";
+
+            using var package = openPackage(file.Path!);
+            if (package is null)
+            {
+                errors.Add($"{fileName}: not a valid Excel (.xlsx) file.");
+                return;
+            }
+
             var sheets = package.Workbook.Worksheets;
+            if (sheets.Count == 0)
+            {
+                errors.Add($"{fileName}: workbook has no sheets.");
+                return;
+            }
 
             Regex languageRegex = new(@"(?<=\().+?(?=\))");
             Regex subMajorRegex = new(@"[^)]*$");
-            Regex letterRegex = new("[a-zA-Z]");
+            Regex letterRegex = new("[a-zA-Z]+");
             Regex numberRegex = new(@"\d+");
 
             string semester, language, subMajor;
@@ -75,9 +130,22 @@ namespace StudentsDistribution.Server.Services
 
             foreach (var sheet in sheets)
             {
+                var sheetLabel = $"{fileName}, sheet \"{sheet.Name}\"";
+
                 semester = sheet.Name.Split('(')[0].Trim();
-                language = languageRegex.Match(sheet.Name).Value.Trim();
+                language = languageRegex.Match(sheet.Name).Value.Trim().ToUpperInvariant();
                 subMajor = semester.ToLower() == "s6" ? subMajorRegex.Match(sheet.Name).Value.Trim() : "NA";
+
+                if (semester.Length == 0 || (language != "EN" && language != "FR"))
+                {
+                    errors.Add($"{sheetLabel}: sheet name must look like \"S1 (EN)\" or \"S1 (FR)\".");
+                    continue;
+                }
+                if (sheet.Dimension is null)
+                {
+                    errors.Add($"{sheetLabel}: sheet is empty.");
+                    continue;
+                }
 
                 foreach (var cell in sheet.Cells)
                 {
@@ -85,7 +153,10 @@ namespace StudentsDistribution.Server.Services
                     numberAddress = numberRegex.Match(cell.Address).Value;
                     if (cell.Value is not null)
                     {
-                        string cellValue = cell.Value.ToString().Trim();
+                        string cellValue = cell.Value.ToString()!.Trim();
+                        if (cellValue.Length == 0)
+                            continue;
+
                         if (numberAddress == "1")
                         {
                             var firstLanguageSubject = subjects.SingleOrDefault(s => s.Semester == semester && s.Address == letterAddress);
@@ -121,16 +192,38 @@ namespace StudentsDistribution.Server.Services
                             var subject = subjects
                                 .SingleOrDefault(s => s.Address == letterAddress
                                             && s.Semester == semester);
-                            students.SingleOrDefault(s => s == student).Subjects.Add(subject);
-                            subjects.SingleOrDefault(s => s == subject).Students.Add(student);
+                            if (subject is null)
+                            {
+                                errors.Add($"{sheetLabel}, cell {cell.Address}: student \"{cellValue}\" is in a column with no subject name in {letterAddress}1.");
+                                continue;
+                            }
+
+                            // Same name listed twice under one subject
+                            if (!student.Subjects.Contains(subject))
+                            {
+                                student.Subjects.Add(subject);
+                                subject.Students.Add(student);
+                            }
                         }
                     }
                 }
             }
-            await _students.AddRangeAsync(students);
-            await _subjects.AddRangeAsync(subjects);
 
-            await _context.SaveChangesAsync();
+            if (subjects.Count == 0)
+                errors.Add($"{fileName}: no subject names found in row 1.");
+            if (students.Count == 0)
+                errors.Add($"{fileName}: no students found below row 1.");
+
+            foreach (var subject in subjects)
+            {
+                if (string.IsNullOrEmpty(subject.EnglishName))
+                    errors.Add($"{fileName}, semester {subject.Semester}: subject in column {subject.Address} (\"{subject.FrenchName}\") has no English name. Add it in cell {subject.Address}1 of the \"{subject.Semester} (EN)\" sheet.");
+                if (string.IsNullOrEmpty(subject.FrenchName))
+                    errors.Add($"{fileName}, semester {subject.Semester}: subject in column {subject.Address} (\"{subject.EnglishName}\") has no French name. Add it in cell {subject.Address}1 of the \"{subject.Semester} (FR)\" sheet.");
+            }
+
+            allStudents.AddRange(students);
+            allSubjects.AddRange(subjects);
         }
 
         public FileStreamResult ExportToExcel()
@@ -141,7 +234,6 @@ namespace StudentsDistribution.Server.Services
                 .Distinct()
                 .OrderBy(s => s);
 
-            ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
             using var excel = new ExcelPackage();
             var worksheet = excel.Workbook.Worksheets.Add("Distribution");
 

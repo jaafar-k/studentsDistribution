@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
+using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
 using StudentsDistribution.Server.Services;
 using StudentsDistribution.Shared;
@@ -31,18 +32,24 @@ namespace StudentsDistribution.Server.Controllers
         //    => await _subjects.DistrubuteAsync(id, cancellationToken);
 
         [HttpPost]
-        public async Task<ActionResult<IList<UploadResult>>> AddFromExcel(
-            [FromForm] IEnumerable<IFormFile> files)
+        public async Task<MyResponse<IList<UploadResult>>> AddFromExcel(
+            [FromForm] IEnumerable<IFormFile> files, CancellationToken cancellationToken)
         {
             int maxFilesAllowed = 3;
             long maxFileSize = 1024 * 1024 * 15;
-            var resourcePath = new Uri($"{Request.Scheme}://{Request.Host}/");
 
             IList<UploadResult> uploadResults = await _files.UploadFiles(files, maxFilesAllowed, maxFileSize);
 
-            await _subjects.AddFromFiles(uploadResults);
+            if (uploadResults.Count == 0)
+                throw new DistributionException("Import failed. No files were received.");
 
-            return new CreatedResult(resourcePath, uploadResults);
+            var uploadErrors = uploadResults.Where(r => !r.Uploaded).Select(r => r.ErrorMessage).ToList();
+            if (uploadErrors.Count > 0)
+                throw new DistributionException("Import failed. No data was changed.\n" + string.Join("\n", uploadErrors));
+
+            await _subjects.AddFromFiles(uploadResults, cancellationToken);
+
+            return MyResponse.Success(uploadResults, "Imported " + uploadResults.Count + " file(s)");
         }
 
         [HttpGet("export")]

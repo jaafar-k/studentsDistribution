@@ -1,5 +1,4 @@
 ﻿using StudentsDistribution.Shared;
-using System.Net;
 
 namespace StudentsDistribution.Server.Services
 {
@@ -19,23 +18,18 @@ namespace StudentsDistribution.Server.Services
 
             foreach (var file in files)
             {
-                var displayFileName = WebUtility.HtmlEncode(file.Name);
-
-                UploadResult uploadResult = new();
+                UploadResult uploadResult;
                 if (filesProcessed < maxFilesAllowed)
                 {
-                    try
-                    {
-                        uploadResult = await uploadFile(file, maxFileSize);
-                        filesProcessed++;
-                    }
-                    catch
-                    {
-                        continue;
-                    }
+                    uploadResult = await uploadFile(file, maxFileSize);
+                    filesProcessed++;
                 }
                 else
-                    uploadResult.ErrorMessage = displayFileName + " not uploaded because the request exceeded the allowed number of files (" + maxFilesAllowed + ")";
+                    uploadResult = new()
+                    {
+                        FileName = file.FileName,
+                        ErrorMessage = $"\"{file.FileName}\" not uploaded because the request exceeded the allowed number of files ({maxFilesAllowed})"
+                    };
 
                 uploadResults.Add(uploadResult);
             }
@@ -45,21 +39,22 @@ namespace StudentsDistribution.Server.Services
 
         private async Task<UploadResult> uploadFile(IFormFile file, long maxFileSize)
         {
-            var displayFileName = WebUtility.HtmlEncode(file.Name);
+            var displayFileName = $"\"{file.FileName}\"";
 
             UploadResult uploadResult = new();
 
-            uploadResult.FileName = file.Name;
+            uploadResult.FileName = file.FileName;
 
             if (file.Length == 0)
-                uploadResult.ErrorMessage = displayFileName + " length is 0";
+                uploadResult.ErrorMessage = displayFileName + " is empty";
             else if (file.Length > maxFileSize)
-                uploadResult.ErrorMessage = displayFileName + " (+" + file.Length + " bytes) is larger than file size limit (+" + maxFileSize + " bytes)";
+                uploadResult.ErrorMessage = displayFileName + " (" + file.Length + " bytes) is larger than file size limit (" + maxFileSize + " bytes)";
             else
             {
                 try
                 {
                     var directory = Path.Combine(_environment.ContentRootPath, _environment.EnvironmentName, "unsafe_uploads");
+                    Directory.CreateDirectory(directory);
                     var filename = Path.GetRandomFileName() + ".xlsx";
                     var path = Path.Combine(directory, filename);
 
@@ -68,6 +63,7 @@ namespace StudentsDistribution.Server.Services
 
                     uploadResult.Path = path;
                     uploadResult.StoredFileName = filename;
+                    uploadResult.Uploaded = true;
                 }
                 catch (IOException ex)
                 {
