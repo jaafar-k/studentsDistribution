@@ -1,0 +1,73 @@
+@inject DialogService DialogService
+
+@if (Preview.Errors.Count > 0)
+{
+    <p>Fix the problems below, then select the files again. No data was changed.</p>
+    <ul class="small ps-3">
+        @foreach (var error in Preview.Errors)
+        {
+            <li>@error</li>
+        }
+    </ul>
+}
+else
+{
+    <p>@summary()</p>
+    <table class="table table-sm small mb-2">
+        <thead>
+            <tr>
+                <th>File</th>
+                <th>Semesters</th>
+                <th class="text-end">Subjects</th>
+                <th class="text-end">EN students</th>
+                <th class="text-end">FR students</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var file in Preview.Files)
+            {
+                <tr>
+                    <td class="text-break">@file.FileName</td>
+                    <td>@string.Join(", ", file.Semesters)</td>
+                    <td class="text-end">@file.Subjects</td>
+                    <td class="text-end">@file.EnglishStudents</td>
+                    <td class="text-end">@file.FrenchStudents</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    @if (Preview.CurrentDistributions > 0)
+    {
+        <p class="small text-muted">Current room assignments will also be deleted. Rooms are kept.</p>
+    }
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+    <TemplateDownloadLink />
+    <div class="d-flex gap-2">
+        @if (Preview.Errors.Count > 0)
+        {
+            <RadzenButton Text="Close" Click="() => DialogService.Close(false)" ButtonStyle="ButtonStyle.Light" />
+        }
+        else
+        {
+            <RadzenButton Text="Cancel" Click="() => DialogService.Close(false)" ButtonStyle="ButtonStyle.Light" />
+            <RadzenButton Text="Import" Click="() => DialogService.Close(true)" ButtonStyle="ButtonStyle.Primary" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public ImportPreview Preview { get; set; } = default!;
+
+    private string summary()
+    {
+        var incoming = $"{count(Preview.NewSubjects, "subject")} and {count(Preview.NewStudents, "student")}";
+        if (Preview.CurrentSubjects == 0 && Preview.CurrentStudents == 0)
+            return $"Import {incoming}.";
+        return $"Replace {count(Preview.CurrentSubjects, "subject")} and {count(Preview.CurrentStudents, "student")} with {incoming}.";
+    }
+
+    private static string count(int n, string noun) => $"{n} {noun}{(n == 1 ? "" : "s")}";
+}

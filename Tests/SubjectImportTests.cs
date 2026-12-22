@@ -143,20 +143,21 @@ public class SubjectImportTests : IDisposable
             } },
     };
 
+    private UploadResult BadFile(Dictionary<string, string[][]>? sheets)
+    {
+        if (sheets is not null)
+            return Workbook("bad.xlsx", sheets);
+        var path = Path.Combine(_dir, "garbage.xlsx");
+        File.WriteAllText(path, "this is not an excel file");
+        return new UploadResult { FileName = "garbage.xlsx", Path = path };
+    }
+
     [Theory]
     [MemberData(nameof(BadWorkbooks))]
     public async Task Bad_file_is_rejected_with_message_and_data_is_kept(string description, string expectedMessage, Dictionary<string, string[][]>? sheets)
     {
         _db.AddSubject("Existing", TestDb.Students("EN", 2, "keep"));
-        UploadResult file;
-        if (sheets is null)
-        {
-            var path = Path.Combine(_dir, "garbage.xlsx");
-            File.WriteAllText(path, "this is not an excel file");
-            file = new UploadResult { FileName = "garbage.xlsx", Path = path };
-        }
-        else
-            file = Workbook("bad.xlsx", sheets);
+        var file = BadFile(sheets);
 
         var ex = await Assert.ThrowsAsync<DistributionException>(() => Import(file));
 
@@ -193,5 +194,64 @@ public class SubjectImportTests : IDisposable
 
         Assert.Contains("sheet \"Sheet1\"", ex.Message);
         Assert.Contains("no French name", ex.Message);
+    }
+
+    private async Task<ImportPreview> Preview(params UploadResult[] files)
+    {
+        using var context = _db.NewContext();
+        return await new SubjectService(context).PreviewFiles(files, default);
+    }
+
+    [Fact]
+    public async Task Preview_summarizes_files_and_current_data_without_changing_anything()
+    {
+        _db.AddSubject("Existing", TestDb.Students("EN", 2, "keep"));
+        _db.AddRooms((1, 5));
+        using (var context = _db.NewContext())
+        {
+            var subject = context.Subjects.Include(s => s.Students).Single();
+            context.Distributions.Add(new(subject, context.Rooms.Single(), subject.Students));
+            context.SaveChanges();
+        }
+
+        var preview = await Preview(ValidWorkbook("a.xlsx"), ValidWorkbook("b.xlsx"));
+
+        Assert.Empty(preview.Errors);
+        Assert.Equal((1, 2, 1), (preview.CurrentSubjects, preview.CurrentStudents, preview.CurrentDistributions));
+        var file = preview.Files[0];
+        Assert.Equal("a.xlsx", file.FileName);
+        Assert.Equal(new[] { "S1" }, file.Semesters);
+        Assert.Equal((2, 2, 1), (file.Subjects, file.EnglishStudents, file.FrenchStudents));
+        Assert.Equal((4, 6), (preview.NewSubjects, preview.NewStudents));
+        Assert.Equal((1, 2), Counts());
+    }
+
+    [Theory]
+    [MemberData(nameof(BadWorkbooks))]
+    public async Task Preview_reports_the_same_problems_import_rejects(string description, string expectedMessage, Dictionary<string, string[][]>? sheets)
+    {
+        _db.AddSubject("Existing", TestDb.Students("EN", 2, "keep"));
+
+        var preview = await Preview(BadFile(sheets));
+
+        Assert.True(preview.Errors.Any(e => e.Contains(expectedMessage)), $"[{description}] errors were: {string.Join(" | ", preview.Errors)}");
+        Assert.Equal((1, 2), Counts());
+    }
+
+    [Fact]
+    public async Task Template_imports_successfully()
+    {
+        var path = Path.Combine(_dir, "template.xlsx");
+        File.WriteAllBytes(path, SubjectService.CreateTemplate());
+        var template = new UploadResult { FileName = "template.xlsx", Path = path, Uploaded = true };
+
+        Assert.Empty((await Preview(template)).Errors);
+        await Import(template);
+
+        using var context = _db.NewContext();
+        var subjects = context.Subjects.Include(s => s.Students).OrderBy(s => s.Address).ToList();
+        Assert.Equal(new[] { "Mathematics", "Physics" }, subjects.Select(s => s.EnglishName));
+        Assert.Equal(new[] { "Mathématiques", "Physique" }, subjects.Select(s => s.FrenchName));
+        Assert.All(subjects, s => Assert.Equal(3, s.Students.Count));
     }
 }

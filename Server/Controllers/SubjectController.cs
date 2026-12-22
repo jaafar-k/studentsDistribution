@@ -35,6 +35,30 @@ namespace StudentsDistribution.Server.Controllers
         public async Task<MyResponse<IList<UploadResult>>> AddFromExcel(
             [FromForm] IEnumerable<IFormFile> files, CancellationToken cancellationToken)
         {
+            var uploadResults = await withUploadedFiles(files, async uploads =>
+            {
+                await _subjects.AddFromFiles(uploads, cancellationToken);
+                return uploads;
+            });
+            return MyResponse.Success(uploadResults, "Imported " + uploadResults.Count + " file(s)");
+        }
+
+        [HttpPost("preview")]
+        public async Task<MyResponse<ImportPreview>> PreviewExcel(
+            [FromForm] IEnumerable<IFormFile> files, CancellationToken cancellationToken)
+        {
+            var preview = await withUploadedFiles(files, uploads => _subjects.PreviewFiles(uploads, cancellationToken));
+            return MyResponse.Success(preview, preview.Errors.Count == 0 ? "Files are valid" : "Files have problems");
+        }
+
+        [HttpGet("template")]
+        public FileContentResult DownloadTemplate()
+            => File(SubjectService.CreateTemplate(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "subjects_template.xlsx");
+
+        // Saves the uploads, rejects the request if any upload failed, and always deletes the saved files
+        private async Task<T> withUploadedFiles<T>(IEnumerable<IFormFile> files, Func<IList<UploadResult>, Task<T>> process)
+        {
             int maxFilesAllowed = 3;
             long maxFileSize = 1024 * 1024 * 15;
 
@@ -49,9 +73,7 @@ namespace StudentsDistribution.Server.Controllers
                 if (uploadErrors.Count > 0)
                     throw new DistributionException("Import failed. No data was changed.\n" + string.Join("\n", uploadErrors));
 
-                await _subjects.AddFromFiles(uploadResults, cancellationToken);
-
-                return MyResponse.Success(uploadResults, "Imported " + uploadResults.Count + " file(s)");
+                return await process(uploadResults);
             }
             finally
             {
