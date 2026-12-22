@@ -2,6 +2,6 @@
 {
     public class NotEnoughCapacityExeption : DistributionException
     {
-        public NotEnoughCapacityExeption(int studentsToAdd) : base($"The studnet count is slightly larger than the room capacity. You can increase the capacity of the rooms by {studentsToAdd}.") { }
+        public NotEnoughCapacityExeption(int missingSeats) : base($"The student count is larger than the total room capacity. Add {missingSeats} more seat(s) by adding rooms or increasing room capacity.") { }
     }
 }

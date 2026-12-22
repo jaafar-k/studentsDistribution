@@ -29,7 +29,7 @@ namespace StudentsDistribution.Server.Services
                 throw new DistributionException("Room " + room.Number + " already exists");
             if (room.Number < 0 || room.Number > 999)
                 throw new DistributionException(room.Number + " is not a valid room number");
-            if (room.Capacity < 0 || room.Capacity > 999)
+            if (room.Capacity < 1 || room.Capacity > 999)
                 throw new DistributionException(room.Capacity + " is not a valid room capacity");
             else
             {
@@ -45,7 +45,7 @@ namespace StudentsDistribution.Server.Services
                 throw new DistributionException("Room " + room.Number + " already exists");
             if (room.Number < 0 || room.Number > 999)
                 throw new DistributionException(room.Number + " is not a valid room number");
-            if (room.Capacity < 0 || room.Capacity > 999)
+            if (room.Capacity < 1 || room.Capacity > 999)
                 throw new DistributionException(room.Capacity + " is not a valid room capacity");
             else
             {

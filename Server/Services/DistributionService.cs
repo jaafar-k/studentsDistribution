@@ -44,74 +44,51 @@ namespace StudentsDistribution.Server.Services
         public async Task<List<Distribution>> DistrubuteAsync(int subjectId, CancellationToken cancellationToken)
         {
             List<Distribution> distributions = new();
-            IEnumerable<Student> distributedStudents, studentsToDistribute;
 
             var subject = await _subjects.Include(s => s.Students)
                 .Include(s => s.Distributions).ThenInclude(d => d.Students)
                 .SingleOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
 
-            subject.Distributions.RemoveRange(0, subject.Distributions.Count);
+            if (subject is null)
+                throw new DistributionException("Subject not found");
 
-            var rooms = _rooms.ToList();
+            var rooms = await _rooms.OrderBy(r => r.Number).ToListAsync(cancellationToken);
 
-            if (rooms.Count == 0)
-            {
+            int totalCapacity = rooms.Sum(r => r.Capacity);
+            int studentsCount = subject.Students.Count;
+
+            if (totalCapacity == 0)
                 throw new NoEmptyRoomsExeption();
-            }
+            if (studentsCount > totalCapacity)
+                throw new NotEnoughCapacityExeption(studentsCount - totalCapacity);
 
-            double totalCapacity, studentsCount, studentsToRoomRatio;
-            totalCapacity = rooms.Sum(r => r.Capacity);
-            studentsCount = subject.Students.Count;
-            studentsToRoomRatio = studentsCount / totalCapacity;
+            // Old rows must be deleted explicitly; Distribution has a required Subject FK.
+            _distributions.RemoveRange(subject.Distributions);
+            subject.Distributions.Clear();
 
-            if (studentsToRoomRatio <= 1.1 && studentsToRoomRatio > 1)
+            var students = subject.Students.OrderBy(s => s.Language).ThenBy(s => s.Id).ToList();
+            int placed = 0;
+
+            foreach (var room in rooms)
             {
-                throw new NotEnoughCapacityExeption((int)(studentsCount - totalCapacity));
-            }
-            else if (studentsToRoomRatio > 1.1)
-            {
-                throw new NoEmptyRoomsExeption();
-            }
-            else if (studentsToRoomRatio <= 1)
-            {
-                foreach (var room in rooms)
-                {
-                    distributedStudents = subject.Distributions.SelectMany(d => d.Students);
+                if (placed >= studentsCount)
+                    break;
 
-                    studentsToDistribute = subject.Students.Where(s => !distributedStudents.Contains(s))
-                        .OrderBy(s => s.Language);
+                var roomStudents = students.GetRange(placed, Math.Min(room.Capacity, studentsCount - placed));
+                if (roomStudents.Count == 0)
+                    continue;
+                placed += roomStudents.Count;
 
-                    if (studentsToDistribute.Count() > 0)
-                    {
-                        Distribution distribution;
-                        if (room.Capacity <= studentsToDistribute.Count())
-                        {
-                            distribution = new(
-                                subject,
-                                room,
-                                studentsToDistribute.Take(room.Capacity).ToList());
-                            distributions.Add(distribution);
-                            subject.Distributions.Add(distribution);
-                        }
-                        else if (room.Capacity > studentsToDistribute.Count())
-                        {
-                            distribution = new(
-                                subject,
-                                room,
-                                studentsToDistribute.ToList());
-                            distributions.Add(distribution);
-                            subject.Distributions.Add(distribution);
-
-                        }
-                    }
-                }
+                Distribution distribution = new(subject, room, roomStudents);
+                distributions.Add(distribution);
+                subject.Distributions.Add(distribution);
             }
+
             await _distributions.AddRangeAsync(distributions, cancellationToken);
-            _subjects.Update(subject);
 
             await _context.SaveChangesAsync(cancellationToken);
 
-            return distributions.ToList();
+            return distributions;
         }
     }
 }
