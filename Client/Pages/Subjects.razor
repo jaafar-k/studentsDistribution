@@ -42,17 +42,17 @@
     <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid"
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
-                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
+                PagerHorizontalAlign="HorizontalAlign.Left"
                 ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName"
-                              Title="Name (En)" Frozen Width="165px" />
+                              Title="Name (En)" MinWidth="100px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName"
-                              Title="Name (Fr)" Frozen Width="165px" />
+                              Title="Name (Fr)" MinWidth="100px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester"
-                              Width="60px" />
+                              Width="120px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions"
-                              Filterable=false Sortable=false Width="100px">
+                              Filterable=false Sortable=false Width="150px">
                 <Template Context="subject">
                     <RadzenButton Text="Distribute" Click="args => distribute(subject)"
                               ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Icon="dashboard" />
@@ -87,7 +87,7 @@
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="DistributionViewModel" Title="View"
-                                                  Filterable=false Sortable=false Width="100px">
+                                                  Filterable=false Sortable=false Width="130px">
                                     <Template Context="distribution">
                                         <RadzenButton Text="View" Width="100px"
                                                   Click="args => viewDistribution(distribution.Id)"
@@ -104,7 +104,7 @@
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name"
                                                   Title="Name" Width="200px" />
                                 <RadzenDataGridColumn TItem="StudentViewModel" Title="Language"
-                                                  Property="Language" Width="50px" />
+                                                  Property="Language" Width="120px" />
                             </Columns>
                         </AppDataGrid>
                     </RadzenTabsItem>

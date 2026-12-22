@@ -47,7 +47,14 @@ app.UseHttpsRedirection();
 
 app.UseBlazorFrameworkFiles();
 
-app.UseStaticFiles();
+// Asset URLs are not versioned (OverrideHtmlAssetPlaceholders fingerprinting does not survive publish in the
+// hosted setup), so make browsers revalidate via ETag instead of heuristically caching stale css/js/index.html
+var staticFileOptions = new StaticFileOptions
+{
+    OnPrepareResponse = ctx => ctx.Context.Response.Headers.CacheControl = "no-cache"
+};
+
+app.UseStaticFiles(staticFileOptions);
 
 app.UseSerilogRequestLogging();
 
@@ -55,6 +62,6 @@ app.UseRouting();
 
 app.MapRazorPages();
 app.MapControllers();
-app.MapFallbackToFile("index.html");
+app.MapFallbackToFile("index.html", staticFileOptions);
 
 app.Run();

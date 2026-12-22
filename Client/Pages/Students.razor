@@ -31,8 +31,8 @@
                     PagerHorizontalAlign="HorizontalAlign.Left"
                     EmptyText="@EmptyText">
             <Columns>
-                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Name" Title="Name" Width="240px" />
-                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Language" Title="Language" Width="110px" />
+                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Name" Title="Name" MinWidth="150px" />
+                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Language" Title="Language" Width="120px" />
                 <RadzenDataGridColumn TItem="StudentRoomsViewModel" Title="Exam rooms" Sortable="false">
                     <Template Context="student">
                         @if (student.Subjects.Count == 0)
