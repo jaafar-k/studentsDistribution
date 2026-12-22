@@ -22,11 +22,19 @@ else if (students.Count == 0)
 }
 else
 {
-    <div class="d-flex justify-content-between align-items-center no-print">
-        <small class="text-muted">Drag a student onto another seat to swap. Changes are saved automatically.</small>
-        <button class="btn btn-sm btn-primary rounded ms-2 d-inline oi oi-print" title="Print" @onclick="Print"></button>
+    <div class="page-header no-print">
+        <div>
+            <h1 class="page-title">@distribution.Subject.EnglishName · Room @distribution.Room.Number</h1>
+            <p class="page-description">Drag a student onto another seat to swap. Changes are saved automatically.</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" href="subjects">Back to subjects</a>
+            <button class="btn btn-primary" @onclick="Print">
+                <span class="oi oi-print me-1" aria-hidden="true"></span> Print
+            </button>
+        </div>
     </div>
-    <div id="PrintDiv" class="container mh-50">
+    <div id="PrintDiv" class="container mh-50 surface">
         <div class="d-flex flex-nowrap justify-content-between">
             <p class="flex">Lebanese University<br />Faculty of Technology</p>
             <label id="date">@date</label>

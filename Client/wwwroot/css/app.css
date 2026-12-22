@@ -1,7 +1,27 @@
 ﻿@import url('open-iconic/font/css/open-iconic-bootstrap.min.css');
 
+:root {
+    --app-bg: #f6f7f9;
+    --app-surface: #ffffff;
+    --app-surface-muted: #f6f8fa;
+    --app-border: #dfe3e8;
+    --app-border-strong: #c9d0d8;
+    --app-text: #1f2328;
+    --app-muted: #59636e;
+    --app-accent: #2257c5;
+    --app-accent-hover: #1c4aa8;
+    --app-accent-soft: #eaf0fb;
+    --app-danger: #c4262e;
+    --app-success: #1a7f37;
+    --app-warning: #9a6700;
+    --app-sidebar: #1f2328;
+    --app-radius: 8px;
+}
+
 html, body {
-    font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--app-text);
+    background-color: var(--app-bg);
 }
 
 h1:focus {
@@ -9,17 +29,356 @@ h1:focus {
 }
 
 a, .btn-link {
-    color: #0077cc;
+    color: var(--app-accent);
 }
 
 .btn-primary {
     color: #fff;
-    background-color: #1b6ec2;
-    border-color: #1861ac;
+    background-color: var(--app-accent);
+    border-color: var(--app-accent);
+}
+
+    .btn-primary:hover, .btn-primary:focus {
+        background-color: var(--app-accent-hover);
+        border-color: var(--app-accent-hover);
+    }
+
+.btn-outline-secondary {
+    color: var(--app-text);
+    background-color: var(--app-surface);
+    border-color: var(--app-border-strong);
+}
+
+    .btn-outline-secondary:hover {
+        color: var(--app-text);
+        background-color: var(--app-surface-muted);
+        border-color: var(--app-border-strong);
+    }
+
+.spinner-border {
+    color: var(--app-muted);
 }
 
 .content {
-    padding-top: 1.1rem;
+    padding-top: 1.75rem;
+    padding-bottom: 2rem;
+}
+
+/* Page header: title + one-line description, actions on the right */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+    margin: 0;
+}
+
+.page-description {
+    color: var(--app-muted);
+    font-size: 0.9rem;
+    margin: 0.25rem 0 0;
+}
+
+.page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+    /* Match Radzen button sizing */
+    .page-actions .btn {
+        font-size: 0.875rem;
+        font-weight: 500;
+        border-radius: 6px;
+        padding: 0 0.875rem;
+        line-height: 2.25rem;
+    }
+
+.surface {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: var(--app-radius);
+}
+
+.empty-state {
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--app-muted);
+}
+
+    .empty-state h2 {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--app-text);
+        margin-bottom: 0.25rem;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+/* Radzen 3.x theme alignment (default-base.css has no CSS variables) */
+.rz-button, .rz-paginator-element {
+    font-size: 0.875rem;
+    font-weight: 500;
+    border-radius: 6px;
+}
+
+.rz-button-md {
+    font-size: 0.875rem;
+    height: 2.25rem;
+    padding: 0 1rem;
+}
+
+    .rz-button-md.rz-button-text-icon-left {
+        padding: 0 0.875rem;
+    }
+
+    .rz-button-md .rz-button-text {
+        line-height: 2.25rem;
+    }
+
+/* Radzen shrinks small buttons inside grid cells to 20px; keep them a usable size */
+.rz-grid-table .rz-cell-data .rz-button-sm {
+    height: 1.75rem;
+    line-height: 1.75rem;
+    padding: 0 0.625rem;
+    font-size: 0.8125rem;
+}
+
+    .rz-grid-table .rz-cell-data .rz-button-sm .rz-button-text {
+        line-height: 1.75rem;
+    }
+
+    .rz-grid-table .rz-cell-data .rz-button-sm .rz-button-icon-left {
+        font-size: 1rem;
+        width: 1rem;
+        line-height: 1.75rem;
+    }
+
+    .rz-grid-table .rz-cell-data .rz-button-sm.rz-button-icon-only {
+        width: 1.75rem;
+        padding: 0;
+    }
+
+.rz-grid-table .rz-button + .rz-button {
+    margin-left: 0.375rem;
+}
+
+.rz-button:not(.rz-state-disabled):hover:not(:active),
+.rz-button:not(.rz-state-disabled):active {
+    background-image: none;
+    box-shadow: none;
+}
+
+.rz-button.btn-primary {
+    background-color: var(--app-accent);
+}
+
+    .rz-button.btn-primary:not(.rz-state-disabled):hover {
+        background-color: var(--app-accent-hover);
+    }
+
+/* Secondary, light and info render as neutral outline buttons */
+.rz-button.btn-secondary, .rz-button.btn-light, .rz-button.btn-info {
+    background-color: var(--app-surface);
+    color: var(--app-text);
+    border: 1px solid var(--app-border-strong);
+}
+
+    .rz-button.btn-secondary:not(.rz-state-disabled):hover,
+    .rz-button.btn-light:not(.rz-state-disabled):hover,
+    .rz-button.btn-info:not(.rz-state-disabled):hover {
+        background-color: var(--app-surface-muted);
+    }
+
+.rz-button.btn-danger {
+    background-color: var(--app-danger);
+}
+
+.rz-grid-table .rz-button.btn-danger {
+    background-color: var(--app-surface);
+    color: var(--app-danger);
+    border: 1px solid var(--app-border-strong);
+}
+
+    .rz-grid-table .rz-button.btn-danger:not(.rz-state-disabled):hover {
+        background-color: #fdf2f2;
+    }
+
+.rz-button:focus-visible, .rz-paginator-element:focus-visible, .rz-button:focus-within {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+}
+
+.rz-data-grid, .rz-datatable {
+    border-color: var(--app-border);
+    border-radius: var(--app-radius);
+    box-shadow: none;
+    overflow: hidden;
+}
+
+.rz-datatable-thead th, .rz-grid-table thead th, .rz-grid-table-fixed thead th.rz-frozen-cell,
+.rz-datatable-scrollable-header, .rz-sortable-column.rz-state-active {
+    background-color: var(--app-surface-muted);
+}
+
+.rz-grid-table thead th {
+    border-bottom: 1px solid var(--app-border);
+}
+
+    .rz-datatable-thead th .rz-column-title, .rz-grid-table thead th .rz-column-title {
+        color: var(--app-muted);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+    }
+
+.rz-datatable-odd > td, .rz-datatable-even > td,
+.rz-grid-table-fixed td.rz-frozen-cell {
+    background-color: var(--app-surface);
+}
+
+.rz-grid-table-fixed .rz-frozen-cell {
+    border-right-color: var(--app-border) !important;
+}
+
+.rz-datatable-data td, .rz-grid-table td {
+    border-bottom-color: var(--app-border);
+    vertical-align: middle;
+}
+
+    .rz-datatable-data td:not(:last-child), .rz-grid-table td:not(:last-child) {
+        border-right-color: transparent;
+    }
+
+    .rz-datatable-data td .rz-cell-data, .rz-grid-table td .rz-cell-data {
+        color: var(--app-text);
+    }
+
+.rz-grid-table tbody > tr:hover > td {
+    background-color: var(--app-surface-muted);
+}
+
+.rz-expanded-row > td .rz-cell-data, .rz-expanded-row > td .rz-row-toggler,
+.rz-grid-filter-active {
+    color: var(--app-accent) !important;
+}
+
+.rz-cell-filter {
+    background-color: var(--app-surface);
+    border-top-color: var(--app-border);
+}
+
+.rz-apply-filter {
+    background-color: var(--app-accent);
+    color: #fff;
+}
+
+.rz-paginator-bottom {
+    border-top-color: var(--app-border);
+}
+
+.rz-paginator-first, .rz-paginator-prev, .rz-paginator-next, .rz-paginator-last {
+    background-color: var(--app-surface);
+    color: var(--app-text);
+    border: 1px solid var(--app-border);
+}
+
+    .rz-paginator-last:hover, .rz-paginator-next:hover {
+        color: var(--app-text);
+    }
+
+.rz-paginator-page {
+    background-color: transparent;
+    color: var(--app-muted);
+    text-decoration: none;
+}
+
+    .rz-paginator-page.rz-state-active {
+        background-color: var(--app-accent-soft);
+        color: var(--app-accent);
+        border-color: transparent;
+        font-weight: 600;
+    }
+
+.rz-paginator-summary {
+    color: var(--app-muted);
+}
+
+.rz-tabview-nav li {
+    background-color: var(--app-surface-muted);
+    border-color: var(--app-border);
+}
+
+    .rz-tabview-nav li a,
+    .rz-tabview-nav li:hover:not(.rz-tabview-selected):not(.rz-state-disabled) a {
+        color: var(--app-muted);
+        font-weight: 500;
+        text-decoration: none;
+    }
+
+.rz-tabview-nav .rz-tabview-selected a {
+    color: var(--app-text);
+}
+
+.rz-tabview-top > .rz-tabview-nav .rz-tabview-selected,
+.rz-tabview-top > .rz-tabview-nav li:hover:not(.rz-tabview-selected):not(.rz-state-disabled) {
+    border-top-color: var(--app-accent);
+}
+
+.rz-tabview-panels {
+    border-color: var(--app-border);
+    box-shadow: none;
+}
+
+.rz-dialog {
+    border-radius: var(--app-radius);
+    box-shadow: 0 12px 32px rgba(31, 35, 40, 0.18);
+}
+
+.rz-dialog-titlebar {
+    background-color: var(--app-surface);
+    border-bottom: 1px solid var(--app-border);
+    font-size: 1rem;
+}
+
+.rz-dialog-title {
+    font-weight: 600;
+}
+
+.rz-dialog-mask {
+    background-color: var(--app-sidebar);
+    opacity: 0.4;
+}
+
+.rz-growl-item {
+    border-radius: 6px;
+    box-shadow: 0 4px 12px rgba(31, 35, 40, 0.15);
+}
+
+.rz-growl-message-success .rz-growl-item {
+    background-color: var(--app-success);
+}
+
+.rz-growl-message-warn .rz-growl-item {
+    background-color: var(--app-warning);
+}
+
+.rz-growl-message-error .rz-growl-item {
+    background-color: var(--app-danger);
+}
+
+.rz-growl-message-info .rz-growl-item {
+    background-color: var(--app-accent);
 }
 
 .valid.modified:not([type=checkbox]) {
@@ -89,8 +448,12 @@ SPDX-License-Identifier: Apache-2.0 */
 
     .box:hover {
         border: 1px solid #222;
-        background-color: #ddd;
+        background-color: var(--app-surface-muted);
     }
+
+#PrintDiv.surface {
+    padding: 1.5rem;
+}
 
 [draggable] {
     user-select: none;
@@ -132,8 +495,14 @@ input[type=file]::file-selector-button:hover {
         padding: 0 !important;
     }
 
-    #PrintDiv {
+    html, body {
+        background-color: #fff;
+    }
+
+    #PrintDiv, #PrintDiv.surface {
         max-width: none;
+        border: none;
+        padding: 0;
     }
 
     .box {

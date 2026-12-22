@@ -6,11 +6,17 @@
 @inject DialogService DialogService
 @inject NotificationService _notification
 
-<h1>Rooms</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Rooms</h1>
+        <p class="page-description">Exam rooms and their seating capacity, used when distributing students.</p>
+    </div>
+    <div class="page-actions">
+        <RadzenButton Click="args => onAdd()" Text="New Room" Icon="add"
+                      ButtonStyle="ButtonStyle.Primary" />
+    </div>
+</div>
 <div>
-    <RadzenButton Click="args => onAdd()" Text="New Room" Icon="add_circle_outline"
-                  ButtonStyle="ButtonStyle.Primary" />
-    <br /> <br />
 
     @if (isLoading)
     {
@@ -28,7 +34,8 @@
                     AllowSorting PageSize="10" AllowPaging
                     PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
                     EditMode="DataGridEditMode.Single" ColumnWidth="300px"
-                    ExpandMode="DataGridExpandMode.Multiple">
+                    ExpandMode="DataGridExpandMode.Multiple"
+                    EmptyText="No rooms yet. Add a room to start distributing students.">
             <Columns>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Number"
                                   Frozen="true" Width="200px">
@@ -39,10 +46,10 @@
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
                                   Width="100px" Filterable=false Sortable=false>
                     <Template Context="data">
-                        <RadzenButton Click="args => onEdit(data)" Icon="edit"
-                                  ButtonStyle="ButtonStyle.Secondary" />
-                        <RadzenButton Click="args => onDelete(data)" Icon="delete"
-                                  ButtonStyle="ButtonStyle.Danger" />
+                        <RadzenButton Click="args => onEdit(data)" Icon="edit" title="Edit"
+                                  ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small" />
+                        <RadzenButton Click="args => onDelete(data)" Icon="delete" title="Delete"
+                                  ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" />
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
