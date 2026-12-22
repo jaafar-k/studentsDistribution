@@ -15,6 +15,9 @@
         <p class="page-description">Import subjects and students from Excel, then distribute each subject into rooms.</p>
     </div>
     <div class="page-actions">
+        <RadzenButton Click="distributeAll" Icon="dashboard" Text="Distribute all"
+                      ButtonStyle="ButtonStyle.Light" IsBusy="isDistributingAll" BusyText="Distributing..."
+                      Disabled="isLoading || subjectList.Count == 0" />
         <RadzenButton Click="export" Icon="get_app" Text="Export"
                       ButtonStyle="ButtonStyle.Info" />
         <RadzenButton ButtonStyle="ButtonStyle.Primary" style="position:relative">
@@ -114,6 +117,7 @@
 
 @code {
     bool isLoading = true;
+    bool isDistributingAll;
 
     List<SubjectViewModel> subjectList = new();
     RadzenDataGrid<SubjectViewModel> grid = new();
@@ -138,8 +142,53 @@
             _notification.Notify(Notification.GetMessage(true, subjectResponse.Message));
     }
 
+    private static bool hasCustomLayout(SubjectViewModel subject)
+        => subject.Distributions.Any(d => d.Seats is not null);
+
+    protected async Task distributeAll()
+    {
+        var customCount = subjectList.Count(hasCustomLayout);
+        var message = $"Distribute all {subjectList.Count} subjects into rooms? Existing distributions are replaced.";
+        if (customCount > 0)
+            message += $" {customCount} subject(s) will lose their custom seat layout.";
+
+        var confirmed = await DialogService.Confirm(message, "Distribute all subjects",
+            new ConfirmOptions() { OkButtonText = "Distribute all", CancelButtonText = "Cancel" });
+        if (confirmed != true)
+            return;
+
+        isDistributingAll = true;
+        try
+        {
+            var response = await _httpClient.PostAsync("api/distribution/all", null);
+            var distributionResponse = await response.ReadMyResponseAsync<int>();
+
+            if (!distributionResponse.Error)
+            {
+                await GetSubjectsAsync();
+                await grid.Reload();
+            }
+
+            _notification.Notify(
+                Notification.GetMessage(distributionResponse.Error, distributionResponse.Message));
+        }
+        finally
+        {
+            isDistributingAll = false;
+        }
+    }
+
     protected async Task distribute(SubjectViewModel subject)
     {
+        if (hasCustomLayout(subject))
+        {
+            var confirmed = await DialogService.Confirm(
+                $"Redistributing resets the custom seat layout for {subject.EnglishName}.", "Redistribute subject",
+                new ConfirmOptions() { OkButtonText = "Redistribute", CancelButtonText = "Cancel" });
+            if (confirmed != true)
+                return;
+        }
+
         var id = subject.Id;
         var postSubject = new { subjectId = id };
 

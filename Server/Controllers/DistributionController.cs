@@ -30,6 +30,13 @@ namespace StudentsDistribution.Server.Controllers
         //public async Task<List<Distribution>> GetBySubjectIdAsync(int subjectId, CancellationToken cancellationToken)
         //    => await _distributions.GetBySubjectIdAsync(subjectId, cancellationToken);
 
+        [HttpPost("all")]
+        public async Task<MyResponse<int>> PostAllAsync(CancellationToken cancellationToken)
+        {
+            var count = await _distributions.DistributeAllAsync(cancellationToken);
+            return MyResponse.Success(count, $"Distributed {count} subject(s)");
+        }
+
         [HttpPost("{subjectId}")]
         public async Task<MyResponse<List<Distribution>>> PostAsync(int subjectId, CancellationToken cancellationToken) 
             => MyResponse.Success(await _distributions.DistrubuteAsync(subjectId, cancellationToken), "Distributed students");

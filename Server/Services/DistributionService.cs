@@ -63,8 +63,6 @@ namespace StudentsDistribution.Server.Services
 
         public async Task<List<Distribution>> DistrubuteAsync(int subjectId, CancellationToken cancellationToken)
         {
-            List<Distribution> distributions = new();
-
             var subject = await _subjects.Include(s => s.Students)
                 .Include(s => s.Distributions).ThenInclude(d => d.Students)
                 .SingleOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
@@ -82,11 +80,50 @@ namespace StudentsDistribution.Server.Services
             if (studentsCount > totalCapacity)
                 throw new NotEnoughCapacityExeption(studentsCount - totalCapacity);
 
+            var distributions = replaceDistributions(subject, rooms);
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return distributions;
+        }
+
+        public async Task<int> DistributeAllAsync(CancellationToken cancellationToken)
+        {
+            var rooms = await _rooms.OrderBy(r => r.Number).ToListAsync(cancellationToken);
+            // Old distributions' student links are removed by the database cascade, so they aren't loaded
+            var subjects = await _subjects.Include(s => s.Students)
+                                          .Include(s => s.Distributions)
+                                          .AsSplitQuery()
+                                          .ToListAsync(cancellationToken);
+
+            int totalCapacity = rooms.Sum(r => r.Capacity);
+            if (totalCapacity == 0)
+                throw new NoEmptyRoomsExeption();
+
+            // The largest subject's shortage is the number of seats that fixes every subject
+            var largest = subjects.MaxBy(s => s.Students.Count);
+            if (largest is not null && largest.Students.Count > totalCapacity)
+                throw new NotEnoughCapacityExeption(largest.Students.Count - totalCapacity, largest.EnglishName);
+
+            foreach (var subject in subjects)
+                replaceDistributions(subject, rooms);
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            return subjects.Count;
+        }
+
+        // Fills rooms in order, students grouped by language; capacity must already be validated
+        private List<Distribution> replaceDistributions(Subject subject, List<Room> rooms)
+        {
+            List<Distribution> distributions = new();
+
             // Old rows must be deleted explicitly; Distribution has a required Subject FK.
             _distributions.RemoveRange(subject.Distributions);
             subject.Distributions.Clear();
 
             var students = subject.Students.OrderBy(s => s.Language).ThenBy(s => s.Id).ToList();
+            int studentsCount = students.Count;
             int placed = 0;
 
             foreach (var room in rooms)
@@ -104,9 +141,7 @@ namespace StudentsDistribution.Server.Services
                 subject.Distributions.Add(distribution);
             }
 
-            await _distributions.AddRangeAsync(distributions, cancellationToken);
-
-            await _context.SaveChangesAsync(cancellationToken);
+            _distributions.AddRange(distributions);
 
             return distributions;
         }

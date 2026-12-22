@@ -146,4 +146,54 @@ public class DistributionServiceTests : IDisposable
         Assert.Single(Saved(math.Id));
         Assert.Single(Saved(physics.Id));
     }
+
+    private Task<int> DistributeAll()
+    {
+        using var context = _db.NewContext();
+        return new DistributionService(context).DistributeAllAsync(default);
+    }
+
+    [Fact]
+    public async Task DistributeAll_distributes_every_subject_and_replaces_old_rows()
+    {
+        var math = _db.AddSubject("Math",
+            TestDb.Students("FR", 2, "mf").Concat(TestDb.Students("EN", 4, "me")));
+        var physics = _db.AddSubject("Physics", TestDb.Students("EN", 3, "p"));
+        _db.AddRooms((2, 4), (1, 4));
+        await Distribute(math.Id);
+
+        var count = await DistributeAll();
+
+        Assert.Equal(2, count);
+        Assert.Equal((4, 0), Saved(math.Id)[1]);
+        Assert.Equal((0, 2), Saved(math.Id)[2]);
+        Assert.Equal((3, 0), Saved(physics.Id)[1]);
+        Assert.Single(Saved(physics.Id));
+        using var context = _db.NewContext();
+        Assert.Equal(3, context.Distributions.Count());
+    }
+
+    [Fact]
+    public async Task DistributeAll_capacity_failure_names_subject_and_leaves_database_unchanged()
+    {
+        var math = _db.AddSubject("Math", TestDb.Students("EN", 4, "m"));
+        var physics = _db.AddSubject("Physics", TestDb.Students("EN", 9, "p"));
+        _db.AddRooms((1, 4), (2, 4));
+        await Distribute(math.Id);
+
+        var ex = await Assert.ThrowsAsync<NotEnoughCapacityExeption>(DistributeAll);
+
+        Assert.Contains("\"Physics\"", ex.Message);
+        Assert.Contains("Add 1 more", ex.Message);
+        Assert.Equal((4, 0), Saved(math.Id)[1]);
+        Assert.Empty(Saved(physics.Id));
+    }
+
+    [Fact]
+    public async Task DistributeAll_throws_when_there_are_no_rooms()
+    {
+        _db.AddSubject("Math", TestDb.Students("EN", 3, "e"));
+
+        await Assert.ThrowsAsync<NoEmptyRoomsExeption>(DistributeAll);
+    }
 }
