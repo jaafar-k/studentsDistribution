@@ -40,16 +40,23 @@ namespace StudentsDistribution.Server.Controllers
 
             IList<UploadResult> uploadResults = await _files.UploadFiles(files, maxFilesAllowed, maxFileSize);
 
-            if (uploadResults.Count == 0)
-                throw new DistributionException("Import failed. No files were received.");
+            try
+            {
+                if (uploadResults.Count == 0)
+                    throw new DistributionException("Import failed. No files were received.");
 
-            var uploadErrors = uploadResults.Where(r => !r.Uploaded).Select(r => r.ErrorMessage).ToList();
-            if (uploadErrors.Count > 0)
-                throw new DistributionException("Import failed. No data was changed.\n" + string.Join("\n", uploadErrors));
+                var uploadErrors = uploadResults.Where(r => !r.Uploaded).Select(r => r.ErrorMessage).ToList();
+                if (uploadErrors.Count > 0)
+                    throw new DistributionException("Import failed. No data was changed.\n" + string.Join("\n", uploadErrors));
 
-            await _subjects.AddFromFiles(uploadResults, cancellationToken);
+                await _subjects.AddFromFiles(uploadResults, cancellationToken);
 
-            return MyResponse.Success(uploadResults, "Imported " + uploadResults.Count + " file(s)");
+                return MyResponse.Success(uploadResults, "Imported " + uploadResults.Count + " file(s)");
+            }
+            finally
+            {
+                _files.Delete(uploadResults);
+            }
         }
 
         [HttpGet("export")]

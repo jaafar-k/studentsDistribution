@@ -52,7 +52,7 @@
 @code {
     bool isLoading = true;
 
-    List<RoomViewModel> rooms;
+    List<RoomViewModel> rooms = new();
     RadzenDataGrid<RoomViewModel> roomGrid = new();
 
 
@@ -65,11 +65,13 @@
     private async Task GetRoomsAsync()
     {
         var response = await _httpClient.GetAsync("api/room");
-        response.EnsureSuccessStatusCode();
-        var roomsResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<RoomViewModel>>>();
-        rooms = roomsResponse.Data;
-            //_notification.Notify(
-            //    Notification.GetMessage(roomsResponse.Error, roomsResponse.Message));
+        var roomsResponse = await response.ReadMyResponseAsync<List<RoomViewModel>>();
+        if (roomsResponse.Error)
+        {
+            _notification.Notify(Notification.GetMessage(true, roomsResponse.Message));
+            return;
+        }
+        rooms = roomsResponse.Data ?? new();
     }
 
     protected async Task onAdd()
@@ -103,13 +105,15 @@
         </div>
     );
 
-        if (result)
+        if (result is true)
         {
             var response = await _httpClient.PostAsJsonAsync("api/Room", @room);
-            response.EnsureSuccessStatusCode();
-            var roomResponse = await response.Content.ReadFromJsonAsync<MyResponse<RoomViewModel>>();
-            rooms.Add(roomResponse.Data);
-            await roomGrid.Reload();
+            var roomResponse = await response.ReadMyResponseAsync<RoomViewModel>();
+            if (!roomResponse.Error && roomResponse.Data is not null)
+            {
+                rooms.Add(roomResponse.Data);
+                await roomGrid.Reload();
+            }
             _notification.Notify(
                 Notification.GetMessage(roomResponse.Error, roomResponse.Message));
         }
@@ -122,19 +126,23 @@
         "Delete",
         new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
 
-        if ((bool)result)
+        if (result is true)
         {
             var response = await _httpClient.DeleteAsync("api/room/" + room.Id);
-            response.EnsureSuccessStatusCode();
-            var roomResponse = await response.Content.ReadFromJsonAsync<MyResponse<ushort>>();
+            var roomResponse = await response.ReadMyResponseAsync<ushort>();
             _notification.Notify(
                 Notification.GetMessage(roomResponse.Error, roomResponse.Message));
-            rooms.Remove(room);
-            await roomGrid.Reload();
+            if (!roomResponse.Error)
+            {
+                rooms.Remove(room);
+                await roomGrid.Reload();
+            }
         }
     }
-    protected async void onEdit(RoomViewModel room)
+    protected async Task onEdit(RoomViewModel original)
     {
+        // Dialog binds to a copy so Cancel/failed save leave the grid row untouched
+        var room = new RoomViewModel { Id = original.Id, Number = original.Number, Capacity = original.Capacity };
         var result = await DialogService.OpenAsync(
         "Edit Room " + room.Number, ds =>
     @<div>
@@ -162,14 +170,18 @@
         </div>
     );
 
-        if (result)
+        if (result is true)
         {
             var response = await _httpClient.PutAsJsonAsync("api/room/", @room);
-            response.EnsureSuccessStatusCode();
-            var roomResponse = await response.Content.ReadFromJsonAsync<MyResponse<RoomViewModel>>();
+            var roomResponse = await response.ReadMyResponseAsync<RoomViewModel>();
+            if (!roomResponse.Error)
+            {
+                original.Number = room.Number;
+                original.Capacity = room.Capacity;
+                await roomGrid.Reload();
+            }
             _notification.Notify(
                 Notification.GetMessage(roomResponse.Error, roomResponse.Message));
-            await roomGrid.Reload();
         }
     }
 }

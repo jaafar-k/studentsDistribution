@@ -5,10 +5,12 @@ namespace StudentsDistribution.Server.Services
     public class FileService
     {
         private readonly IWebHostEnvironment _environment;
+        private readonly ILogger<FileService> _logger;
 
-        public FileService(IWebHostEnvironment environment)
+        public FileService(IWebHostEnvironment environment, ILogger<FileService> logger)
         {
             _environment = environment;
+            _logger = logger;
         }
 
         public async Task<IList<UploadResult>> UploadFiles(IEnumerable<IFormFile> files, int maxFilesAllowed, long maxFileSize)
@@ -16,25 +18,53 @@ namespace StudentsDistribution.Server.Services
             var filesProcessed = 0;
             List<UploadResult> uploadResults = new();
 
-            foreach (var file in files)
+            try
             {
-                UploadResult uploadResult;
-                if (filesProcessed < maxFilesAllowed)
+                foreach (var file in files)
                 {
-                    uploadResult = await uploadFile(file, maxFileSize);
-                    filesProcessed++;
-                }
-                else
-                    uploadResult = new()
+                    UploadResult uploadResult;
+                    if (filesProcessed < maxFilesAllowed)
                     {
-                        FileName = file.FileName,
-                        ErrorMessage = $"\"{file.FileName}\" not uploaded because the request exceeded the allowed number of files ({maxFilesAllowed})"
-                    };
+                        uploadResult = await uploadFile(file, maxFileSize);
+                        filesProcessed++;
+                    }
+                    else
+                        uploadResult = new()
+                        {
+                            FileName = file.FileName,
+                            ErrorMessage = $"\"{file.FileName}\" not uploaded because the request exceeded the allowed number of files ({maxFilesAllowed})"
+                        };
 
-                uploadResults.Add(uploadResult);
+                    uploadResults.Add(uploadResult);
+                }
+            }
+            catch
+            {
+                // Caller never receives the results, so it can't clean up already saved files
+                Delete(uploadResults);
+                throw;
             }
 
             return uploadResults;
+        }
+
+        public void Delete(IEnumerable<UploadResult> uploadResults)
+        {
+            foreach (var uploadResult in uploadResults)
+                if (uploadResult.Path is not null)
+                    deleteFile(uploadResult.Path);
+        }
+
+        private void deleteFile(string path)
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                _logger.LogWarning(ex, "Failed to delete uploaded file {Path}", path);
+            }
         }
 
         private async Task<UploadResult> uploadFile(IFormFile file, long maxFileSize)
@@ -58,8 +88,16 @@ namespace StudentsDistribution.Server.Services
                     var filename = Path.GetRandomFileName() + ".xlsx";
                     var path = Path.Combine(directory, filename);
 
-                    await using FileStream fileStream = new(path, FileMode.Create);
-                    await file.CopyToAsync(fileStream);
+                    try
+                    {
+                        await using FileStream fileStream = new(path, FileMode.Create);
+                        await file.CopyToAsync(fileStream);
+                    }
+                    catch
+                    {
+                        deleteFile(path);
+                        throw;
+                    }
 
                     uploadResult.Path = path;
                     uploadResult.StoredFileName = filename;
