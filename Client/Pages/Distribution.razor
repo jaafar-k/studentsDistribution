@@ -40,12 +40,21 @@ else
         </div>
         <div class="mb-2 rounded" style="border: 2px solid #222; text-align: center;">Board</div>
 
-        <div class="row row-cols-5 g-1">
+        <div class="seat-grid">
+            <span></span>
+            @for (int c = 1; c <= SeatColumns; c++)
+            {
+                <span class="seat-label">@c</span>
+            }
             @for (int i = 0; i < seats.Count; i++)
             {
                 var index = i;
                 var student = seats[index];
-                <div draggable="true" class="box col @(index == overIndex ? "over" : "")"
+                if (index % SeatColumns == 0)
+                {
+                    <span class="seat-label">@(index / SeatColumns + 1)</span>
+                }
+                <div draggable="true" class="box @(index == overIndex ? "over" : "")"
                      @ondragstart="() => dragIndex = index"
                      @ondragenter="() => overIndex = index"
                      @ondragend="() => { dragIndex = null; overIndex = null; }"
@@ -64,6 +73,8 @@ else
 @code {
     [Parameter]
     public string Id { get; set; }
+
+    const int SeatColumns = 5;
 
     string date = DateTime.Today.ToLongDateString();
     bool isLoading = true;
