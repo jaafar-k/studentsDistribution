@@ -29,6 +29,26 @@
 
     @if (!isLoading)
     {
+        @if (capacity is not null && (capacity.RoomCount > 0 || capacity.LargestSubjectStudents > 0))
+        {
+            <div class="capacity-summary">
+                <span>
+                    @(capacity.RoomCount > 0
+                        ? $"{Plural(capacity.TotalSeats, "seat")} in {Plural(capacity.RoomCount, "room")}."
+                        : "No rooms yet.")
+                    @if (capacity.LargestSubjectStudents > 0)
+                    {
+                        @($" Largest subject: {capacity.LargestSubjectName}, {Plural(capacity.LargestSubjectStudents, "student")}.")
+                    }
+                </span>
+                @if (Shortfall > 0)
+                {
+                    <span class="capacity-warning">
+                        Add @Plural(Shortfall, capacity.TotalSeats > 0 ? "more seat" : "seat") to distribute @capacity.LargestSubjectName.
+                    </span>
+                }
+            </div>
+        }
         <AppDataGrid Data="@rooms" TItem="RoomViewModel" @ref="roomGrid"
                     AllowFiltering AllowColumnResize FilterMode="FilterMode.Advanced"
                     AllowSorting PageSize="10" AllowPaging
@@ -61,12 +81,28 @@
 
     List<RoomViewModel> rooms = new();
     RadzenDataGrid<RoomViewModel> roomGrid = new();
+    RoomCapacitySummary? capacity;
 
+    int Shortfall => capacity is null ? 0 : capacity.LargestSubjectStudents - capacity.TotalSeats;
+
+    static string Plural(int count, string word) => count == 1 ? $"1 {word}" : $"{count} {word}s";
 
     protected override async Task OnInitializedAsync()
     {
-        await GetRoomsAsync();
+        await Task.WhenAll(GetRoomsAsync(), GetCapacityAsync());
         isLoading = false;
+    }
+
+    private async Task GetCapacityAsync()
+    {
+        var response = await _httpClient.GetAsync("api/room/capacity");
+        var capacityResponse = await response.ReadMyResponseAsync<RoomCapacitySummary>();
+        if (capacityResponse.Error)
+        {
+            _notification.Notify(Notification.GetMessage(true, capacityResponse.Message));
+            return;
+        }
+        capacity = capacityResponse.Data;
     }
 
     private async Task GetRoomsAsync()
@@ -120,6 +156,7 @@
             {
                 rooms.Add(roomResponse.Data);
                 await roomGrid.Reload();
+                await GetCapacityAsync();
             }
             _notification.Notify(
                 Notification.GetMessage(roomResponse.Error, roomResponse.Message));
@@ -143,6 +180,7 @@
             {
                 rooms.Remove(room);
                 await roomGrid.Reload();
+                await GetCapacityAsync();
             }
         }
     }
@@ -186,6 +224,7 @@
                 original.Number = room.Number;
                 original.Capacity = room.Capacity;
                 await roomGrid.Reload();
+                await GetCapacityAsync();
             }
             _notification.Notify(
                 Notification.GetMessage(roomResponse.Error, roomResponse.Message));
