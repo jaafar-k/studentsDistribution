@@ -6,6 +6,13 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService _notification
 
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-description">Room assignments and student counts for each subject.</p>
+    </div>
+</div>
+
 @if (isLoading)
 {
     <div class="d-flex justify-content-center align-content-center">
@@ -15,7 +22,14 @@
     </div>
 }
 
-@if (!isLoading)
+@if (!isLoading && subjectList.Count == 0)
+{
+    <div class="surface empty-state">
+        <h2>No subjects yet</h2>
+        <p>Import subjects from Excel on the <a href="subjects">Subjects</a> page, then distribute them into rooms.</p>
+    </div>
+}
+else if (!isLoading)
 {
     <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging 

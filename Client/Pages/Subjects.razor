@@ -9,20 +9,21 @@
 @inject NotificationService _notification
 @inject DialogService DialogService
 
-<h3>Subjects</h3>
-<hr />
-<div class="d-flex justify-content-between">
+<div class="page-header">
     <div>
-        <RadzenButton ButtonStyle="ButtonStyle.Danger" style="position:relative">
-            <span class="oi oi-file" aria-hidden="true"></span>
-            Import From Excel (Up to @maxAllowedFiles)
+        <h1 class="page-title">Subjects</h1>
+        <p class="page-description">Import subjects and students from Excel, then distribute each subject into rooms.</p>
+    </div>
+    <div class="page-actions">
+        <RadzenButton Click="export" Icon="get_app" Text="Export"
+                      ButtonStyle="ButtonStyle.Info" />
+        <RadzenButton ButtonStyle="ButtonStyle.Primary" style="position:relative">
+            <span class="oi oi-data-transfer-upload me-1" aria-hidden="true"></span>
+            Import from Excel (up to @maxAllowedFiles)
             <InputFile OnChange="@AddStudentsFromExcel" multiple class="importButton"
                        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
         </RadzenButton>
     </div>
-
-    <RadzenButton Click="export" Icon="get_app" Text="Export"
-                  ButtonStyle="ButtonStyle.Info" class="mb-1" />
 </div>
 @if (isLoading)
 {
@@ -39,7 +40,8 @@
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
-                ExpandMode="DataGridExpandMode.Multiple">
+                ExpandMode="DataGridExpandMode.Multiple"
+                EmptyText="No subjects yet. Use Import from Excel to add subjects and students.">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName"
                               Title="Name (En)" Frozen Width="165px" />
@@ -51,10 +53,10 @@
                               Filterable=false Sortable=false Width="100px">
                 <Template Context="subject">
                     <RadzenButton Text="Distribute" Click="args => distribute(subject)"
-                              ButtonStyle="ButtonStyle.Primary" Icon="dashboard" />
+                              ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Icon="dashboard" />
                     @if (subject.Distributions.Count > 0)
                     {
-                        <span class="oi oi-check"></span>
+                        <span class="oi oi-check text-success ms-2" title="Distributed"></span>
                     }
                 </Template>
             </RadzenDataGridColumn>
@@ -87,7 +89,7 @@
                                     <Template Context="distribution">
                                         <RadzenButton Text="View" Width="100px"
                                                   Click="args => viewDistribution(distribution.Id)"
-                                                  ButtonStyle="ButtonStyle.Primary" />
+                                                  ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" />
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>

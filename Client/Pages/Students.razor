@@ -6,7 +6,12 @@
 @inject NavigationManager NavigationManager
 @inject NotificationService _notification
 
-<h1>Students</h1>
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Students</h1>
+        <p class="page-description">Students imported from the subject Excel files.</p>
+    </div>
+</div>
 <div>
     @if (isLoading)
     {
@@ -23,7 +28,8 @@
                     AllowFiltering AllowColumnResize AllowSorting AllowPaging
                     FilterMode="FilterMode.Advanced" PageSize="10" ShowPagingSummary
                     PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
-                    ExpandMode="DataGridExpandMode.Multiple">
+                    ExpandMode="DataGridExpandMode.Multiple"
+                    EmptyText="No students yet. Students are added when you import subjects from Excel.">
             <Columns>
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name" Title="Name" Frozen Width="200px" />
                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Language" Title="Language" Width="50px" />
