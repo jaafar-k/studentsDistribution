@@ -240,21 +240,37 @@
 
     private async Task export()
     {
-        var response = await _httpClient.GetAsync("api/subject/export");
-        response.EnsureSuccessStatusCode();
-        var exportResponse = await response.Content.ReadFromJsonAsync<MyResponse<string>>();
+        const string xlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
-        _notification.Notify(
-            Notification.GetMessage(exportResponse.Error, exportResponse.Message));
-
-        if (!exportResponse.Error)
+        using var response = await _httpClient.GetAsync("api/subject/export");
+        if (!response.IsSuccessStatusCode)
         {
-            var filename = "export_" + DateTime.Now.ToShortDateString();
-            var path = NavigationManager.BaseUri + exportResponse.Data;
-            //using var streamRef = new DotNetStreamReference(stream: new FileStream(path, FileMode.Open));
-            await JS.InvokeVoidAsync("triggerFileDownload", filename, path);
+            _notification.Notify(Notification.GetMessage(true,
+                $"Export failed: server returned {(int)response.StatusCode} {response.ReasonPhrase}."));
+            return;
         }
 
+        // ExceptionMiddleware reports errors as JSON with status 200
+        if (response.Content.Headers.ContentType?.MediaType != xlsxContentType)
+        {
+            MyResponse<string>? errorResponse = null;
+            try
+            {
+                errorResponse = await response.Content.ReadFromJsonAsync<MyResponse<string>>();
+            }
+            catch (Exception) { }
+            _notification.Notify(Notification.GetMessage(true, errorResponse?.Message ?? "Export failed."));
+            return;
+        }
+
+        var disposition = response.Content.Headers.ContentDisposition;
+        var fileName = disposition?.FileNameStar ?? disposition?.FileName?.Trim('"') ?? "export.xlsx";
+
+        await using var stream = await response.Content.ReadAsStreamAsync();
+        using var streamRef = new DotNetStreamReference(stream);
+        await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+
+        _notification.Notify(Notification.GetMessage(false, "Exported distributions to excel file"));
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)

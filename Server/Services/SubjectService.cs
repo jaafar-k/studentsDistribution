@@ -1,6 +1,5 @@
 ﻿using System.Text.RegularExpressions;
 
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 using OfficeOpenXml;
@@ -15,20 +14,17 @@ namespace StudentsDistribution.Server.Services
 
     public class SubjectService
     {
-        private readonly IWebHostEnvironment _environment;
-
         private readonly AppDbContext _context;
         private readonly DbSet<Subject> _subjects;
         private readonly DbSet<Student> _students;
         private readonly DbSet<Distribution> _distributions;
 
-        public SubjectService(AppDbContext context, IWebHostEnvironment environment)
+        public SubjectService(AppDbContext context)
         {
             _context = context;
             _subjects = context.Subjects;
             _distributions = context.Distributions;
             _students = context.Students;
-            _environment = environment;
         }
 
         public async Task<IList<Subject>> GetAll(CancellationToken cancellationToken)
@@ -226,34 +222,38 @@ namespace StudentsDistribution.Server.Services
             allSubjects.AddRange(subjects);
         }
 
-        public FileStreamResult ExportToExcel()
+        public async Task<byte[]> ExportToExcelAsync(CancellationToken cancellationToken)
         {
             int semesterIncrement = 0, colIncrement = 2, subjectIncrement = 0;
 
-            var semesters = _subjects.Select(s => s.Semester)
-                .Distinct()
-                .OrderBy(s => s);
+            var subjects = await _subjects
+                .Include(s => s.Distributions).ThenInclude(d => d.Room)
+                .Include(s => s.Distributions).ThenInclude(d => d.Students)
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+
+            var semesters = subjects
+                .GroupBy(s => s.Semester)
+                .OrderBy(g => g.Key);
 
             using var excel = new ExcelPackage();
             var worksheet = excel.Workbook.Worksheets.Add("Distribution");
 
-            foreach (var semester in semesters)
+            foreach (var semesterSubjects in semesters)
             {
                 subjectIncrement = 0;
-                worksheet.Cells[1 + semesterIncrement, 1].Value = semester;
+                worksheet.Cells[1 + semesterIncrement, 1].Value = semesterSubjects.Key;
                 worksheet.Cells[1 + semesterIncrement, 1].Style.Font.Bold = true;
                 //worksheet.Cells[1 + semesterIncrement, 1].Style.Fill.BackgroundColor.SetColor(Color.AliceBlue);
                 worksheet.Cells[2 + semesterIncrement, 1].Value = "Subject";
-                var semesterSubjects = _subjects
-                    .Include(s => s.Distributions).ThenInclude(d => d.Room)
-                    .Include(s => s.Distributions).ThenInclude(d => d.Students)
-                    .Where(s => s.Semester.ToLower() == semester.ToLower());
 
+                // No-tracking queries create a separate Room instance per distribution
                 var rooms = semesterSubjects
                     .SelectMany(s => s.Distributions.Select(d => d.Room))
-                    .Distinct()
+                    .DistinctBy(r => r.Id)
                     .OrderBy(r => r.Number);
 
+                colIncrement = 2;
                 foreach (var room in rooms)
                 {
                     worksheet.Cells[2 + semesterIncrement, colIncrement].Value = "Room " + room.Number;
@@ -276,24 +276,7 @@ namespace StudentsDistribution.Server.Services
                 semesterIncrement += semesterSubjects.Count() + 3;
             }
 
-            var directory = Path.Combine(_environment.ContentRootPath, _environment.EnvironmentName, "unsafe_uploads");
-            var filename = "export_" + DateTime.Now.ToString("yy_MM_dd_H_mm_ss") + ".xlsx";
-            var path = Path.Combine(directory, filename);
-
-            try
-            {
-                excel.SaveAs(path);
-            }
-            catch (Exception ex)
-            {
-                throw new DistributionException("Failed to save file");
-            }
-            var stream = File.OpenRead(path);
-
-            return new FileStreamResult(stream, "application/vnd.ms-excel")
-            {
-                FileDownloadName = Path.GetFileName(path) 
-            };
+            return excel.GetAsByteArray();
         }
     }
 }

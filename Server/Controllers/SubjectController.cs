@@ -53,10 +53,11 @@ namespace StudentsDistribution.Server.Controllers
         }
 
         [HttpGet("export")]
-        public MyResponse<FileStreamResult> ExportToExcel()
+        public async Task<FileContentResult> ExportToExcelAsync(CancellationToken cancellationToken)
         {
-            var path = _subjects.ExportToExcel();
-            return MyResponse.Success(path, "Exported distributions to excel file");
+            var bytes = await _subjects.ExportToExcelAsync(cancellationToken);
+            return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "export_" + DateTime.Now.ToString("yy_MM_dd_H_mm_ss") + ".xlsx");
         }
     }
 }
