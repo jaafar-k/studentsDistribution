@@ -1,15 +1,12 @@
 @page "/"
 @using StudentsDistribution.Shared
-@using System.Diagnostics
-@using System.Net.Http.Headers
 @inject HttpClient _httpClient
-@inject NavigationManager NavigationManager
 @inject NotificationService _notification
 
 <div class="page-header">
     <div>
         <h1 class="page-title">Dashboard</h1>
-        <p class="page-description">Room assignments and student counts for each subject.</p>
+        <p class="page-description">What still needs to be done before exams, and where each subject's students sit.</p>
     </div>
 </div>
 
@@ -21,102 +18,138 @@
         </div>
     </div>
 }
+else if (dashboard is not null)
+{
+    <dl class="surface summary">
+        <div>
+            <dt>Subjects</dt>
+            <dd>@dashboard.SubjectCount</dd>
+        </div>
+        <div>
+            <dt>Students</dt>
+            <dd>
+                @dashboard.StudentCount
+                <span class="summary-detail">@dashboard.EnglishStudentCount EN, @dashboard.FrenchStudentCount FR</span>
+            </dd>
+        </div>
+        <div>
+            <dt>Rooms</dt>
+            <dd>@dashboard.RoomCount</dd>
+        </div>
+        <div>
+            <dt>Seats</dt>
+            <dd>@dashboard.SeatCount</dd>
+        </div>
+    </dl>
 
-@if (!isLoading && subjectList.Count == 0)
-{
-    <div class="surface empty-state">
-        <h2>No subjects yet</h2>
-        <p>Import subjects from Excel on the <a href="subjects">Subjects</a> page, then distribute them into rooms.</p>
-    </div>
-}
-else if (!isLoading)
-{
-    <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
-                AllowFiltering AllowColumnResize AllowSorting AllowPaging 
-                FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
-                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px">
-        <Columns>
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="100px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Width="100px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Title="Rooms">
-                <Template Context="subject">
-                    @if (subject.Distributions is null || subject.Distributions.Count == 0)
-                    {
-                        <span class="text-muted small">Not distributed</span>
-                    }
-                    else
-                    {
-                        <div class="d-flex flex-wrap align-items-center gap-3 small">
-                            @foreach (var distribution in subject.Distributions)
-                            {
-                                <div>
-                                    <div class="fw-semibold">Room @distribution.Room?.Number</div>
-                                    <div class="text-muted">
-                                        @CountStudentsByLanguage(distribution.Students, "EN") EN · @CountStudentsByLanguage(distribution.Students, "FR") FR
-                                    </div>
-                                </div>
-                            }
-                            <div class="fw-semibold">Total: @subject.Distributions.Sum(d => d.Students.Count)</div>
+    @if (dashboard.SubjectCount == 0)
+    {
+        <div class="surface empty-state">
+            <h2>No subjects yet</h2>
+            <p>Import subjects from Excel on the <a href="subjects">Subjects</a> page, then distribute them into rooms.</p>
+        </div>
+    }
+    else
+    {
+        var overCapacity = dashboard.Subjects.Where(s => s.ExceedsSeats).ToList();
+        var notDistributed = dashboard.Subjects.Where(s => s.NeedsDistribution).ToList();
+
+        <h2 class="section-title">Needs attention</h2>
+        @if (overCapacity.Count == 0 && notDistributed.Count == 0)
+        {
+            <p class="surface attention-clear">All subjects with students are distributed and fit in the available seats.</p>
+        }
+        else
+        {
+            <ul class="surface attention-list">
+                @if (overCapacity.Count > 0)
+                {
+                    <li class="attention-danger">
+                        <div>
+                            <p class="attention-title">
+                                @Plural(overCapacity.Count, "subject has", "subjects have") more students than the @dashboard.SeatCount seats in all rooms
+                            </p>
+                            <p class="attention-subjects">
+                                @string.Join(", ", overCapacity.Select(s => $"{s.Name} ({s.StudentCount} students)"))
+                            </p>
                         </div>
+                        <a href="rooms">Manage rooms</a>
+                    </li>
+                }
+                @if (notDistributed.Count > 0)
+                {
+                    <li class="attention-warning">
+                        <div>
+                            <p class="attention-title">
+                                @Plural(notDistributed.Count, "subject is", "subjects are") not distributed yet
+                            </p>
+                            <p class="attention-subjects">@string.Join(", ", notDistributed.Select(s => s.Name))</p>
+                        </div>
+                        <a href="subjects">Distribute on Subjects</a>
+                    </li>
+                }
+            </ul>
+        }
+
+        <h2 class="section-title">Rooms by subject</h2>
+        <div class="surface table-responsive">
+            <table class="table mb-0 subject-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Subject</th>
+                        <th scope="col">Semester</th>
+                        <th scope="col" class="text-end">Students</th>
+                        <th scope="col">Rooms</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var subject in dashboard.Subjects)
+                    {
+                        <tr>
+                            <td>@subject.Name</td>
+                            <td>@subject.Semester</td>
+                            <td class="text-end">@subject.StudentCount</td>
+                            <td>
+                                @if (subject.Distributions.Count == 0)
+                                {
+                                    <span class="text-muted">Not distributed</span>
+                                }
+                                else
+                                {
+                                    <div class="rooms">
+                                        @foreach (var distribution in subject.Distributions)
+                                        {
+                                            <span>
+                                                <a href="distribution/@distribution.Id">Room @distribution.RoomNumber</a>
+                                                <span class="text-muted">@distribution.EnglishCount EN, @distribution.FrenchCount FR</span>
+                                            </span>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        </tr>
                     }
-                </Template>
-            </RadzenDataGridColumn>
-        </Columns>
-    </AppDataGrid>
+                </tbody>
+            </table>
+        </div>
+    }
 }
 
 @code {
     bool isLoading = true;
-
-    List<SubjectViewModel> subjectList = new();
-    RadzenDataGrid<SubjectViewModel> grid = new();
+    DashboardViewModel? dashboard;
 
     protected override async Task OnInitializedAsync()
     {
-        await GetSubjectsAsync();
+        var response = await _httpClient.GetAsync("api/dashboard");
+        var dashboardResponse = await response.ReadMyResponseAsync<DashboardViewModel>();
+        if (dashboardResponse.Error)
+            _notification.Notify(Notification.GetMessage(true, dashboardResponse.Message));
+        else
+            dashboard = dashboardResponse.Data;
         isLoading = false;
     }
 
-    protected async Task distribute(int id)
-    {
-        var postSubject = new { subjectId = id };
-        var response = await _httpClient.PostAsJsonAsync("api/distribution/" + id, postSubject);
-        var distributionResponse = await response.ReadMyResponseAsync<List<DistributionViewModel>>();
-        if (distributionResponse.Error)
-            return;
-        await GetSubjectsAsync();
-        grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
-    }
-
-    protected void viewDistribution(int id)
-    {
-        string url = "/distribution/" + id;
-        NavigationManager.NavigateTo(url);
-    }
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender)
-        {
-            grid.ExpandRow(subjectList.FirstOrDefault());
-            StateHasChanged();
-        }
-        base.OnAfterRender(firstRender);
-    }
-
-    private async Task GetSubjectsAsync()
-    {
-        var response = await _httpClient.GetAsync("api/subject");
-        var subjectResopnse = await response.ReadMyResponseAsync<List<SubjectViewModel>>();
-        if (subjectResopnse.Error)
-            _notification.Notify(Notification.GetMessage(true, subjectResopnse.Message));
-        else
-            subjectList = subjectResopnse.Data;
-    }
-
-    private int CountStudentsByLanguage(List<StudentViewModel> students, string language)
-    {
-        return students.Where(s => s.Language.ToUpper() == language.ToUpper()).Count();
-    }
+    private static string Plural(int count, string singular, string plural)
+        => $"{count} {(count == 1 ? singular : plural)}";
 }
