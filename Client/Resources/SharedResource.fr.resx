@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve">
+    <value>Répartition des étudiants</value>
+  </data>
+  <data name="Nav.Dashboard" xml:space="preserve">
+    <value>Tableau de bord</value>
+  </data>
+  <data name="Nav.Subjects" xml:space="preserve">
+    <value>Matières</value>
+  </data>
+  <data name="Nav.Rooms" xml:space="preserve">
+    <value>Salles</value>
+  </data>
+  <data name="Nav.Students" xml:space="preserve">
+    <value>Étudiants</value>
+  </data>
+  <data name="Nav.ToggleMenu" xml:space="preserve">
+    <value>Menu de navigation</value>
+  </data>
+  <data name="Breadcrumb.Label" xml:space="preserve">
+    <value>Fil d’Ariane</value>
+  </data>
+  <data name="Breadcrumb.SeatingChart" xml:space="preserve">
+    <value>Plan de placement</value>
+  </data>
+  <data name="Language.Label" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>Page introuvable</value>
+  </data>
+  <data name="NotFound.Message" xml:space="preserve">
+    <value>Aucune page ne correspond à cette adresse. Vérifiez le lien ou revenez au tableau de bord.</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>Chargement…</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
+  <data name="Common.View" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="Common.Confirm" xml:space="preserve">
+    <value>Confirmer</value>
+  </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>Oui</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>Non</value>
+  </data>
+  <data name="Common.Print" xml:space="preserve">
+    <value>Imprimer</value>
+  </data>
+  <data name="Common.Export" xml:space="preserve">
+    <value>Exporter</value>
+  </data>
+  <data name="Common.Import" xml:space="preserve">
+    <value>Importer</value>
+  </data>
+  <data name="Common.Distribute" xml:space="preserve">
+    <value>Répartir</value>
+  </data>
+  <data name="Error.UnexpectedResponse" xml:space="preserve">
+    <value>Réponse inattendue du serveur.</value>
+  </data>
+  <data name="Error.RequestFailed" xml:space="preserve">
+    <value>La requête a échoué : {0} {1}</value>
+  </data>
+</root>

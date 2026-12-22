@@ -7,10 +7,13 @@
     <title>Students Distribution</title>
     <base href="/" />
     <link href="css/bootstrap/bootstrap.min.css" rel="stylesheet" />
+    <link href="css/bootstrap/bootstrap.rtl.min.css" rel="stylesheet" id="bootstrap-rtl" disabled />
     <link href="css/open-iconic/font/css/open-iconic-bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="_content/Radzen.Blazor/css/default-base.css">
     <link href="css/app.css" rel="stylesheet" />
+    <link href="css/rtl.css" rel="stylesheet" />
     <link href="StudentsDistribution.Client.styles.css" rel="stylesheet" />
+    <script src="js/culture.js"></script>
 
 </head>
 
@@ -18,15 +21,15 @@
     <div id="app">
         <div class="d-flex justify-content-center align-content-center">
             <div class="spinner-border m-5" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden" data-l10n="loading">Loading...</span>
             </div>
         </div>
     </div>
 
     <div id="blazor-error-ui">
-        An unhandled error has occurred.
-        <a href="" class="reload">Reload</a>
-        <a class="dismiss">🗙</a>
+        <span data-l10n="error">An unhandled error has occurred.</span>
+        <a href="" class="reload" data-l10n="reload">Reload</a>
+        <a class="dismiss" data-l10n="dismiss" aria-label="Dismiss">🗙</a>
     </div>
     <script src="js/app.js"></script>
     <script src="_framework/blazor.webassembly.js"></script>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="App.Name" xml:space="preserve">
+    <value>توزيع الطلاب</value>
+  </data>
+  <data name="Nav.Dashboard" xml:space="preserve">
+    <value>لوحة التحكم</value>
+  </data>
+  <data name="Nav.Subjects" xml:space="preserve">
+    <value>المواد</value>
+  </data>
+  <data name="Nav.Rooms" xml:space="preserve">
+    <value>القاعات</value>
+  </data>
+  <data name="Nav.Students" xml:space="preserve">
+    <value>الطلاب</value>
+  </data>
+  <data name="Nav.ToggleMenu" xml:space="preserve">
+    <value>قائمة التنقل</value>
+  </data>
+  <data name="Breadcrumb.Label" xml:space="preserve">
+    <value>مسار التنقل</value>
+  </data>
+  <data name="Breadcrumb.SeatingChart" xml:space="preserve">
+    <value>مخطط توزيع المقاعد</value>
+  </data>
+  <data name="Language.Label" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="NotFound.Title" xml:space="preserve">
+    <value>الصفحة غير موجودة</value>
+  </data>
+  <data name="NotFound.Message" xml:space="preserve">
+    <value>لا توجد صفحة على هذا العنوان. تحقّق من الرابط أو عُد إلى لوحة التحكم.</value>
+  </data>
+  <data name="Common.Loading" xml:space="preserve">
+    <value>جارٍ التحميل…</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="Common.Save" xml:space="preserve">
+    <value>حفظ</value>
+  </data>
+  <data name="Common.Delete" xml:space="preserve">
+    <value>حذف</value>
+  </data>
+  <data name="Common.Edit" xml:space="preserve">
+    <value>تعديل</value>
+  </data>
+  <data name="Common.View" xml:space="preserve">
+    <value>عرض</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>إغلاق</value>
+  </data>
+  <data name="Common.Confirm" xml:space="preserve">
+    <value>تأكيد</value>
+  </data>
+  <data name="Common.Yes" xml:space="preserve">
+    <value>نعم</value>
+  </data>
+  <data name="Common.No" xml:space="preserve">
+    <value>لا</value>
+  </data>
+  <data name="Common.Print" xml:space="preserve">
+    <value>طباعة</value>
+  </data>
+  <data name="Common.Export" xml:space="preserve">
+    <value>تصدير</value>
+  </data>
+  <data name="Common.Import" xml:space="preserve">
+    <value>استيراد</value>
+  </data>
+  <data name="Common.Distribute" xml:space="preserve">
+    <value>توزيع</value>
+  </data>
+  <data name="Error.UnexpectedResponse" xml:space="preserve">
+    <value>استجابة غير متوقعة من الخادم.</value>
+  </data>
+  <data name="Error.RequestFailed" xml:space="preserve">
+    <value>تعذّر تنفيذ الطلب: {0} {1}</value>
+  </data>
+</root>

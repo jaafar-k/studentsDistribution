@@ -27,7 +27,9 @@
     font-size: 0.9rem;
     font-weight: 600;
     color: #fff;
-    white-space: nowrap;
+    /* Translated names can be longer than the 220px sidebar */
+    white-space: normal;
+    line-height: 1.2;
 }
 
 .oi {

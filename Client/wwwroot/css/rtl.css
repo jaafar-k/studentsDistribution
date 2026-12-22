@@ -1,0 +1,55 @@
+/* Arabic / right-to-left adjustments. Bootstrap itself is swapped for bootstrap.rtl.min.css by js/culture.js;
+   these rules only cover app.css, scoped component styles and Radzen 3.x, which has no RTL support. */
+
+html:lang(ar), html:lang(ar) body,
+html:lang(ar) .rz-button, html:lang(ar) input, html:lang(ar) select, html:lang(ar) textarea {
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Naskh Arabic", "Geeza Pro", Arial, sans-serif;
+}
+
+/* Active nav indicator sits on the inner edge of the sidebar */
+[dir=rtl] .sidebar .nav-link.active {
+    box-shadow: inset -3px 0 0 var(--app-gold);
+}
+
+[dir=rtl] .sidebar .navbar-brand {
+    margin-left: 0;
+}
+
+[dir=rtl] #blazor-error-ui .dismiss {
+    right: auto;
+    left: 0.75rem;
+}
+
+/* Radzen */
+[dir=rtl] .rz-paginator-icon,
+[dir=rtl] .rz-row-toggler.rzi-chevron-circle-right {
+    transform: scaleX(-1);
+}
+
+[dir=rtl] .rz-grid-table .rz-button + .rz-button {
+    margin-left: 0;
+    margin-right: 0.375rem;
+}
+
+/* Radzen pins frozen columns with inline left offsets, which break in RTL; let them scroll instead */
+[dir=rtl] .rz-grid-table .rz-frozen-cell {
+    position: static;
+}
+
+[dir=rtl] .rz-grid-filter-icon {
+    float: left;
+    margin: 5px 0 0 5px;
+}
+
+[dir=rtl] .rz-dialog-titlebar-close {
+    float: left;
+}
+
+[dir=rtl] .rz-growl-icon-close {
+    float: left;
+}
+
+[dir=rtl] .rz-growl-image {
+    float: right;
+    margin: 0 0 0 0.625rem;
+}
