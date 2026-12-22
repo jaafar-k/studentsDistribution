@@ -1,0 +1,349 @@
+/*
+ * Dark theme. theme.js sets <html data-theme="light|dark"> before first paint.
+ * Everything is screen-only so printing always uses the light styles from app.css.
+ * Prefer var(--app-*) in new styles so they follow the theme without extra rules here.
+ */
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --app-bg: #0f1726;
+        --app-surface: #162133;
+        --app-surface-muted: #1c293d;
+        --app-border: #2a384d;
+        --app-border-strong: #3b4b62;
+        --app-text: #e3e8ef;
+        --app-muted: #9aa8ba;
+        /* Lightened LU blue for text/links; the fill keeps white text at AA */
+        --app-accent: #7cabf0;
+        --app-accent-hover: #9bbff5;
+        --app-accent-soft: #1d3354;
+        --app-accent-fill: #2d6bc0;
+        --app-accent-fill-hover: #255ba6;
+        --app-danger: #f07a80;
+        --app-danger-fill: #b42a31;
+        --app-success: #5cc77a;
+        --app-warning: #e3b34f;
+        --app-sidebar: #0d1d36;
+    }
+
+    /* Buttons: filled variants keep a darker fill so white labels stay readable */
+    [data-theme="dark"] .btn-primary,
+    [data-theme="dark"] .rz-button.btn-primary,
+    [data-theme="dark"] .rz-apply-filter {
+        color: #fff;
+        background-color: var(--app-accent-fill);
+        border-color: var(--app-accent-fill);
+    }
+
+        [data-theme="dark"] .btn-primary:hover, [data-theme="dark"] .btn-primary:focus,
+        [data-theme="dark"] .rz-button.btn-primary:not(.rz-state-disabled):hover,
+        [data-theme="dark"] .rz-apply-filter:hover {
+            background-color: var(--app-accent-fill-hover);
+            border-color: var(--app-accent-fill-hover);
+        }
+
+    [data-theme="dark"] .rz-button.btn-danger {
+        background-color: var(--app-danger-fill);
+    }
+
+    [data-theme="dark"] .rz-grid-table .rz-button.btn-danger {
+        background-color: var(--app-surface);
+    }
+
+        [data-theme="dark"] .rz-grid-table .rz-button.btn-danger:not(.rz-state-disabled):hover {
+            background-color: #3a1f26;
+        }
+
+    [data-theme="dark"] .btn-outline-secondary:focus {
+        color: var(--app-text);
+    }
+
+    /* Bootstrap 5.1 has no dark mode (data-bs-theme is 5.3+) */
+    [data-theme="dark"] .text-muted {
+        color: var(--app-muted) !important;
+    }
+
+    [data-theme="dark"] .text-success {
+        color: var(--app-success) !important;
+    }
+
+    [data-theme="dark"] .text-danger {
+        color: var(--app-danger) !important;
+    }
+
+    [data-theme="dark"] .breadcrumb-item + .breadcrumb-item::before {
+        color: var(--app-muted);
+    }
+
+    [data-theme="dark"] .form-control,
+    [data-theme="dark"] .form-select {
+        color: var(--app-text);
+        background-color: var(--app-bg);
+        border-color: var(--app-border-strong);
+    }
+
+        [data-theme="dark"] .form-control:focus,
+        [data-theme="dark"] .form-select:focus {
+            color: var(--app-text);
+            background-color: var(--app-bg);
+            border-color: var(--app-accent);
+            box-shadow: 0 0 0 0.2rem rgba(124, 171, 240, 0.25);
+        }
+
+        [data-theme="dark"] .form-control::placeholder {
+            color: var(--app-muted);
+        }
+
+        [data-theme="dark"] .form-control:disabled,
+        [data-theme="dark"] .form-control[readonly] {
+            background-color: var(--app-surface-muted);
+        }
+
+    [data-theme="dark"] .form-check-input {
+        background-color: var(--app-bg);
+        border-color: var(--app-border-strong);
+    }
+
+        [data-theme="dark"] .form-check-input:checked {
+            background-color: var(--app-accent-fill);
+            border-color: var(--app-accent-fill);
+        }
+
+    [data-theme="dark"] .table {
+        --bs-table-striped-color: var(--app-text);
+        --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+        --bs-table-hover-color: var(--app-text);
+        --bs-table-hover-bg: var(--app-surface-muted);
+        --bs-table-active-color: var(--app-text);
+        --bs-table-active-bg: var(--app-surface-muted);
+        color: var(--app-text);
+        border-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .alert-secondary,
+    [data-theme="dark"] .alert-light {
+        color: var(--app-text);
+        background-color: var(--app-surface-muted);
+        border-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .alert-primary,
+    [data-theme="dark"] .alert-info {
+        color: #c6dafa;
+        background-color: #172b49;
+        border-color: #26426b;
+    }
+
+    [data-theme="dark"] .alert-success {
+        color: #b4e6c1;
+        background-color: #14301f;
+        border-color: #1f4a2f;
+    }
+
+    [data-theme="dark"] .alert-warning {
+        color: #f1d9a3;
+        background-color: #352a12;
+        border-color: #54421b;
+    }
+
+    [data-theme="dark"] .alert-danger {
+        color: #f6c0c3;
+        background-color: #3a1c22;
+        border-color: #5c2b33;
+    }
+
+    [data-theme="dark"] .alert-link {
+        color: inherit;
+    }
+
+    [data-theme="dark"] .btn-close {
+        filter: invert(1) grayscale(100%) brightness(200%);
+    }
+
+    [data-theme="dark"] .validation-message {
+        color: var(--app-danger);
+    }
+
+    [data-theme="dark"] .invalid {
+        outline-color: var(--app-danger);
+    }
+
+    /* Radzen (default-base.css hard-codes light colors) */
+    [data-theme="dark"] .rz-data-grid,
+    [data-theme="dark"] .rz-datatable,
+    [data-theme="dark"] .rz-datatable-header,
+    [data-theme="dark"] .rz-paginator,
+    [data-theme="dark"] .rz-tabview-panels,
+    [data-theme="dark"] .rz-dialog,
+    [data-theme="dark"] .rz-dialog-content,
+    [data-theme="dark"] .rz-overlaypanel,
+    [data-theme="dark"] .rz-date-filter,
+    [data-theme="dark"] .rz-dropdown-panel,
+    [data-theme="dark"] .rz-listbox {
+        color: var(--app-text);
+        background-color: var(--app-surface);
+        border-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .rz-grid-table thead th {
+        border-right-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .rz-grid-table thead th .rz-sortable-column-icon,
+    [data-theme="dark"] .rz-grid-table thead th .rzi-grid-sort,
+    [data-theme="dark"] .rz-grid-filter-icon,
+    [data-theme="dark"] .rz-row-toggler {
+        color: var(--app-muted);
+    }
+
+    [data-theme="dark"] .rz-date-filter-buttons {
+        background-color: var(--app-surface-muted);
+        border-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .rz-clear-filter {
+        color: var(--app-text);
+        background-color: var(--app-surface);
+        border: 1px solid var(--app-border-strong);
+    }
+
+    [data-theme="dark"] .rz-textbox,
+    [data-theme="dark"] .rz-dropdown,
+    [data-theme="dark"] .rz-spinner,
+    [data-theme="dark"] .rz-calendar .rz-inputtext,
+    [data-theme="dark"] .rz-dropdown-filter {
+        color: var(--app-text);
+        background-color: var(--app-bg);
+        border-color: var(--app-border-strong);
+    }
+
+        /* Specificity matches Radzen's :not(:disabled):not(.rz-state-disabled):hover rules */
+        [data-theme="dark"] :is(.rz-textbox, .rz-dropdown, .rz-spinner, .rz-chkbox-box):not(.rz-state-disabled):hover {
+            border-color: var(--app-muted);
+        }
+
+        [data-theme="dark"] :is(.rz-textbox, .rz-dropdown, .rz-spinner):not(.rz-state-disabled):is(:focus, :focus-within, .rz-dropdown-open) {
+            border-color: var(--app-accent);
+        }
+
+    [data-theme="dark"] .rz-dropdown-label,
+    [data-theme="dark"] .rz-dropdown-trigger {
+        color: var(--app-text);
+    }
+
+    [data-theme="dark"] .rz-dropdown-item,
+    [data-theme="dark"] .rz-dropdown-items li,
+    [data-theme="dark"] .rz-listbox-item {
+        color: var(--app-text);
+    }
+
+        [data-theme="dark"] .rz-dropdown-item:hover,
+        [data-theme="dark"] .rz-dropdown-items li:hover,
+        [data-theme="dark"] .rz-listbox:not(.rz-state-disabled) .rz-listbox-item:hover {
+            color: var(--app-text);
+            background-color: var(--app-surface-muted);
+        }
+
+        [data-theme="dark"] .rz-dropdown-item.rz-state-highlight,
+        [data-theme="dark"] .rz-dropdown-items li.rz-state-highlight,
+        [data-theme="dark"] .rz-listbox-item.rz-state-highlight {
+            color: var(--app-accent);
+            background-color: var(--app-accent-soft);
+        }
+
+    [data-theme="dark"] .rz-chkbox-box {
+        background-color: var(--app-bg);
+        border-color: var(--app-border-strong);
+    }
+
+        [data-theme="dark"] .rz-chkbox-box.rz-state-active {
+            background-color: var(--app-accent-fill);
+            border-color: var(--app-accent-fill);
+        }
+
+    [data-theme="dark"] .rz-expanded-row-content > td,
+    [data-theme="dark"] .rz-expanded-row-template {
+        background-color: var(--app-surface);
+        border-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .rz-tabview-top > .rz-tabview-nav li {
+        border-bottom-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .rz-tabview-nav li:hover:not(.rz-tabview-selected):not(.rz-state-disabled) {
+        background-color: var(--app-surface);
+    }
+
+    [data-theme="dark"] .rz-tabview-nav .rz-tabview-selected {
+        background-color: var(--app-surface);
+    }
+
+    [data-theme="dark"] .rz-tabview-top > .rz-tabview-nav .rz-tabview-selected {
+        border-bottom-color: var(--app-surface);
+    }
+
+    [data-theme="dark"] .rz-dialog {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    }
+
+    [data-theme="dark"] .rz-dialog-mask {
+        background-color: #000;
+        opacity: 0.55;
+    }
+
+    [data-theme="dark"] .rz-dialog-titlebar-close {
+        color: var(--app-muted);
+    }
+
+    [data-theme="dark"] .rz-growl-message-success .rz-growl-item {
+        background-color: #1a7f37;
+    }
+
+    [data-theme="dark"] .rz-growl-message-warn .rz-growl-item {
+        background-color: #8a5c00;
+    }
+
+    [data-theme="dark"] .rz-growl-message-error .rz-growl-item {
+        background-color: var(--app-danger-fill);
+    }
+
+    [data-theme="dark"] .rz-growl-message-info .rz-growl-item {
+        background-color: var(--app-accent-fill);
+    }
+
+    [data-theme="dark"] .rz-growl-item {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Seating chart */
+    [data-theme="dark"] .box {
+        color: var(--app-text);
+        background-color: var(--app-surface-muted);
+        border-color: var(--app-border-strong);
+    }
+
+        [data-theme="dark"] .box:hover {
+            border-color: var(--app-muted);
+            background-color: #24344b;
+        }
+
+        [data-theme="dark"] .box.over {
+            border-color: var(--app-accent);
+        }
+
+    [data-theme="dark"] .seat-label {
+        color: var(--app-muted);
+    }
+
+    /* Board marker uses an inline border colour in Distribution.razor */
+    [data-theme="dark"] #PrintDiv > .rounded[style*="border"] {
+        border-color: var(--app-muted) !important;
+    }
+
+    [data-theme="dark"] #blazor-error-ui {
+        color: #f1d9a3;
+        background: #352a12;
+        box-shadow: 0 -1px 0 #54421b;
+    }
+}
