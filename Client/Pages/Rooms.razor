@@ -33,18 +33,18 @@
                     AllowFiltering AllowColumnResize FilterMode="FilterMode.Advanced"
                     AllowSorting PageSize="10" AllowPaging
                     PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
-                    EditMode="DataGridEditMode.Single" ColumnWidth="300px"
+                    EditMode="DataGridEditMode.Single"
                     ExpandMode="DataGridExpandMode.Multiple"
                     EmptyText="No rooms yet. Add a room to start distributing students.">
             <Columns>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Number"
-                                  Frozen="true" Width="200px">
+                                  MinWidth="120px">
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity"
-                                  Title="Capacity" Width="200px">
+                                  Title="Capacity" MinWidth="120px">
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
-                                  Width="100px" Filterable=false Sortable=false>
+                                  Width="110px" Filterable=false Sortable=false>
                     <Template Context="data">
                         <RadzenButton Click="args => onEdit(data)" Icon="edit" title="Edit"
                                   ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small" />

@@ -34,12 +34,12 @@ else if (!isLoading)
     <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging 
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
-                PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px">
+                PagerHorizontalAlign="HorizontalAlign.Left">
         <Columns>
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" Frozen Width="100px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" Width="100px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="60px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Title="Rooms">
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName" Title="Name (En)" MinWidth="120px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName" Title="Name (Fr)" MinWidth="120px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester" Width="120px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Title="Rooms" MinWidth="120px">
                 <Template Context="subject">
                     @if (subject.Distributions is null || subject.Distributions.Count == 0)
                     {
