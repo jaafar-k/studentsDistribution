@@ -8,13 +8,15 @@
     --app-border-strong: #c9d0d8;
     --app-text: #1f2328;
     --app-muted: #59636e;
-    --app-accent: #2257c5;
-    --app-accent-hover: #1c4aa8;
-    --app-accent-soft: #eaf0fb;
+    /* Blue and gold taken from the Lebanese University logo */
+    --app-accent: #1f5aa6;
+    --app-accent-hover: #194a8a;
+    --app-accent-soft: #e8eff8;
+    --app-gold: #e5a823;
     --app-danger: #c4262e;
     --app-success: #1a7f37;
     --app-warning: #9a6700;
-    --app-sidebar: #1f2328;
+    --app-sidebar: #13294b;
     --app-radius: 8px;
 }
 
@@ -63,6 +65,25 @@ a, .btn-link {
     padding-top: 1.75rem;
     padding-bottom: 2rem;
 }
+
+.app-breadcrumb {
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+}
+
+    .app-breadcrumb a {
+        color: var(--app-muted);
+        text-decoration: none;
+    }
+
+        .app-breadcrumb a:hover {
+            color: var(--app-accent);
+            text-decoration: underline;
+        }
+
+    .app-breadcrumb .breadcrumb-item.active {
+        color: var(--app-text);
+    }
 
 /* Page header: title + one-line description, actions on the right */
 .page-header {

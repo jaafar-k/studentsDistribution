@@ -51,7 +51,7 @@
     }
 
     .nav-item ::deep a {
-        color: #b6bec8;
+        color: #b9c6d8;
         border-radius: 6px;
         height: 2.25rem;
         display: flex;
@@ -64,6 +64,7 @@
     background-color: rgba(255, 255, 255, 0.1);
     color: #fff;
     font-weight: 500;
+    box-shadow: inset 3px 0 0 var(--app-gold);
 }
 
 .nav-item ::deep a:hover {

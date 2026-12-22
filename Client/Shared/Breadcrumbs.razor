@@ -1,0 +1,67 @@
+@implements IDisposable
+@inject NavigationManager NavigationManager
+
+<nav aria-label="breadcrumb" class="no-print">
+    <ol class="breadcrumb app-breadcrumb">
+        @for (int i = 0; i < crumbs.Count; i++)
+        {
+            var crumb = crumbs[i];
+            if (i == crumbs.Count - 1)
+            {
+                <li class="breadcrumb-item active" aria-current="page">@crumb.Label</li>
+            }
+            else
+            {
+                <li class="breadcrumb-item"><a href="@crumb.Href">@crumb.Label</a></li>
+            }
+        }
+    </ol>
+</nav>
+
+@code {
+    record Crumb(string Label, string Href);
+
+    static readonly Crumb Home = new("Dashboard", "");
+    static readonly Dictionary<string, string> Sections = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["subjects"] = "Subjects",
+        ["rooms"] = "Rooms",
+        ["students"] = "Students",
+    };
+
+    List<Crumb> crumbs = new();
+
+    protected override void OnInitialized()
+    {
+        crumbs = Build(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        crumbs = Build(e.Location);
+        StateHasChanged();
+    }
+
+    List<Crumb> Build(string uri)
+    {
+        var segments = NavigationManager.ToBaseRelativePath(uri).Split('?', '#')[0]
+            .Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+        var result = new List<Crumb> { Home };
+        if (segments.Length == 0)
+            return result;
+
+        if (Sections.TryGetValue(segments[0], out var label))
+            result.Add(new(label, segments[0].ToLowerInvariant()));
+        // Distributions are opened from the Subjects page
+        else if (segments[0].Equals("distribution", StringComparison.OrdinalIgnoreCase))
+        {
+            result.Add(new("Subjects", "subjects"));
+            result.Add(new("Seating chart", string.Join('/', segments)));
+        }
+        return result;
+    }
+
+    public void Dispose() => NavigationManager.LocationChanged -= OnLocationChanged;
+}
