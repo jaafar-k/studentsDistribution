@@ -21,6 +21,10 @@ namespace StudentsDistribution.Server.Controllers
             return MyResponse.Success(rooms.Select(r => r.AsViewModel()), "Loaded Rooms");
         }
 
+        [HttpGet("capacity")]
+        public async Task<MyResponse<RoomCapacitySummary>> GetCapacityAsync(CancellationToken cancellationToken)
+            => MyResponse.Success(await _rooms.GetCapacitySummaryAsync(cancellationToken), "Loaded room capacity");
+
         [HttpGet("{id}")]
         public async Task<MyResponse<RoomViewModel>> GetByIdAsync(int id, CancellationToken cancellationToken)
         {

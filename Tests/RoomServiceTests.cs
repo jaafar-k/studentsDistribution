@@ -105,6 +105,55 @@ public class RoomServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Capacity_summary_is_empty_without_rooms_or_subjects()
+    {
+        using var context = _db.NewContext();
+        var summary = await new RoomService(context).GetCapacitySummaryAsync(default);
+
+        Assert.Equal(0, summary.RoomCount);
+        Assert.Equal(0, summary.TotalSeats);
+        Assert.Null(summary.LargestSubjectName);
+        Assert.Equal(0, summary.LargestSubjectStudents);
+    }
+
+    [Fact]
+    public async Task Capacity_summary_totals_seats_and_finds_largest_subject()
+    {
+        _db.AddRooms((101, 30), (102, 999), (103, 5));
+        _db.AddSubject("Physics", TestDb.Students("E", 3, "p"));
+        _db.AddSubject("Calculus", TestDb.Students("F", 20, "c"));
+        _db.AddSubject("Empty", []);
+
+        using var context = _db.NewContext();
+        var summary = await new RoomService(context).GetCapacitySummaryAsync(default);
+
+        Assert.Equal(3, summary.RoomCount);
+        Assert.Equal(1034, summary.TotalSeats);
+        Assert.Equal("Calculus", summary.LargestSubjectName);
+        Assert.Equal(20, summary.LargestSubjectStudents);
+    }
+
+    [Fact]
+    public async Task Capacity_summary_counts_students_shared_between_subjects()
+    {
+        var shared = TestDb.Students("E", 4, "s");
+        _db.AddSubject("Algebra", shared);
+        using (var context = _db.NewContext())
+        {
+            var students = context.Students.ToList();
+            context.Subjects.Add(new Subject { Address = "A", Semester = "S1", EnglishName = "Biology", FrenchName = "Bio", Students = students.Take(2).ToList() });
+            context.SaveChanges();
+        }
+
+        using var check = _db.NewContext();
+        var summary = await new RoomService(check).GetCapacitySummaryAsync(default);
+
+        Assert.Equal(0, summary.RoomCount);
+        Assert.Equal("Algebra", summary.LargestSubjectName);
+        Assert.Equal(4, summary.LargestSubjectStudents);
+    }
+
+    [Fact]
     public async Task GetById_rejects_unknown_id()
     {
         using var context = _db.NewContext();

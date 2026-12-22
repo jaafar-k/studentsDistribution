@@ -3,6 +3,7 @@
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Services
 {
@@ -23,6 +24,27 @@ namespace StudentsDistribution.Server.Services
         public async Task<Room> GetById(int id, CancellationToken cancellationToken)
             => await _rooms.SingleOrDefaultAsync(r => r.Id == id, cancellationToken)
                 ?? throw new DistributionException("Room not found");
+
+        // Distribution needs total seats >= the student count of the subject being distributed
+        public async Task<RoomCapacitySummary> GetCapacitySummaryAsync(CancellationToken cancellationToken)
+        {
+            var rooms = await _rooms.GroupBy(r => 1)
+                .Select(g => new { Count = g.Count(), Seats = g.Sum(r => (int)r.Capacity) })
+                .SingleOrDefaultAsync(cancellationToken);
+
+            var largest = await _context.Subjects
+                .Select(s => new { s.EnglishName, Students = s.Students.Count })
+                .OrderByDescending(s => s.Students).ThenBy(s => s.EnglishName)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            return new RoomCapacitySummary
+            {
+                RoomCount = rooms?.Count ?? 0,
+                TotalSeats = rooms?.Seats ?? 0,
+                LargestSubjectName = largest?.EnglishName,
+                LargestSubjectStudents = largest?.Students ?? 0
+            };
+        }
 
         public async Task<Room> AddRoomAsync(Room room, CancellationToken cancellationToken)
         {

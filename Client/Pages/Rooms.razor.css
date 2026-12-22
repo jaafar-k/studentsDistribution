@@ -1,0 +1,13 @@
+.capacity-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+    color: var(--app-muted);
+}
+
+.capacity-warning {
+    color: var(--app-danger);
+    font-weight: 600;
+}
