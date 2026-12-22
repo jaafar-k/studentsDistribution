@@ -4,6 +4,7 @@
 @using System.Net.Http.Headers
 @inject HttpClient _httpClient
 @inject NavigationManager NavigationManager
+@inject NotificationService _notification
 
 @if (isLoading)
 {
@@ -57,10 +58,6 @@
     List<SubjectViewModel> subjectList = new();
     RadzenDataGrid<SubjectViewModel> grid = new();
 
-    int frenchTotal = 0;
-    int englishTotal = 0;
-    int total = 0;
-
     protected override async Task OnInitializedAsync()
     {
         await GetSubjectsAsync();
@@ -98,28 +95,14 @@
     {
         var response = await _httpClient.GetAsync("api/subject");
         var subjectResopnse = await response.ReadMyResponseAsync<List<SubjectViewModel>>();
-        if (!subjectResopnse.Error)
+        if (subjectResopnse.Error)
+            _notification.Notify(Notification.GetMessage(true, subjectResopnse.Message));
+        else
             subjectList = subjectResopnse.Data;
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)
     {
         return students.Where(s => s.Language.ToUpper() == language.ToUpper()).Count();
-    }
-
-    private void resetTotals()
-    {
-        frenchTotal = 0;
-        englishTotal = 0;
-    }
-
-    private void addToFrenchTotal(int value)
-    {
-        frenchTotal += value;
-    }
-
-    private void addToEnglishotal(int value)
-    {
-        englishTotal += value;
     }
 }
