@@ -73,7 +73,9 @@
     {
         var postSubject = new { subjectId = id };
         var response = await _httpClient.PostAsJsonAsync("api/distribution/" + id, postSubject);
-        response.EnsureSuccessStatusCode();
+        var distributionResponse = await response.ReadMyResponseAsync<List<DistributionViewModel>>();
+        if (distributionResponse.Error)
+            return;
         await GetSubjectsAsync();
         grid.ExpandRow(subjectList.FirstOrDefault(s => s.Id == id));
     }
@@ -97,9 +99,9 @@
     private async Task GetSubjectsAsync()
     {
         var response = await _httpClient.GetAsync("api/subject");
-        response.EnsureSuccessStatusCode();
-        var subjectResopnse = await response.Content.ReadFromJsonAsync<MyResponse<List<SubjectViewModel>>>();
-        subjectList = subjectResopnse.Data;
+        var subjectResopnse = await response.ReadMyResponseAsync<List<SubjectViewModel>>();
+        if (!subjectResopnse.Error)
+            subjectList = subjectResopnse.Data;
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)

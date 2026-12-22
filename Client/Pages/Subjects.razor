@@ -128,13 +128,12 @@
     private async Task GetSubjectsAsync()
     {
         var response = await _httpClient.GetAsync("api/subject");
-        response.EnsureSuccessStatusCode();
-
-        var subjectResponse = await response.Content
-        .ReadFromJsonAsync<MyResponse<List<SubjectViewModel>>>();
+        var subjectResponse = await response.ReadMyResponseAsync<List<SubjectViewModel>>();
 
         if (!subjectResponse.Error)
             subjectList = subjectResponse.Data;
+        else
+            _notification.Notify(Notification.GetMessage(true, subjectResponse.Message));
     }
 
     protected async Task distribute(SubjectViewModel subject)
@@ -143,8 +142,7 @@
         var postSubject = new { subjectId = id };
 
         var response = await _httpClient.PostAsJsonAsync("api/distribution/" + id, postSubject);
-        response.EnsureSuccessStatusCode();
-        var distributionResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<DistributionViewModel>>>();
+        var distributionResponse = await response.ReadMyResponseAsync<List<DistributionViewModel>>();
 
         if (!distributionResponse.Error)
         {
@@ -197,16 +195,10 @@
 
         using var content = prepareFiles(files);
         var response = await _httpClient.PostAsync("api/subject", content);
-        if (!response.IsSuccessStatusCode)
+        var importResponse = await response.ReadMyResponseAsync<List<UploadResult>>();
+        if (importResponse.Error)
         {
-            await showImportError($"Upload failed: server returned {(int)response.StatusCode} {response.ReasonPhrase}. No data was changed.");
-            return;
-        }
-
-        var importResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<UploadResult>>>();
-        if (importResponse is null || importResponse.Error)
-        {
-            await showImportError(importResponse?.Message ?? "Import failed. No data was changed.");
+            await showImportError(importResponse.Message);
             return;
         }
 
@@ -243,23 +235,11 @@
         const string xlsxContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
         using var response = await _httpClient.GetAsync("api/subject/export");
-        if (!response.IsSuccessStatusCode)
+        if (!response.IsSuccessStatusCode
+            || response.Content.Headers.ContentType?.MediaType != xlsxContentType)
         {
-            _notification.Notify(Notification.GetMessage(true,
-                $"Export failed: server returned {(int)response.StatusCode} {response.ReasonPhrase}."));
-            return;
-        }
-
-        // ExceptionMiddleware reports errors as JSON with status 200
-        if (response.Content.Headers.ContentType?.MediaType != xlsxContentType)
-        {
-            MyResponse<string>? errorResponse = null;
-            try
-            {
-                errorResponse = await response.Content.ReadFromJsonAsync<MyResponse<string>>();
-            }
-            catch (Exception) { }
-            _notification.Notify(Notification.GetMessage(true, errorResponse?.Message ?? "Export failed."));
+            var errorResponse = await response.ReadMyResponseAsync<string>();
+            _notification.Notify(Notification.GetMessage(true, errorResponse.Message));
             return;
         }
 

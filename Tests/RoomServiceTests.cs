@@ -103,4 +103,13 @@ public class RoomServiceTests : IDisposable
         using var context2 = _db.NewContext();
         await Assert.ThrowsAsync<DistributionException>(() => new RoomService(context2).DeleteAsync(room.Id, default));
     }
+
+    [Fact]
+    public async Task GetById_rejects_unknown_id()
+    {
+        using var context = _db.NewContext();
+        var ex = await Assert.ThrowsAsync<DistributionException>(() => new RoomService(context).GetById(999, default));
+
+        Assert.Equal("Room not found", ex.Message);
+    }
 }

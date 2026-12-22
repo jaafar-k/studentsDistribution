@@ -20,29 +20,40 @@ namespace StudentsDistribution.Server.Exeptions
             try
             {
                 await next(context);
-                _logger.Information("Handled " + next.Method.Name);
+                _logger.Information("Handled {Method}", next.Method.Name);
             }
             catch (Exception ex)
             {
-                _logger.Error("Error: " + ex.Message);
+                _logger.Error("Error: {Message}", ex.Message);
 
                 if (ex is not DistributionException)
                 {
-                    _logger.Error("Trace: " + ex.StackTrace);
+                    _logger.Error("Trace: {StackTrace}", ex.StackTrace);
 
                     if (ex.InnerException != null)
                     {
-                        _logger.Error("Inner Message" + ex.InnerException.Message);
-                        _logger.Error("Inner Stacktrace" + ex.InnerException.StackTrace);
+                        _logger.Error("Inner Message: {Message}", ex.InnerException.Message);
+                        _logger.Error("Inner Stacktrace: {StackTrace}", ex.InnerException.StackTrace);
                     }
 
                     response = MyResponse.Error<string>("An error occured. Reload the page.");
                 }
-                else if (ex is DistributionException)
+                else
                 {
                     response = MyResponse.Error<string>(ex.Message);
                 }
-                var json = JsonSerializer.Serialize(response);
+
+                if (context.Response.HasStarted)
+                {
+                    _logger.Warning("Response already started, cannot write error response");
+                    return;
+                }
+
+                context.Response.StatusCode = ex is DistributionException
+                    ? StatusCodes.Status400BadRequest
+                    : StatusCodes.Status500InternalServerError;
+                context.Response.ContentType = "application/json; charset=utf-8";
+                var json = JsonSerializer.Serialize(response, JsonSerializerOptions.Web);
                 await context.Response.WriteAsync(json);
             }
         }

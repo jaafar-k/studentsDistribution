@@ -42,5 +42,9 @@
 
 	<ProjectExtensions><VisualStudio><UserProperties /></VisualStudio></ProjectExtensions>
 
+	<ItemGroup>
+		<InternalsVisibleTo Include="StudentsDistribution.Tests" />
+	</ItemGroup>
+
 
 </Project>

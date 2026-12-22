@@ -21,7 +21,8 @@ namespace StudentsDistribution.Server.Services
             => _rooms.AsEnumerable();
 
         public async Task<Room> GetById(int id, CancellationToken cancellationToken)
-            => await _rooms.SingleOrDefaultAsync(r => r.Id == id, cancellationToken);
+            => await _rooms.SingleOrDefaultAsync(r => r.Id == id, cancellationToken)
+                ?? throw new DistributionException("Room not found");
 
         public async Task<Room> AddRoomAsync(Room room, CancellationToken cancellationToken)
         {

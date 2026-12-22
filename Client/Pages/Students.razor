@@ -42,17 +42,23 @@
     List<string> fileNames = new();
     List<UploadResult> uploadResults = new();
 
-    List<StudentViewModel> students;
+    List<StudentViewModel> students = new();
     RadzenDataGrid<StudentViewModel> grid = new();
 
     protected override async Task OnInitializedAsync()
     {
-        var response = await _httpClient.GetAsync("api/student");
-        response.EnsureSuccessStatusCode();
-        var studentsResponse = await response.Content.ReadFromJsonAsync<MyResponse<List<StudentViewModel>>>();
-        students = studentsResponse.Data;
-        //_notification.Notify(Notification.GetMessage(studentsResponse.Error, studentsResponse.Message));
-
-        isLoading = false;
+        try
+        {
+            var response = await _httpClient.GetAsync("api/student");
+            var studentsResponse = await response.ReadMyResponseAsync<List<StudentViewModel>>();
+            if (studentsResponse.Error)
+                _notification.Notify(Notification.GetMessage(true, studentsResponse.Message));
+            else
+                students = studentsResponse.Data ?? new();
+        }
+        finally
+        {
+            isLoading = false;
+        }
     }
 }
