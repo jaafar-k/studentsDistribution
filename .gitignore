@@ -363,3 +363,4 @@ MigrationBackup/
 FodyWeavers.xsd
 /Server/Development/
 /Server/Development/unsafe_uploads
+/Server/Logs
