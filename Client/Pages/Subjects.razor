@@ -67,6 +67,14 @@
             <RadzenTabs>
                 <Tabs>
                     <RadzenTabsItem Text="Distributions">
+                        @if (subject.Distributions?.Count > 0)
+                        {
+                            <div class="d-flex justify-content-end mb-2">
+                                <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id">
+                                    <span class="oi oi-print me-1" aria-hidden="true"></span>Print all rooms
+                                </a>
+                            </div>
+                        }
                         <AppDataGrid Data="subject.Distributions"
                                     TItem="DistributionViewModel"
                                     AllowFiltering AllowSorting AllowPaging ShowPagingSummary>
