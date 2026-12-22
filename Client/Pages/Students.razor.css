@@ -1,0 +1,22 @@
+.student-search {
+    width: 22rem;
+    max-width: 100%;
+    font-size: 0.875rem;
+    height: 2.25rem;
+}
+
+.student-rooms {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    white-space: normal;
+}
+
+    .student-rooms li + li {
+        margin-top: 0.125rem;
+    }
+
+.subject-name {
+    font-weight: 500;
+    margin-right: 0.25rem;
+}

@@ -16,8 +16,8 @@ namespace StudentsDistribution.Server.Controllers
             => _students = students;
 
         [HttpGet]
-        public MyResponse<IEnumerable<Student>> GetAllAsync()
-            => MyResponse.Success(_students.GetAllAsync(), "Loaded Students");
+        public async Task<MyResponse<List<StudentRoomsViewModel>>> GetAllAsync(CancellationToken cancellationToken)
+            => MyResponse.Success(await _students.GetWithRoomsAsync(cancellationToken), "Loaded Students");
         
         [HttpGet("{id}")]
         public async Task<MyResponse<Student>> GetAllAsync(int id, CancellationToken cancellationToken)
