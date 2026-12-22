@@ -336,9 +336,8 @@
         color: var(--app-muted);
     }
 
-    /* Board marker uses an inline border colour in Distribution.razor */
-    [data-theme="dark"] #PrintDiv > .rounded[style*="border"] {
-        border-color: var(--app-muted) !important;
+    [data-theme="dark"] .seat-board {
+        border-color: var(--app-muted);
     }
 
     [data-theme="dark"] #blazor-error-ui {
