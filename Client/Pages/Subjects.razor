@@ -1,4 +1,4 @@
-﻿@page "/subjects"
+@page "/subjects"
 @using StudentsDistribution.Shared
 @using System.Diagnostics
 @using System.Net.Http.Headers
@@ -35,7 +35,7 @@
 
 @if (!isLoading)
 {
-    <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid"
+    <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid"
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px"
@@ -63,7 +63,7 @@
             <RadzenTabs>
                 <Tabs>
                     <RadzenTabsItem Text="Distributions">
-                        <RadzenDataGrid Data="subject.Distributions"
+                        <AppDataGrid Data="subject.Distributions"
                                     TItem="DistributionViewModel"
                                     AllowFiltering AllowSorting AllowPaging ShowPagingSummary>
                             <Columns>
@@ -91,10 +91,10 @@
                                     </Template>
                                 </RadzenDataGridColumn>
                             </Columns>
-                        </RadzenDataGrid>
+                        </AppDataGrid>
                     </RadzenTabsItem>
                     <RadzenTabsItem Text="All Students">
-                        <RadzenDataGrid Data="@subject.Students" TItem="StudentViewModel"
+                        <AppDataGrid Data="@subject.Students" TItem="StudentViewModel"
                                     AllowFiltering AllowPaging AllowSorting>
                             <Columns>
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name"
@@ -102,12 +102,12 @@
                                 <RadzenDataGridColumn TItem="StudentViewModel" Title="Language"
                                                   Property="Language" Width="50px" />
                             </Columns>
-                        </RadzenDataGrid>
+                        </AppDataGrid>
                     </RadzenTabsItem>
                 </Tabs>
             </RadzenTabs>
         </Template>
-    </RadzenDataGrid>
+    </AppDataGrid>
 }
 
 @code {

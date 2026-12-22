@@ -1,4 +1,4 @@
-﻿@page "/rooms"
+@page "/rooms"
 @using StudentsDistribution.Shared
 @using System.Diagnostics
 @inject HttpClient _httpClient
@@ -23,7 +23,7 @@
 
     @if (!isLoading)
     {
-        <RadzenDataGrid Data="@rooms" TItem="RoomViewModel" @ref="roomGrid"
+        <AppDataGrid Data="@rooms" TItem="RoomViewModel" @ref="roomGrid"
                     AllowFiltering AllowColumnResize FilterMode="FilterMode.Advanced"
                     AllowSorting PageSize="10" AllowPaging
                     PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
@@ -46,7 +46,7 @@
                     </Template>
                 </RadzenDataGridColumn>
             </Columns>
-        </RadzenDataGrid>
+        </AppDataGrid>
     }
 </div>
 @code {

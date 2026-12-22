@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 @using StudentsDistribution.Shared
 @using System.Diagnostics
 @using System.Net.Http.Headers
@@ -16,7 +16,7 @@
 
 @if (!isLoading)
 {
-    <RadzenDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
+    <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid" Context="subject"
                 AllowFiltering AllowColumnResize AllowSorting AllowPaging 
                 FilterMode="FilterMode.Advanced" PageSize="8" ShowPagingSummary
                 PagerHorizontalAlign="HorizontalAlign.Left" ColumnWidth="300px">
@@ -50,7 +50,7 @@
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
-    </RadzenDataGrid>
+    </AppDataGrid>
 }
 
 @code {
