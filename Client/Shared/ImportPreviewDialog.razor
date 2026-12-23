@@ -1,6 +1,10 @@
 @inject DialogService DialogService
 
-@if (Preview.Errors.Count > 0)
+@if (Error is not null)
+{
+    <p style="white-space: pre-line">@Error</p>
+}
+else if (Preview.Errors.Count > 0)
 {
     <p>@L["Import.Errors"]</p>
     <ul class="small ps-3">
@@ -45,7 +49,7 @@ else
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
     <TemplateDownloadLink />
     <div class="d-flex gap-2">
-        @if (Preview.Errors.Count > 0)
+        @if (Error is not null || Preview.Errors.Count > 0)
         {
             <RadzenButton Text="@L["Common.Close"]" Click="() => DialogService.Close(false)" ButtonStyle="ButtonStyle.Light" />
         }
@@ -60,6 +64,10 @@ else
 @code {
     [Parameter, EditorRequired]
     public ImportPreview Preview { get; set; } = default!;
+
+    /// <summary>Request-level error (e.g. a server 400); multi-line, shown instead of the preview.</summary>
+    [Parameter]
+    public string? Error { get; set; }
 
     private string summary()
     {

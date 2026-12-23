@@ -1,4 +1,6 @@
-﻿namespace StudentsDistribution.Shared
+﻿using System.Text.Json.Serialization;
+
+namespace StudentsDistribution.Shared
 {
     public class SubjectViewModel
     {
@@ -9,5 +11,9 @@
         public string Semester { get; set; }
         public IList<StudentViewModel> Students { get; set; }
         public IList<DistributionViewModel> Distributions { get; set; }
+
+        /// <summary>Students placed in rooms; 0 when not distributed. Grid sort key.</summary>
+        [JsonIgnore]
+        public int DistributedStudents => Distributions?.Sum(d => d.Students.Count) ?? 0;
     }
 }
