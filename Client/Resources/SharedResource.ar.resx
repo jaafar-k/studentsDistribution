@@ -474,6 +474,24 @@
   <data name="Distribution.Undo" xml:space="preserve">
     <value>تراجع</value>
   </data>
+  <data name="Distribution.AlternateLanguages" xml:space="preserve">
+    <value>التناوب بين اللغات</value>
+  </data>
+  <data name="Distribution.AlternateLanguages.Tooltip" xml:space="preserve">
+    <value>إعادة ترتيب الطلاب بحيث يتحدث كل طالب لغة مختلفة عن جيرانه. تبقى المقاعد الفارغة في مكانها.</value>
+  </data>
+  <data name="Distribution.Saving" xml:space="preserve">
+    <value>جارٍ الحفظ…</value>
+  </data>
+  <data name="Distribution.Saved" xml:space="preserve">
+    <value>تم حفظ كل التغييرات</value>
+  </data>
+  <data name="Distribution.SaveFailed" xml:space="preserve">
+    <value>لم تُحفظ التغييرات.</value>
+  </data>
+  <data name="Distribution.Retry" xml:space="preserve">
+    <value>إعادة المحاولة</value>
+  </data>
   <data name="Distribution.ResetLayout" xml:space="preserve">
     <value>إعادة ضبط الترتيب</value>
   </data>

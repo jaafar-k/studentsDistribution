@@ -123,6 +123,23 @@ a, .btn-link {
         line-height: 2.25rem;
     }
 
+.save-status {
+    align-self: center;
+    color: var(--app-muted);
+    font-size: 0.875rem;
+}
+
+    .save-status.failed {
+        color: var(--app-danger);
+    }
+
+    .page-actions .save-status .btn-link {
+        padding: 0 0.25rem;
+        color: var(--app-accent);
+        vertical-align: baseline;
+        line-height: inherit;
+    }
+
 .surface {
     background-color: var(--app-surface);
     border: 1px solid var(--app-border);

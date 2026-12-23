@@ -29,9 +29,31 @@ else
             <p class="page-description" aria-live="polite">@Hint</p>
         </div>
         <div class="page-actions">
+            <span class="save-status @(saveState == SaveState.Failed ? "failed" : "")" aria-live="polite">
+                @switch (saveState)
+                {
+                    case SaveState.Saving:
+                        @L["Distribution.Saving"]
+                        break;
+                    case SaveState.Saved:
+                        @L["Distribution.Saved"]
+                        break;
+                    case SaveState.Failed:
+                        @L["Distribution.SaveFailed"]
+                        <button type="button" class="btn btn-link" @onclick="() => retry!()">@L["Distribution.Retry"]</button>
+                        break;
+                }
+            </span>
             <button class="btn btn-outline-secondary" @onclick="UndoAsync" disabled="@(undo.Count == 0 || saving)">
                 <span class="oi oi-action-undo me-1" aria-hidden="true"></span> @L["Distribution.Undo"]
             </button>
+            @if (HasMixedLanguages)
+            {
+                <button class="btn btn-outline-secondary" @onclick="AlternateAsync" disabled="@(saving || Alternated.SequenceEqual(seats))"
+                        title="@L["Distribution.AlternateLanguages.Tooltip"]">
+                    @L["Distribution.AlternateLanguages"]
+                </button>
+            }
             <button class="btn btn-outline-secondary" @onclick="ResetAsync" disabled="@(IsDefaultLayout || saving)">
                 @L["Distribution.ResetLayout"]
             </button>
@@ -64,15 +86,24 @@ else
     List<StudentViewModel> students = new();
     List<StudentViewModel?> seats = new();
     int? selectedIndex;
-    // Swaps that can be undone, most recent on top
-    readonly Stack<(int A, int B)> undo = new();
+    // Layouts before each saved change, most recent on top
+    readonly Stack<List<StudentViewModel?>> undo = new();
     bool saving;
+
+    enum SaveState { Idle, Saving, Saved, Failed }
+    SaveState saveState;
+    // Repeats the last failed change
+    Func<Task>? retry;
 
     string Hint => selectedIndex is int i
         ? L["Distribution.HintSelected", seats[i]?.Name ?? L["Seat.Empty"], SeatChart.Position(L, i)]
         : L["Distribution.Hint"];
 
     bool IsDefaultLayout => seats.SequenceEqual(SeatChart.DefaultSeats(students));
+
+    bool HasMixedLanguages => students.Select(s => s.Language?.Trim().ToUpperInvariant()).Distinct().Skip(1).Any();
+
+    List<StudentViewModel?> Alternated => SeatLayout.AlternateLanguages(seats, s => s.Language);
 
     protected override async Task OnInitializedAsync()
     {
@@ -113,23 +144,43 @@ else
         // Swapping two empty seats changes nothing
         if (saving || (seats[a] is null && seats[b] is null))
             return;
-        Swap(a, b);
-        if (await SaveAsync())
-            undo.Push((a, b));
+        var next = seats.ToList();
+        (next[a], next[b]) = (next[b], next[a]);
+        await ChangeAsync(next);
+    }
+
+    async Task AlternateAsync()
+    {
+        selectedIndex = null;
+        var next = Alternated;
+        if (!next.SequenceEqual(seats))
+            await ChangeAsync(next);
+    }
+
+    // Saves a new layout as one undo step, reverting it if the save fails
+    async Task ChangeAsync(List<StudentViewModel?> next)
+    {
+        if (saving)
+            return;
+        var previous = seats;
+        seats = next;
+        if (await SaveAsync(() => ChangeAsync(next)))
+            undo.Push(previous);
         else
-            Swap(a, b);
+            seats = previous;
     }
 
     async Task UndoAsync()
     {
-        if (saving || !undo.TryPop(out var last))
+        if (saving || !undo.TryPop(out var previous))
             return;
         selectedIndex = null;
-        Swap(last.A, last.B);
-        if (!await SaveAsync())
+        var current = seats;
+        seats = previous;
+        if (!await SaveAsync(UndoAsync))
         {
-            Swap(last.A, last.B);
-            undo.Push(last);
+            seats = current;
+            undo.Push(previous);
         }
     }
 
@@ -141,8 +192,15 @@ else
             new ConfirmOptions() { OkButtonText = L["Distribution.ResetLayout"], CancelButtonText = L["Common.Cancel"] });
         if (confirmed != true || saving)
             return;
+        await ResetSeatsAsync();
+    }
 
+    async Task ResetSeatsAsync()
+    {
+        if (saving)
+            return;
         saving = true;
+        saveState = SaveState.Saving;
         MyResponse<bool> response;
         try
         {
@@ -154,6 +212,7 @@ else
             response = MyResponse.Error<bool>(L["Common.ServerUnreachable"]);
         }
         saving = false;
+        SetSaveState(response.Error, ResetSeatsAsync);
 
         if (!response.Error)
         {
@@ -164,11 +223,10 @@ else
         _notification.Notify(Notification.GetMessage(response.Error, response.Message));
     }
 
-    void Swap(int a, int b) => (seats[a], seats[b]) = (seats[b], seats[a]);
-
-    async Task<bool> SaveAsync()
+    async Task<bool> SaveAsync(Func<Task> onRetry)
     {
         saving = true;
+        saveState = SaveState.Saving;
         MyResponse<List<int?>> response;
         try
         {
@@ -180,9 +238,16 @@ else
             response = MyResponse.Error<List<int?>>(L["Common.ServerUnreachable"]);
         }
         saving = false;
+        SetSaveState(response.Error, onRetry);
         if (response.Error)
             _notification.Notify(Notification.GetMessage(true, response.Message));
         return !response.Error;
+    }
+
+    void SetSaveState(bool failed, Func<Task> onRetry)
+    {
+        saveState = failed ? SaveState.Failed : SaveState.Saved;
+        retry = failed ? onRetry : null;
     }
 
     async Task Print() => await js.InvokeVoidAsync("print");
