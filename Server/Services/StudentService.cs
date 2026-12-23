@@ -19,7 +19,7 @@ namespace StudentsDistribution.Server.Services
         public IEnumerable<Student> GetAllAsync()
             => _students.AsNoTracking().AsQueryable();
 
-        public const int SeatColumns = 5;
+        public const int SeatColumns = SeatLayout.Columns;
 
         public async Task<List<StudentRoomsViewModel>> GetWithRoomsAsync(CancellationToken cancellationToken)
         {

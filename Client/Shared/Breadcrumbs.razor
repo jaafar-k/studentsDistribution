@@ -58,7 +58,18 @@
         else if (segments[0].Equals("distribution", StringComparison.OrdinalIgnoreCase))
         {
             result.Add(new(L["Nav.Subjects"], "subjects"));
-            result.Add(new(L["Breadcrumb.SeatingChart"], string.Join('/', segments)));
+            // Printouts sit under the seating chart they belong to, e.g. distribution/subject/5/list
+            var printout = segments.Length > 2 ? segments[^1].ToLowerInvariant() switch
+            {
+                "attendance" => segments[1].Equals("subject", StringComparison.OrdinalIgnoreCase)
+                    ? "Printout.AttendanceSheets" : "Printout.AttendanceSheet",
+                "list" => "Printout.NameList",
+                _ => null
+            } : null;
+            var chart = printout is null ? segments : segments[..^1];
+            result.Add(new(L["Breadcrumb.SeatingChart"], string.Join('/', chart)));
+            if (printout is not null)
+                result.Add(new(L[printout], string.Join('/', segments)));
         }
         return result;
     }

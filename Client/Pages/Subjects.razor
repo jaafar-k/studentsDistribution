@@ -75,7 +75,13 @@
                     <RadzenTabsItem Text="@L["Subjects.Tab.Distributions"]">
                         @if (subject.Distributions?.Count > 0)
                         {
-                            <div class="d-flex justify-content-end mb-2">
+                            <div class="d-flex flex-wrap justify-content-end gap-2 mb-2">
+                                <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id/attendance">
+                                    @L["Printout.AttendanceSheets"]
+                                </a>
+                                <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id/list">
+                                    @L["Printout.NameList"]
+                                </a>
                                 <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id">
                                     <span class="oi oi-print me-1" aria-hidden="true"></span>@L["Common.PrintAllRooms"]
                                 </a>

@@ -1,0 +1,57 @@
+<section class="printout attendance-sheet surface">
+    <PrintoutHeader ExamStart="Distribution.Subject.ExamStart" BlankDate />
+    <div class="printout-title">
+        <div>
+            <h2>@L["Printout.AttendanceSheet"]</h2>
+            <p>@Distribution.Subject.DisplayName()</p>
+        </div>
+        <p class="printout-room">@L["Common.RoomNumber", Distribution.Room.Number]</p>
+    </div>
+
+    <table class="printout-table">
+        <thead>
+            <tr>
+                <th class="num">#</th>
+                <th>@L["Common.Name"]</th>
+                <th class="num">@L["Common.Language"]</th>
+                <th class="num">@L["Printout.Row"]</th>
+                <th class="num">@L["Printout.Seat"]</th>
+                <th class="signature">@L["Printout.Signature"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < students.Count; i++)
+            {
+                var student = students[i];
+                <tr>
+                    <td class="num">@(i + 1)</td>
+                    <td>@student.Name</td>
+                    <td class="num">@student.Language</td>
+                    <td class="num">@student.Row</td>
+                    <td class="num">@student.Seat</td>
+                    <td class="signature"></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <footer class="attendance-footer">
+        <p class="attendance-total">
+            @L.Plural("Common.StudentCount", students.Count)
+            (@L["Common.LanguageCounts", students.Count(s => s.Language == "EN"), students.Count(s => s.Language == "FR")])
+        </p>
+        <p class="fill-in">@L["Printout.Present"] <span class="fill-line"></span></p>
+        <p class="fill-in">@L["Printout.Absent"] <span class="fill-line"></span></p>
+        <p class="fill-in">@L["Printout.Invigilator"] <span class="fill-line"></span></p>
+        <p class="fill-in">@L["Printout.Signature"] <span class="fill-line"></span></p>
+    </footer>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public DistributionViewModel Distribution { get; set; } = default!;
+
+    List<SeatedStudent> students = new();
+
+    protected override void OnParametersSet() => students = ExamSheet.Alphabetical(Distribution);
+}
