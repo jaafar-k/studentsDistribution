@@ -18,8 +18,8 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem;
-    margin: 0 0.75rem 0.75rem;
+    gap: 0.25rem;
+    margin: 0 0.625rem 0.75rem;
 }
 
     .sidebar .sidebar-footer ::deep .theme-toggle {
@@ -29,10 +29,6 @@ main {
     .sidebar .sidebar-footer ::deep .theme-option {
         flex: 0 0 auto;
         width: 1.75rem;
-    }
-
-    .sidebar .sidebar-footer ::deep .language-toggle {
-        gap: 0.125rem;
     }
 
     .sidebar .sidebar-footer ::deep .language-option {
@@ -106,7 +102,7 @@ main {
     }
 
         .sidebar-footer {
-            margin: auto 0.75rem 1rem;
+            margin: auto 0.625rem 1rem;
         }
 
     .top-row {
