@@ -14,7 +14,8 @@ namespace StudentsDistribution.Shared
     public class DashboardSubjectViewModel
     {
         public int Id { get; set; }
-        public string Name { get; set; } = "";
+        public string EnglishName { get; set; } = "";
+        public string FrenchName { get; set; } = "";
         public string Semester { get; set; } = "";
         public int StudentCount { get; set; }
         // Has students but no distributions, and fits in the available seats

@@ -21,7 +21,14 @@ namespace StudentsDistribution.Client.Shared
 
         /// <summary>French name in the French UI; English otherwise, since the data has no Arabic names.</summary>
         public static string DisplayName(this SubjectViewModel subject)
-            => IsFrench && !string.IsNullOrWhiteSpace(subject.FrenchName) ? subject.FrenchName : subject.EnglishName;
+            => DisplayName(subject.EnglishName, subject.FrenchName);
+
+        /// <summary>Subject name for the UI language (see above), falling back to the other name when empty.</summary>
+        public static string DisplayName(string? englishName, string? frenchName)
+        {
+            var (preferred, fallback) = IsFrench ? (frenchName, englishName) : (englishName, frenchName);
+            return !string.IsNullOrWhiteSpace(preferred) ? preferred : fallback ?? "";
+        }
 
         private static bool IsFrench => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
     }

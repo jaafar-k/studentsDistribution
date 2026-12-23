@@ -45,7 +45,7 @@
                                 @foreach (var subject in student.Subjects)
                                 {
                                     <li>
-                                        <span class="subject-name">@L["Students.SubjectLabel", subject.Subject]</span>
+                                        <span class="subject-name">@L["Students.SubjectLabel", LocalizationExtensions.DisplayName(subject.SubjectEnglishName, subject.SubjectFrenchName)]</span>
                                         @if (subject.DistributionId is null)
                                         {
                                             <span class="text-muted">@L["Students.NotDistributed"]</span>
@@ -106,7 +106,7 @@
     static bool Matches(StudentRoomsViewModel student, string term)
         => Contains(student.Name, term)
            || Contains(student.Language, term)
-           || student.Subjects.Any(s => Contains(s.Subject, term) || Contains(s.Room?.ToString(), term));
+           || student.Subjects.Any(s => Contains(s.SubjectEnglishName, term) || Contains(s.SubjectFrenchName, term) || Contains(s.Room?.ToString(), term));
 
     static bool Contains(string? value, string term)
         => value?.Contains(term, StringComparison.OrdinalIgnoreCase) == true;

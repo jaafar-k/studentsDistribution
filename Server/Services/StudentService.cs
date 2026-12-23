@@ -35,7 +35,8 @@ namespace StudentsDistribution.Server.Services
                     s.Name,
                     s.Language,
                     SubjectId = (int?)sub.Id,
-                    Subject = sub.EnglishName,
+                    SubjectEnglishName = sub.EnglishName,
+                    SubjectFrenchName = sub.FrenchName,
                     DistributionId = (int?)d.Id,
                     Room = (int?)d.Room.Number,
                     d.Seats,
@@ -60,7 +61,8 @@ namespace StudentsDistribution.Server.Services
                     return new StudentSubjectRoomViewModel
                     {
                         SubjectId = r.SubjectId!.Value,
-                        Subject = r.Subject,
+                        SubjectEnglishName = r.SubjectEnglishName ?? "",
+                        SubjectFrenchName = r.SubjectFrenchName ?? "",
                         DistributionId = r.DistributionId,
                         Room = r.Room,
                         SeatRow = seat / SeatColumns + 1,

@@ -83,6 +83,35 @@ public class LocalizationTests
             var ex = await Assert.ThrowsAsync<NotEnoughCapacityExeption>(() => new DistributionService(context).DistributeAllAsync(default));
             Assert.Equal("عدد طلاب «Physics» يتجاوز السعة الإجمالية للقاعات. عدد المقاعد الناقصة: 1. أضف قاعات أو زد سعة القاعات.", ex.Message);
         }
+
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("fr");
+        await using (var context = db.NewContext())
+        {
+            var ex = await Assert.ThrowsAsync<NotEnoughCapacityExeption>(() => new DistributionService(context).DistributeAllAsync(default));
+            Assert.StartsWith("« Physics FR »", ex.Message);
+        }
+    }
+
+    [Theory]
+    [InlineData("en", "Math", "Maths", "Math")]
+    [InlineData("ar-LB", "Math", "Maths", "Math")]
+    [InlineData("fr", "Math", "Maths", "Maths")]
+    [InlineData("fr", "Math", "", "Math")]
+    [InlineData("en", "", "Maths", "Maths")]
+    [InlineData("en", null, null, "")]
+    public void SubjectName_follows_UI_culture_with_fallback(string culture, string? english, string? french, string expected)
+    {
+        // Synchronous test: restore the thread's culture so later tests aren't affected
+        var previous = CultureInfo.CurrentUICulture;
+        CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            Assert.Equal(expected, Messages.SubjectName(english, french));
+        }
+        finally
+        {
+            CultureInfo.CurrentUICulture = previous;
+        }
     }
 
     [Fact]

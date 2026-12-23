@@ -16,6 +16,14 @@ namespace StudentsDistribution.Server.Resources
             return args.Length == 0 ? format : string.Format(CultureInfo.CurrentCulture, format, args);
         }
 
+        /// <summary>French name for a French request; English otherwise. Falls back to the other name when empty.</summary>
+        public static string SubjectName(string? englishName, string? frenchName)
+        {
+            bool french = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+            var (preferred, fallback) = french ? (frenchName, englishName) : (englishName, frenchName);
+            return !string.IsNullOrWhiteSpace(preferred) ? preferred : fallback ?? "";
+        }
+
         // Only the UI culture follows the request; formatting culture stays the server's.
         // ar-LB (sent by the client) and ar both resolve to Messages.ar.resx.
         public static RequestLocalizationOptions CreateRequestLocalizationOptions()

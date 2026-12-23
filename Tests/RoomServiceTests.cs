@@ -112,7 +112,8 @@ public class RoomServiceTests : IDisposable
 
         Assert.Equal(0, summary.RoomCount);
         Assert.Equal(0, summary.TotalSeats);
-        Assert.Null(summary.LargestSubjectName);
+        Assert.Null(summary.LargestSubjectEnglishName);
+        Assert.Null(summary.LargestSubjectFrenchName);
         Assert.Equal(0, summary.LargestSubjectStudents);
     }
 
@@ -129,7 +130,8 @@ public class RoomServiceTests : IDisposable
 
         Assert.Equal(3, summary.RoomCount);
         Assert.Equal(1034, summary.TotalSeats);
-        Assert.Equal("Calculus", summary.LargestSubjectName);
+        Assert.Equal("Calculus", summary.LargestSubjectEnglishName);
+        Assert.Equal("Calculus FR", summary.LargestSubjectFrenchName);
         Assert.Equal(20, summary.LargestSubjectStudents);
     }
 
@@ -149,7 +151,7 @@ public class RoomServiceTests : IDisposable
         var summary = await new RoomService(check).GetCapacitySummaryAsync(default);
 
         Assert.Equal(0, summary.RoomCount);
-        Assert.Equal("Algebra", summary.LargestSubjectName);
+        Assert.Equal("Algebra", summary.LargestSubjectEnglishName);
         Assert.Equal(4, summary.LargestSubjectStudents);
     }
 

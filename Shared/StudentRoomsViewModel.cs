@@ -12,7 +12,8 @@ namespace StudentsDistribution.Shared
     public class StudentSubjectRoomViewModel
     {
         public int SubjectId { get; set; }
-        public string Subject { get; set; } = "";
+        public string SubjectEnglishName { get; set; } = "";
+        public string SubjectFrenchName { get; set; } = "";
         // All null when the subject hasn't been distributed yet
         public int? DistributionId { get; set; }
         public int? Room { get; set; }

@@ -71,7 +71,7 @@ else if (dashboard is not null)
                                 @L.Plural("Index.OverCapacity", overCapacity.Count, dashboard.SeatCount)
                             </p>
                             <p class="attention-subjects">
-                                @string.Join(L["Common.ListSeparator"], overCapacity.Select(s => $"{s.Name} ({L.Plural("Common.StudentCount", s.StudentCount)})"))
+                                @string.Join(L["Common.ListSeparator"], overCapacity.Select(s => $"{LocalizationExtensions.DisplayName(s.EnglishName, s.FrenchName)} ({L.Plural("Common.StudentCount", s.StudentCount)})"))
                             </p>
                         </div>
                         <a href="rooms">@L["Index.ManageRooms"]</a>
@@ -84,7 +84,7 @@ else if (dashboard is not null)
                             <p class="attention-title">
                                 @L.Plural("Index.NotDistributed", notDistributed.Count)
                             </p>
-                            <p class="attention-subjects">@string.Join(L["Common.ListSeparator"], notDistributed.Select(s => s.Name))</p>
+                            <p class="attention-subjects">@string.Join(L["Common.ListSeparator"], notDistributed.Select(s => LocalizationExtensions.DisplayName(s.EnglishName, s.FrenchName)))</p>
                         </div>
                         <a href="subjects">@L["Index.DistributeOnSubjects"]</a>
                     </li>
@@ -107,7 +107,7 @@ else if (dashboard is not null)
                     @foreach (var subject in dashboard.Subjects)
                     {
                         <tr>
-                            <td>@subject.Name</td>
+                            <td>@LocalizationExtensions.DisplayName(subject.EnglishName, subject.FrenchName)</td>
                             <td>@subject.Semester</td>
                             <td class="text-end">@subject.StudentCount</td>
                             <td>

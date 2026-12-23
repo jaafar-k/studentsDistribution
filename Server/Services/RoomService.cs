@@ -34,7 +34,7 @@ namespace StudentsDistribution.Server.Services
                 .SingleOrDefaultAsync(cancellationToken);
 
             var largest = await _context.Subjects
-                .Select(s => new { s.EnglishName, Students = s.Students.Count })
+                .Select(s => new { s.EnglishName, s.FrenchName, Students = s.Students.Count })
                 .OrderByDescending(s => s.Students).ThenBy(s => s.EnglishName)
                 .FirstOrDefaultAsync(cancellationToken);
 
@@ -42,7 +42,8 @@ namespace StudentsDistribution.Server.Services
             {
                 RoomCount = rooms?.Count ?? 0,
                 TotalSeats = rooms?.Seats ?? 0,
-                LargestSubjectName = largest?.EnglishName,
+                LargestSubjectEnglishName = largest?.EnglishName,
+                LargestSubjectFrenchName = largest?.FrenchName,
                 LargestSubjectStudents = largest?.Students ?? 0
             };
         }

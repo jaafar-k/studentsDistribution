@@ -100,6 +100,7 @@ public class DashboardServiceTests : IDisposable
 
         var row = (await Get()).Subjects.Single();
 
+        Assert.Equal(("Math", "Math FR"), (row.EnglishName, row.FrenchName));
         Assert.Equal(6, row.StudentCount);
         Assert.Equal(new ushort[] { 1, 2 }, row.Distributions.Select(d => d.RoomNumber));
         Assert.Equal((3, 1), (row.Distributions[0].EnglishCount, row.Distributions[0].FrenchCount));

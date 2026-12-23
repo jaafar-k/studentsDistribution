@@ -30,7 +30,8 @@ namespace StudentsDistribution.Server.Services
                 .Select(s => new DashboardSubjectViewModel
                 {
                     Id = s.Id,
-                    Name = s.EnglishName ?? s.FrenchName ?? "",
+                    EnglishName = s.EnglishName ?? "",
+                    FrenchName = s.FrenchName ?? "",
                     Semester = s.Semester ?? "",
                     StudentCount = s.Students.Count,
                     Distributions = s.Distributions

@@ -137,7 +137,8 @@ namespace StudentsDistribution.Server.Services
             // The largest subject's shortage is the number of seats that fixes every subject
             var largest = subjects.MaxBy(s => s.Students.Count);
             if (largest is not null && largest.Students.Count > totalCapacity)
-                throw new NotEnoughCapacityExeption(largest.Students.Count - totalCapacity, largest.EnglishName);
+                throw new NotEnoughCapacityExeption(largest.Students.Count - totalCapacity,
+                    Messages.SubjectName(largest.EnglishName, largest.FrenchName));
 
             foreach (var subject in subjects)
                 replaceDistributions(subject, rooms);

@@ -39,14 +39,15 @@
                         : L["Rooms.NoRoomsYet"].Value)
                     @if (capacity.LargestSubjectStudents > 0)
                     {
-                        @(" " + L["Rooms.LargestSubject", capacity.LargestSubjectName!,
+                        @(" " + L["Rooms.LargestSubject", LocalizationExtensions.DisplayName(capacity.LargestSubjectEnglishName, capacity.LargestSubjectFrenchName),
                             L.Plural("Common.StudentCount", capacity.LargestSubjectStudents)])
                     }
                 </span>
                 @if (Shortfall > 0)
                 {
                     <span class="capacity-warning">
-                        @L.Plural(capacity.TotalSeats > 0 ? "Rooms.ShortfallMore" : "Rooms.Shortfall", Shortfall, capacity.LargestSubjectName!)
+                        @L.Plural(capacity.TotalSeats > 0 ? "Rooms.ShortfallMore" : "Rooms.Shortfall", Shortfall,
+                            LocalizationExtensions.DisplayName(capacity.LargestSubjectEnglishName, capacity.LargestSubjectFrenchName))
                     </span>
                 }
             </div>

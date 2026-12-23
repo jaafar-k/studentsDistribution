@@ -41,7 +41,8 @@ public class StudentServiceTests : IDisposable
 
         Assert.Equal(["s1", "s2", "s3", "s4"], result.Select(s => s.Name));
         var s3 = result[2].Subjects;
-        Assert.Equal(["Math", "Physics"], s3.Select(s => s.Subject));
+        Assert.Equal(["Math", "Physics"], s3.Select(s => s.SubjectEnglishName));
+        Assert.Equal(["Math FR", "Physique"], s3.Select(s => s.SubjectFrenchName));
         // Third student of room 101: seat index 4 in the default layout -> row 1, column 5
         Assert.Equal(101, s3[0].Room);
         Assert.Equal((1, 5), (s3[0].SeatRow, s3[0].SeatColumn));
@@ -88,7 +89,7 @@ public class StudentServiceTests : IDisposable
 
         Assert.Equal(2, result.Count);
         var a = Assert.Single(result[0].Subjects);
-        Assert.Equal("Math", a.Subject);
+        Assert.Equal("Math", a.SubjectEnglishName);
         Assert.Null(a.Room);
         Assert.Null(a.SeatRow);
         Assert.Empty(result[1].Subjects);
