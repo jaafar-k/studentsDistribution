@@ -515,6 +515,24 @@
   <data name="Distribution.Undo" xml:space="preserve">
     <value>Undo</value>
   </data>
+  <data name="Distribution.AlternateLanguages" xml:space="preserve">
+    <value>Alternate languages</value>
+  </data>
+  <data name="Distribution.AlternateLanguages.Tooltip" xml:space="preserve">
+    <value>Rearrange students so neighbours speak different languages. Empty seats stay where they are.</value>
+  </data>
+  <data name="Distribution.Saving" xml:space="preserve">
+    <value>Saving…</value>
+  </data>
+  <data name="Distribution.Saved" xml:space="preserve">
+    <value>All changes saved</value>
+  </data>
+  <data name="Distribution.SaveFailed" xml:space="preserve">
+    <value>Changes not saved.</value>
+  </data>
+  <data name="Distribution.Retry" xml:space="preserve">
+    <value>Retry</value>
+  </data>
   <data name="Distribution.ResetLayout" xml:space="preserve">
     <value>Reset layout</value>
   </data>
