@@ -3,6 +3,7 @@
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Services
@@ -23,7 +24,7 @@ namespace StudentsDistribution.Server.Services
 
         public async Task<Room> GetById(int id, CancellationToken cancellationToken)
             => await _rooms.SingleOrDefaultAsync(r => r.Id == id, cancellationToken)
-                ?? throw new DistributionException("Room not found");
+                ?? throw new DistributionException(Messages.Get("RoomNotFound"));
 
         // Distribution needs total seats >= the student count of the subject being distributed
         public async Task<RoomCapacitySummary> GetCapacitySummaryAsync(CancellationToken cancellationToken)
@@ -49,11 +50,11 @@ namespace StudentsDistribution.Server.Services
         public async Task<Room> AddRoomAsync(Room room, CancellationToken cancellationToken)
         {
             if (_rooms.Any(r => r.Number == room.Number))
-                throw new DistributionException("Room " + room.Number + " already exists");
+                throw new DistributionException(Messages.Get("RoomAlreadyExists", room.Number));
             if (room.Number < 0 || room.Number > 999)
-                throw new DistributionException(room.Number + " is not a valid room number");
+                throw new DistributionException(Messages.Get("InvalidRoomNumber", room.Number));
             if (room.Capacity < 1 || room.Capacity > 999)
-                throw new DistributionException(room.Capacity + " is not a valid room capacity");
+                throw new DistributionException(Messages.Get("InvalidRoomCapacity", room.Capacity));
             else
             {
                 await _rooms.AddAsync(room, cancellationToken);
@@ -65,11 +66,11 @@ namespace StudentsDistribution.Server.Services
         public async Task<Room> UpdateRoomAsync(Room room, CancellationToken cancellationToken)
         {
             if (_rooms.Where(r => r.Id != room.Id).Any(r => r.Number == room.Number))
-                throw new DistributionException("Room " + room.Number + " already exists");
+                throw new DistributionException(Messages.Get("RoomAlreadyExists", room.Number));
             if (room.Number < 0 || room.Number > 999)
-                throw new DistributionException(room.Number + " is not a valid room number");
+                throw new DistributionException(Messages.Get("InvalidRoomNumber", room.Number));
             if (room.Capacity < 1 || room.Capacity > 999)
-                throw new DistributionException(room.Capacity + " is not a valid room capacity");
+                throw new DistributionException(Messages.Get("InvalidRoomCapacity", room.Capacity));
             else
             {
                 _rooms.Update(room);
@@ -81,7 +82,7 @@ namespace StudentsDistribution.Server.Services
         public async Task<ushort> DeleteAsync(int id, CancellationToken cancellationToken)
         {
             if (!_rooms.Any(r => r.Id == id))
-                throw new DistributionException("Invalid room");
+                throw new DistributionException(Messages.Get("InvalidRoom"));
             else
             {
                 Room room = await GetById(id, cancellationToken);

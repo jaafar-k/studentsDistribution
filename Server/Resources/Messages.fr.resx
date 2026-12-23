@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UnexpectedError" xml:space="preserve"><value>Une erreur s'est produite. Rechargez la page.</value></data>
+  <data name="RoomNotFound" xml:space="preserve"><value>Salle introuvable</value></data>
+  <data name="RoomAlreadyExists" xml:space="preserve"><value>La salle {0} existe déjà</value></data>
+  <data name="InvalidRoomNumber" xml:space="preserve"><value>{0} n'est pas un numéro de salle valide</value></data>
+  <data name="InvalidRoomCapacity" xml:space="preserve"><value>{0} n'est pas une capacité de salle valide</value></data>
+  <data name="InvalidRoom" xml:space="preserve"><value>Salle invalide</value></data>
+  <data name="DistributionNotFound" xml:space="preserve"><value>Répartition introuvable</value></data>
+  <data name="InvalidSeatLayout" xml:space="preserve"><value>Plan des places invalide</value></data>
+  <data name="SubjectNotFound" xml:space="preserve"><value>Matière introuvable</value></data>
+  <data name="NoRooms" xml:space="preserve"><value>Aucune salle n'existe. Ajoutez une salle.</value></data>
+  <data name="NotEnoughCapacity" xml:space="preserve"><value>Le nombre d'étudiants dépasse la capacité totale des salles. Ajoutez {0} place(s) en ajoutant des salles ou en augmentant leur capacité.</value></data>
+  <data name="SubjectNotEnoughCapacity" xml:space="preserve"><value>« {0} » compte plus d'étudiants que la capacité totale des salles. Ajoutez {1} place(s) en ajoutant des salles ou en augmentant leur capacité.</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>Échec de l'importation. Aucune donnée n'a été modifiée.</value></data>
+  <data name="ImportNoFiles" xml:space="preserve"><value>Échec de l'importation. Aucun fichier n'a été reçu.</value></data>
+  <data name="ImportSaveFailed" xml:space="preserve"><value>Impossible d'enregistrer les données importées : {0}</value></data>
+  <data name="MoreErrors" xml:space="preserve"><value>... et {0} autre(s).</value></data>
+  <data name="InvalidExcelFile" xml:space="preserve"><value>{0} : ce n'est pas un fichier Excel (.xlsx) valide.</value></data>
+  <data name="NoSheets" xml:space="preserve"><value>{0} : le classeur ne contient aucune feuille.</value></data>
+  <data name="SheetLabel" xml:space="preserve"><value>{0}, feuille « {1} »</value></data>
+  <data name="InvalidSheetName" xml:space="preserve"><value>{0} : le nom de la feuille doit être de la forme « S1 (EN) » ou « S1 (FR) ».</value></data>
+  <data name="EmptySheet" xml:space="preserve"><value>{0} : la feuille est vide.</value></data>
+  <data name="StudentWithoutSubject" xml:space="preserve"><value>{0}, cellule {1} : l'étudiant « {2} » se trouve dans une colonne sans nom de matière en {3}1.</value></data>
+  <data name="NoSubjectNames" xml:space="preserve"><value>{0} : aucun nom de matière trouvé à la ligne 1.</value></data>
+  <data name="NoStudents" xml:space="preserve"><value>{0} : aucun étudiant trouvé sous la ligne 1.</value></data>
+  <data name="MissingEnglishName" xml:space="preserve"><value>{0}, semestre {1} : la matière de la colonne {2} (« {3} ») n'a pas de nom anglais. Ajoutez-le dans la cellule {2}1 de la feuille « {1} (EN) ».</value></data>
+  <data name="MissingFrenchName" xml:space="preserve"><value>{0}, semestre {1} : la matière de la colonne {2} (« {3} ») n'a pas de nom français. Ajoutez-le dans la cellule {2}1 de la feuille « {1} (FR) ».</value></data>
+  <data name="TooManyFiles" xml:space="preserve"><value>{0} n'a pas été téléversé car la requête dépasse le nombre de fichiers autorisé ({1})</value></data>
+  <data name="EmptyFile" xml:space="preserve"><value>{0} est vide</value></data>
+  <data name="FileTooLarge" xml:space="preserve"><value>{0} ({1} octets) dépasse la taille maximale autorisée ({2} octets)</value></data>
+  <data name="UploadError" xml:space="preserve"><value>Erreur lors du téléversement de {0} : {1}</value></data>
+  <data name="LoadedStudents" xml:space="preserve"><value>Étudiants chargés</value></data>
+  <data name="LoadedStudent" xml:space="preserve"><value>Étudiant chargé</value></data>
+  <data name="LoadedSubjects" xml:space="preserve"><value>Matières chargées</value></data>
+  <data name="ImportedFiles" xml:space="preserve"><value>{0} fichier(s) importé(s)</value></data>
+  <data name="FilesValid" xml:space="preserve"><value>Les fichiers sont valides</value></data>
+  <data name="FilesHaveProblems" xml:space="preserve"><value>Les fichiers comportent des erreurs</value></data>
+  <data name="LoadedDistribution" xml:space="preserve"><value>Répartition chargée</value></data>
+  <data name="LoadedDistributions" xml:space="preserve"><value>Répartitions chargées</value></data>
+  <data name="SavedSeats" xml:space="preserve"><value>Places enregistrées</value></data>
+  <data name="ResetSeating" xml:space="preserve"><value>Plan des places réinitialisé</value></data>
+  <data name="DistributedSubjects" xml:space="preserve"><value>{0} matière(s) répartie(s)</value></data>
+  <data name="DistributedStudents" xml:space="preserve"><value>Étudiants répartis</value></data>
+  <data name="LoadedRooms" xml:space="preserve"><value>Salles chargées</value></data>
+  <data name="LoadedRoomCapacity" xml:space="preserve"><value>Capacité des salles chargée</value></data>
+  <data name="LoadedRoom" xml:space="preserve"><value>Salle {0} chargée</value></data>
+  <data name="AddedRoom" xml:space="preserve"><value>Salle {0} ajoutée</value></data>
+  <data name="UpdatedRoom" xml:space="preserve"><value>Salle {0} mise à jour</value></data>
+  <data name="DeletedRoom" xml:space="preserve"><value>Salle {0} supprimée</value></data>
+  <data name="LoadedDashboard" xml:space="preserve"><value>Tableau de bord chargé</value></data>
+</root>

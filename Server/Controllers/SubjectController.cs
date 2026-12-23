@@ -2,6 +2,7 @@
 
 using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Server.Services;
 using StudentsDistribution.Shared;
 
@@ -24,7 +25,7 @@ namespace StudentsDistribution.Server.Controllers
         public async Task<MyResponse<IList<Subject>>> GetAllAsync(CancellationToken cancellationToken)
         {
             var subjects = await _subjects.GetAll(cancellationToken);
-            return MyResponse.Success(subjects, "Loaded Subjects");
+            return MyResponse.Success(subjects, Messages.Get("LoadedSubjects"));
         }
 
         //[HttpGet("{id}")]
@@ -40,7 +41,7 @@ namespace StudentsDistribution.Server.Controllers
                 await _subjects.AddFromFiles(uploads, cancellationToken);
                 return uploads;
             });
-            return MyResponse.Success(uploadResults, "Imported " + uploadResults.Count + " file(s)");
+            return MyResponse.Success(uploadResults, Messages.Get("ImportedFiles", uploadResults.Count));
         }
 
         [HttpPost("preview")]
@@ -48,7 +49,7 @@ namespace StudentsDistribution.Server.Controllers
             [FromForm] IEnumerable<IFormFile> files, CancellationToken cancellationToken)
         {
             var preview = await withUploadedFiles(files, uploads => _subjects.PreviewFiles(uploads, cancellationToken));
-            return MyResponse.Success(preview, preview.Errors.Count == 0 ? "Files are valid" : "Files have problems");
+            return MyResponse.Success(preview, Messages.Get(preview.Errors.Count == 0 ? "FilesValid" : "FilesHaveProblems"));
         }
 
         [HttpGet("template")]
@@ -67,11 +68,11 @@ namespace StudentsDistribution.Server.Controllers
             try
             {
                 if (uploadResults.Count == 0)
-                    throw new DistributionException("Import failed. No files were received.");
+                    throw new DistributionException(Messages.Get("ImportNoFiles"));
 
                 var uploadErrors = uploadResults.Where(r => !r.Uploaded).Select(r => r.ErrorMessage).ToList();
                 if (uploadErrors.Count > 0)
-                    throw new DistributionException("Import failed. No data was changed.\n" + string.Join("\n", uploadErrors));
+                    throw new DistributionException(Messages.Get("ImportFailed") + "\n" + string.Join("\n", uploadErrors));
 
                 return await process(uploadResults);
             }

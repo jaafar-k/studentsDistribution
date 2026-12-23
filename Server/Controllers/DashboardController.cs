@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Server.Services;
 using StudentsDistribution.Shared;
 
@@ -16,6 +17,6 @@ namespace StudentsDistribution.Server.Controllers
 
         [HttpGet]
         public async Task<MyResponse<DashboardViewModel>> GetAsync(CancellationToken cancellationToken)
-            => MyResponse.Success(await _dashboard.GetAsync(cancellationToken), "Loaded dashboard");
+            => MyResponse.Success(await _dashboard.GetAsync(cancellationToken), Messages.Get("LoadedDashboard"));
     }
 }

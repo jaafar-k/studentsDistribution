@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UnexpectedError" xml:space="preserve"><value>حدث خطأ. أعد تحميل الصفحة.</value></data>
+  <data name="RoomNotFound" xml:space="preserve"><value>القاعة غير موجودة</value></data>
+  <data name="RoomAlreadyExists" xml:space="preserve"><value>القاعة {0} موجودة مسبقًا</value></data>
+  <data name="InvalidRoomNumber" xml:space="preserve"><value>{0} ليس رقم قاعة صالحًا</value></data>
+  <data name="InvalidRoomCapacity" xml:space="preserve"><value>{0} ليست سعة قاعة صالحة</value></data>
+  <data name="InvalidRoom" xml:space="preserve"><value>قاعة غير صالحة</value></data>
+  <data name="DistributionNotFound" xml:space="preserve"><value>التوزيع غير موجود</value></data>
+  <data name="InvalidSeatLayout" xml:space="preserve"><value>مخطط المقاعد غير صالح</value></data>
+  <data name="SubjectNotFound" xml:space="preserve"><value>المادة غير موجودة</value></data>
+  <data name="NoRooms" xml:space="preserve"><value>لا توجد قاعات. أضف قاعة.</value></data>
+  <data name="NotEnoughCapacity" xml:space="preserve"><value>عدد الطلاب يتجاوز السعة الإجمالية للقاعات. عدد المقاعد الناقصة: {0}. أضف قاعات أو زد سعة القاعات.</value></data>
+  <data name="SubjectNotEnoughCapacity" xml:space="preserve"><value>عدد طلاب «{0}» يتجاوز السعة الإجمالية للقاعات. عدد المقاعد الناقصة: {1}. أضف قاعات أو زد سعة القاعات.</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>فشل الاستيراد. لم يتم تغيير أي بيانات.</value></data>
+  <data name="ImportNoFiles" xml:space="preserve"><value>فشل الاستيراد. لم يتم استلام أي ملف.</value></data>
+  <data name="ImportSaveFailed" xml:space="preserve"><value>تعذّر حفظ البيانات المستوردة: {0}</value></data>
+  <data name="MoreErrors" xml:space="preserve"><value>... بالإضافة إلى أخطاء أخرى عددها {0}.</value></data>
+  <data name="InvalidExcelFile" xml:space="preserve"><value>{0}: ليس ملف Excel (.xlsx) صالحًا.</value></data>
+  <data name="NoSheets" xml:space="preserve"><value>{0}: لا يحتوي المصنف على أي ورقة.</value></data>
+  <data name="SheetLabel" xml:space="preserve"><value>{0}، الورقة «{1}»</value></data>
+  <data name="InvalidSheetName" xml:space="preserve"><value>{0}: يجب أن يكون اسم الورقة بالشكل "S1 (EN)" أو "S1 (FR)".</value></data>
+  <data name="EmptySheet" xml:space="preserve"><value>{0}: الورقة فارغة.</value></data>
+  <data name="StudentWithoutSubject" xml:space="preserve"><value>{0}، الخلية {1}: الطالب «{2}» موجود في عمود لا يحتوي على اسم مادة في الخلية {3}1.</value></data>
+  <data name="NoSubjectNames" xml:space="preserve"><value>{0}: لم يُعثر على أي اسم مادة في الصف 1.</value></data>
+  <data name="NoStudents" xml:space="preserve"><value>{0}: لم يُعثر على أي طالب تحت الصف 1.</value></data>
+  <data name="MissingEnglishName" xml:space="preserve"><value>{0}، الفصل {1}: المادة في العمود {2} («{3}») ليس لها اسم بالإنجليزية. أضفه في الخلية {2}1 من الورقة "{1} (EN)".</value></data>
+  <data name="MissingFrenchName" xml:space="preserve"><value>{0}، الفصل {1}: المادة في العمود {2} («{3}») ليس لها اسم بالفرنسية. أضفه في الخلية {2}1 من الورقة "{1} (FR)".</value></data>
+  <data name="TooManyFiles" xml:space="preserve"><value>لم يتم رفع {0} لأن الطلب تجاوز العدد المسموح به من الملفات ({1})</value></data>
+  <data name="EmptyFile" xml:space="preserve"><value>الملف {0} فارغ</value></data>
+  <data name="FileTooLarge" xml:space="preserve"><value>حجم الملف {0} ({1} بايت) يتجاوز الحد المسموح به ({2} بايت)</value></data>
+  <data name="UploadError" xml:space="preserve"><value>خطأ أثناء رفع {0}: {1}</value></data>
+  <data name="LoadedStudents" xml:space="preserve"><value>تم تحميل الطلاب</value></data>
+  <data name="LoadedStudent" xml:space="preserve"><value>تم تحميل بيانات الطالب</value></data>
+  <data name="LoadedSubjects" xml:space="preserve"><value>تم تحميل المواد</value></data>
+  <data name="ImportedFiles" xml:space="preserve"><value>عدد الملفات المستوردة: {0}</value></data>
+  <data name="FilesValid" xml:space="preserve"><value>الملفات صالحة</value></data>
+  <data name="FilesHaveProblems" xml:space="preserve"><value>توجد مشكلات في الملفات</value></data>
+  <data name="LoadedDistribution" xml:space="preserve"><value>تم تحميل التوزيع</value></data>
+  <data name="LoadedDistributions" xml:space="preserve"><value>تم تحميل التوزيعات</value></data>
+  <data name="SavedSeats" xml:space="preserve"><value>تم حفظ المقاعد</value></data>
+  <data name="ResetSeating" xml:space="preserve"><value>تمت إعادة تعيين مخطط المقاعد</value></data>
+  <data name="DistributedSubjects" xml:space="preserve"><value>عدد المواد الموزعة: {0}</value></data>
+  <data name="DistributedStudents" xml:space="preserve"><value>تم توزيع الطلاب</value></data>
+  <data name="LoadedRooms" xml:space="preserve"><value>تم تحميل القاعات</value></data>
+  <data name="LoadedRoomCapacity" xml:space="preserve"><value>تم تحميل سعة القاعات</value></data>
+  <data name="LoadedRoom" xml:space="preserve"><value>تم تحميل القاعة {0}</value></data>
+  <data name="AddedRoom" xml:space="preserve"><value>تمت إضافة القاعة {0}</value></data>
+  <data name="UpdatedRoom" xml:space="preserve"><value>تم تحديث القاعة {0}</value></data>
+  <data name="DeletedRoom" xml:space="preserve"><value>تم حذف القاعة {0}</value></data>
+  <data name="LoadedDashboard" xml:space="preserve"><value>تم تحميل لوحة المعلومات</value></data>
+</root>
