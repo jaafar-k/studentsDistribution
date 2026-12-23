@@ -5,12 +5,12 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Students</h1>
-        <p class="page-description">Find a student to see their exam room and seat for each subject.</p>
+        <h1 class="page-title">@L["Nav.Students"]</h1>
+        <p class="page-description">@L["Students.Description"]</p>
     </div>
     <div class="page-actions">
-        <input type="search" class="form-control student-search" placeholder="Search by name, language, subject or room"
-               aria-label="Search students" value="@search" @oninput="SearchAsync" disabled="@isLoading" />
+        <input type="search" class="form-control student-search" placeholder="@L["Students.SearchPlaceholder"]"
+               aria-label="@L["Students.Search"]" value="@search" @oninput="SearchAsync" disabled="@isLoading" />
     </div>
 </div>
 <div>
@@ -18,7 +18,7 @@
     {
         <div class="d-flex justify-content-center align-content-center">
             <div class="spinner-border m-1" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">@L["Common.Loading"]</span>
             </div>
         </div>
     }
@@ -31,13 +31,13 @@
                     PagerHorizontalAlign="HorizontalAlign.Left"
                     EmptyText="@EmptyText">
             <Columns>
-                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Name" Title="Name" MinWidth="150px" />
-                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Language" Title="Language" Width="120px" />
-                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Title="Exam rooms" Sortable="false">
+                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Name" Title="@L["Common.Name"]" MinWidth="150px" />
+                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Property="Language" Title="@L["Common.Language"]" Width="120px" />
+                <RadzenDataGridColumn TItem="StudentRoomsViewModel" Title="@L["Students.ExamRooms"]" Sortable="false">
                     <Template Context="student">
                         @if (student.Subjects.Count == 0)
                         {
-                            <span class="text-muted">No subjects</span>
+                            <span class="text-muted">@L["Students.NoSubjects"]</span>
                         }
                         else
                         {
@@ -45,14 +45,14 @@
                                 @foreach (var subject in student.Subjects)
                                 {
                                     <li>
-                                        <span class="subject-name">@subject.Subject:</span>
+                                        <span class="subject-name">@L["Students.SubjectLabel", subject.Subject]</span>
                                         @if (subject.DistributionId is null)
                                         {
-                                            <span class="text-muted">not distributed yet</span>
+                                            <span class="text-muted">@L["Students.NotDistributed"]</span>
                                         }
                                         else
                                         {
-                                            <a href="distribution/@subject.DistributionId">Room @subject.Room</a><text>, row @subject.SeatRow, seat @subject.SeatColumn</text>
+                                            <a href="distribution/@subject.DistributionId">@L["Common.RoomNumber", subject.Room!]</a>@L["Students.SeatSuffix", subject.SeatRow!, subject.SeatColumn!]
                                         }
                                     </li>
                                 }
@@ -74,8 +74,8 @@
     RadzenDataGrid<StudentRoomsViewModel> grid = new();
 
     string EmptyText => students.Count == 0
-        ? "No students yet. Students are added when you import subjects from Excel."
-        : $"No students match \"{search.Trim()}\".";
+        ? L["Students.Empty"]
+        : L["Students.NoMatch", search.Trim()];
 
     protected override async Task OnInitializedAsync()
     {

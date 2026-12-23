@@ -8,11 +8,11 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Rooms</h1>
-        <p class="page-description">Exam rooms and their seating capacity, used when distributing students.</p>
+        <h1 class="page-title">@L["Nav.Rooms"]</h1>
+        <p class="page-description">@L["Rooms.Description"]</p>
     </div>
     <div class="page-actions">
-        <RadzenButton Click="args => onAdd()" Text="New Room" Icon="add"
+        <RadzenButton Click="args => onAdd()" Text="@L["Rooms.New"]" Icon="add"
                       ButtonStyle="ButtonStyle.Primary" />
     </div>
 </div>
@@ -22,7 +22,7 @@
     {
         <div class="d-flex justify-content-center align-content-center">
             <div class="spinner-border m-1" role="status">
-                <span class="visually-hidden">Loading...</span>
+                <span class="visually-hidden">@L["Common.Loading"]</span>
             </div>
         </div>
     }
@@ -34,17 +34,19 @@
             <div class="capacity-summary">
                 <span>
                     @(capacity.RoomCount > 0
-                        ? $"{Plural(capacity.TotalSeats, "seat")} in {Plural(capacity.RoomCount, "room")}."
-                        : "No rooms yet.")
+                        ? L["Rooms.Summary", L.Plural("Rooms.SeatCount", capacity.TotalSeats),
+                            L.Plural("Rooms.RoomCount", capacity.RoomCount), capacity.TotalSeats, capacity.RoomCount].Value
+                        : L["Rooms.NoRoomsYet"].Value)
                     @if (capacity.LargestSubjectStudents > 0)
                     {
-                        @($" Largest subject: {capacity.LargestSubjectName}, {Plural(capacity.LargestSubjectStudents, "student")}.")
+                        @(" " + L["Rooms.LargestSubject", capacity.LargestSubjectName!,
+                            L.Plural("Common.StudentCount", capacity.LargestSubjectStudents)])
                     }
                 </span>
                 @if (Shortfall > 0)
                 {
                     <span class="capacity-warning">
-                        Add @Plural(Shortfall, capacity.TotalSeats > 0 ? "more seat" : "seat") to distribute @capacity.LargestSubjectName.
+                        @L.Plural(capacity.TotalSeats > 0 ? "Rooms.ShortfallMore" : "Rooms.Shortfall", Shortfall, capacity.LargestSubjectName!)
                     </span>
                 }
             </div>
@@ -55,20 +57,20 @@
                     PagerHorizontalAlign="HorizontalAlign.Left" ShowPagingSummary="true"
                     EditMode="DataGridEditMode.Single"
                     ExpandMode="DataGridExpandMode.Multiple"
-                    EmptyText="No rooms yet. Add a room to start distributing students.">
+                    EmptyText="@L["Rooms.Empty"]">
             <Columns>
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="Number"
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="@L["Rooms.Number"]"
                                   MinWidth="120px">
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity"
-                                  Title="Capacity" MinWidth="120px">
+                                  Title="@L["Rooms.Capacity"]" MinWidth="120px">
                 </RadzenDataGridColumn>
-                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="Actions"
+                <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="@L["Common.Actions"]"
                                   Width="110px" Filterable=false Sortable=false>
                     <Template Context="data">
-                        <RadzenButton Click="args => onEdit(data)" Icon="edit" title="Edit"
+                        <RadzenButton Click="args => onEdit(data)" Icon="edit" title="@L["Common.Edit"]"
                                   ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small" />
-                        <RadzenButton Click="args => onDelete(data)" Icon="delete" title="Delete"
+                        <RadzenButton Click="args => onDelete(data)" Icon="delete" title="@L["Common.Delete"]"
                                   ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" />
                     </Template>
                 </RadzenDataGridColumn>
@@ -84,8 +86,6 @@
     RoomCapacitySummary? capacity;
 
     int Shortfall => capacity is null ? 0 : capacity.LargestSubjectStudents - capacity.TotalSeats;
-
-    static string Plural(int count, string word) => count == 1 ? $"1 {word}" : $"{count} {word}s";
 
     protected override async Task OnInitializedAsync()
     {
@@ -121,28 +121,28 @@
     {
         RoomViewModel room = new();
         var result = await DialogService.OpenAsync(
-        "New Room", ds =>
+        L["Rooms.New"], ds =>
         @<div>
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="Number"> Number</label>
+                        <label for="Number">@L["Rooms.Number"]</label>
                         <input form="Number" @bind="@room.Number"
                            type="number" min="0" max="999" class="form-control" />
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group">
-                        <label for="Capacity"> Capacity</label>
+                        <label for="Capacity">@L["Rooms.Capacity"]</label>
                         <input @bind="@room.Capacity" form="Capacity"
                            type="number" min="0" max="999" class="form-control" />
                     </div>
                 </div>
             </div>
             <br />
-            <RadzenButton Text="Save" Click="() => ds.Close(true)"
+            <RadzenButton Text="@L["Common.Save"]" Click="() => ds.Close(true)"
                       Style="margin-bottom: 10px; width: 150px" />
-            <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
+            <RadzenButton Text="@L["Common.Cancel"]" Click="() => ds.Close(false)"
                       ButtonStyle="ButtonStyle.Secondary"
                       Style="margin-bottom: 10px; width: 150px" />
         </div>
@@ -166,9 +166,9 @@
     protected async Task onDelete(RoomViewModel room)
     {
         var result = await DialogService.Confirm(
-        "Are you sure want to delete this?",
-        "Delete",
-        new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
+        L["Rooms.Delete.Message", room.Number],
+        L["Rooms.Delete.Title"],
+        new ConfirmOptions() { OkButtonText = L["Common.Delete"], CancelButtonText = L["Common.Cancel"] });
 
         if (result is true)
         {
@@ -189,27 +189,27 @@
         // Dialog binds to a copy so Cancel/failed save leave the grid row untouched
         var room = new RoomViewModel { Id = original.Id, Number = original.Number, Capacity = original.Capacity };
         var result = await DialogService.OpenAsync(
-        "Edit Room " + room.Number, ds =>
+        L["Rooms.Dialog.EditTitle", room.Number], ds =>
     @<div>
         <div class="row">
             <div class="col-md-6">
                 <div class="form-group">
-                    <label for="Number"> Number</label>
+                    <label for="Number">@L["Rooms.Number"]</label>
                     <input form="Number" @bind="@room.Number"
                        type="number" min="0" max="999" class="form-control" />
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="form-group">
-                    <label for="Capacity"> Capacity</label>
+                    <label for="Capacity">@L["Rooms.Capacity"]</label>
                     <input @bind="@room.Capacity" form="Capacity"
                        type="number" min="0" max="999" class="form-control" />
                 </div>
             </div>
         </div> <br />
-        <RadzenButton Text="Save" Click="() => ds.Close(true)"
+        <RadzenButton Text="@L["Common.Save"]" Click="() => ds.Close(true)"
                   Style="margin-bottom: 10px; width: 150px" />
-        <RadzenButton Text="Cancel" Click="() => ds.Close(false)"
+        <RadzenButton Text="@L["Common.Cancel"]" Click="() => ds.Close(false)"
                   ButtonStyle="ButtonStyle.Secondary"
                   Style="margin-bottom: 10px; width: 150px" />
         </div>

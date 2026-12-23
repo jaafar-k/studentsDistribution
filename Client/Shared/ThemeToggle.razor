@@ -1,26 +1,27 @@
 @inject IJSRuntime JS
 
-<div class="theme-toggle" role="group" aria-label="Color theme">
+<div class="theme-toggle" role="group" aria-label="@L["Theme.Label"]">
     @foreach (var option in options)
     {
         var selected = mode == option.Mode;
         <button type="button" class="theme-option @(selected ? "selected" : null)"
-                aria-pressed="@(selected ? "true" : "false")" title="@option.Title"
+                aria-pressed="@(selected ? "true" : "false")" title="@L[option.TitleKey]"
                 @onclick="() => SetModeAsync(option.Mode)">
             <span class="oi @option.Icon" aria-hidden="true"></span>
-            <span class="theme-label">@option.Label</span>
+            <span class="theme-label">@L[option.LabelKey]</span>
         </button>
     }
 </div>
 
 @code {
-    private record ThemeOption(string Mode, string Label, string Icon, string Title);
+    // Label and title are SharedResource keys
+    private record ThemeOption(string Mode, string LabelKey, string Icon, string TitleKey);
 
     private static readonly ThemeOption[] options =
     {
-        new("light", "Light", "oi-sun", "Light theme"),
-        new("dark", "Dark", "oi-moon", "Dark theme"),
-        new("system", "System", "oi-monitor", "Match system theme"),
+        new("light", "Theme.Light", "oi-sun", "Theme.LightTitle"),
+        new("dark", "Theme.Dark", "oi-moon", "Theme.DarkTitle"),
+        new("system", "Theme.System", "oi-monitor", "Theme.SystemTitle"),
     };
 
     private string? mode;

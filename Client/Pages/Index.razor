@@ -1,12 +1,13 @@
 @page "/"
 @using StudentsDistribution.Shared
+@using System.Net
 @inject HttpClient _httpClient
 @inject NotificationService _notification
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Dashboard</h1>
-        <p class="page-description">What still needs to be done before exams, and where each subject's students sit.</p>
+        <h1 class="page-title">@L["Nav.Dashboard"]</h1>
+        <p class="page-description">@L["Index.Description"]</p>
     </div>
 </div>
 
@@ -14,7 +15,7 @@
 {
     <div class="d-flex justify-content-center align-content-center">
         <div class="spinner-border m-1" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["Common.Loading"]</span>
         </div>
     </div>
 }
@@ -22,22 +23,22 @@ else if (dashboard is not null)
 {
     <dl class="surface summary">
         <div>
-            <dt>Subjects</dt>
+            <dt>@L["Nav.Subjects"]</dt>
             <dd>@dashboard.SubjectCount</dd>
         </div>
         <div>
-            <dt>Students</dt>
+            <dt>@L["Nav.Students"]</dt>
             <dd>
                 @dashboard.StudentCount
-                <span class="summary-detail">@dashboard.EnglishStudentCount EN, @dashboard.FrenchStudentCount FR</span>
+                <span class="summary-detail">@L["Common.LanguageCounts", dashboard.EnglishStudentCount, dashboard.FrenchStudentCount]</span>
             </dd>
         </div>
         <div>
-            <dt>Rooms</dt>
+            <dt>@L["Nav.Rooms"]</dt>
             <dd>@dashboard.RoomCount</dd>
         </div>
         <div>
-            <dt>Seats</dt>
+            <dt>@L["Index.Seats"]</dt>
             <dd>@dashboard.SeatCount</dd>
         </div>
     </dl>
@@ -45,8 +46,8 @@ else if (dashboard is not null)
     @if (dashboard.SubjectCount == 0)
     {
         <div class="surface empty-state">
-            <h2>No subjects yet</h2>
-            <p>Import subjects from Excel on the <a href="subjects">Subjects</a> page, then distribute them into rooms.</p>
+            <h2>@L["Subjects.Empty.Title"]</h2>
+            <p>@((MarkupString)L["Index.Empty.Hint", SubjectsLink].Value)</p>
         </div>
     }
     else
@@ -54,10 +55,10 @@ else if (dashboard is not null)
         var overCapacity = dashboard.Subjects.Where(s => s.ExceedsSeats).ToList();
         var notDistributed = dashboard.Subjects.Where(s => s.NeedsDistribution).ToList();
 
-        <h2 class="section-title">Needs attention</h2>
+        <h2 class="section-title">@L["Index.NeedsAttention"]</h2>
         @if (overCapacity.Count == 0 && notDistributed.Count == 0)
         {
-            <p class="surface attention-clear">All subjects with students are distributed and fit in the available seats.</p>
+            <p class="surface attention-clear">@L["Index.AllClear"]</p>
         }
         else
         {
@@ -67,13 +68,13 @@ else if (dashboard is not null)
                     <li class="attention-danger">
                         <div>
                             <p class="attention-title">
-                                @Plural(overCapacity.Count, "subject has", "subjects have") more students than the @dashboard.SeatCount seats in all rooms
+                                @L.Plural("Index.OverCapacity", overCapacity.Count, dashboard.SeatCount)
                             </p>
                             <p class="attention-subjects">
-                                @string.Join(", ", overCapacity.Select(s => $"{s.Name} ({s.StudentCount} students)"))
+                                @string.Join(L["Common.ListSeparator"], overCapacity.Select(s => $"{s.Name} ({L.Plural("Common.StudentCount", s.StudentCount)})"))
                             </p>
                         </div>
-                        <a href="rooms">Manage rooms</a>
+                        <a href="rooms">@L["Index.ManageRooms"]</a>
                     </li>
                 }
                 @if (notDistributed.Count > 0)
@@ -81,25 +82,25 @@ else if (dashboard is not null)
                     <li class="attention-warning">
                         <div>
                             <p class="attention-title">
-                                @Plural(notDistributed.Count, "subject is", "subjects are") not distributed yet
+                                @L.Plural("Index.NotDistributed", notDistributed.Count)
                             </p>
-                            <p class="attention-subjects">@string.Join(", ", notDistributed.Select(s => s.Name))</p>
+                            <p class="attention-subjects">@string.Join(L["Common.ListSeparator"], notDistributed.Select(s => s.Name))</p>
                         </div>
-                        <a href="subjects">Distribute on Subjects</a>
+                        <a href="subjects">@L["Index.DistributeOnSubjects"]</a>
                     </li>
                 }
             </ul>
         }
 
-        <h2 class="section-title">Rooms by subject</h2>
+        <h2 class="section-title">@L["Index.RoomsBySubject"]</h2>
         <div class="surface table-responsive">
             <table class="table mb-0 subject-table">
                 <thead>
                     <tr>
-                        <th scope="col">Subject</th>
-                        <th scope="col">Semester</th>
-                        <th scope="col" class="text-end">Students</th>
-                        <th scope="col">Rooms</th>
+                        <th scope="col">@L["Common.Subject"]</th>
+                        <th scope="col">@L["Common.Semester"]</th>
+                        <th scope="col" class="text-end">@L["Nav.Students"]</th>
+                        <th scope="col">@L["Nav.Rooms"]</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -112,7 +113,7 @@ else if (dashboard is not null)
                             <td>
                                 @if (subject.Distributions.Count == 0)
                                 {
-                                    <span class="text-muted">Not distributed</span>
+                                    <span class="text-muted">@L["Index.NotDistributedShort"]</span>
                                 }
                                 else
                                 {
@@ -120,8 +121,8 @@ else if (dashboard is not null)
                                         @foreach (var distribution in subject.Distributions)
                                         {
                                             <span>
-                                                <a href="distribution/@distribution.Id">Room @distribution.RoomNumber</a>
-                                                <span class="text-muted">@distribution.EnglishCount EN, @distribution.FrenchCount FR</span>
+                                                <a href="distribution/@distribution.Id">@L["Common.RoomNumber", distribution.RoomNumber]</a>
+                                                <span class="text-muted">@L["Common.LanguageCounts", distribution.EnglishCount, distribution.FrenchCount]</span>
                                             </span>
                                         }
                                     </div>
@@ -150,6 +151,5 @@ else if (dashboard is not null)
         isLoading = false;
     }
 
-    private static string Plural(int count, string singular, string plural)
-        => $"{count} {(count == 1 ? singular : plural)}";
+    string SubjectsLink => $"<a href=\"subjects\">{WebUtility.HtmlEncode(L["Nav.Subjects"])}</a>";
 }

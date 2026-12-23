@@ -1,5 +1,6 @@
 @page "/distribution/subject/{SubjectId:int}"
 @using StudentsDistribution.Shared
+@using System.Net
 @inject IJSRuntime js
 @inject HttpClient _httpClient
 
@@ -7,7 +8,7 @@
 {
     <div class="d-flex justify-content-center align-content-center">
         <div class="spinner-border m-1" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["Common.Loading"]</span>
         </div>
     </div>
 }
@@ -18,23 +19,23 @@ else if (error is not null)
 else if (distributions.Count == 0)
 {
     <div class="surface empty-state">
-        <h2>No seating charts for this subject</h2>
-        <p>Distribute the subject on the <a href="subjects">Subjects</a> page first.</p>
+        <h2>@L["SubjectSeating.Empty.Title"]</h2>
+        <p>@((MarkupString)L["SubjectSeating.Empty.Hint", SubjectsLink].Value)</p>
     </div>
 }
 else
 {
     <div class="page-header no-print">
         <div>
-            <h1 class="page-title">@distributions[0].Subject.EnglishName · All rooms</h1>
+            <h1 class="page-title">@L["SubjectSeating.Title", distributions[0].Subject.DisplayName()]</h1>
             <p class="page-description">
-                @distributions.Count rooms. Each room prints on its own page.
+                @L.Plural("SubjectSeating.Description", distributions.Count)
             </p>
         </div>
         <div class="page-actions">
-            <a class="btn btn-outline-secondary" href="subjects">Back to subjects</a>
+            <a class="btn btn-outline-secondary" href="subjects">@L["Common.BackToSubjects"]</a>
             <button class="btn btn-primary" @onclick="Print">
-                <span class="oi oi-print me-1" aria-hidden="true"></span> Print all rooms
+                <span class="oi oi-print me-1" aria-hidden="true"></span> @L["Common.PrintAllRooms"]
             </button>
         </div>
     </div>
@@ -60,16 +61,18 @@ else
             var response = await (await _httpClient.GetAsync($"api/distribution/subject/{SubjectId}"))
                 .ReadMyResponseAsync<List<DistributionViewModel>>();
             if (response.Error || response.Data is null)
-                error = response.Message ?? "Could not load the seating charts.";
+                error = response.Message ?? L["SubjectSeating.LoadFailed"];
             else
                 distributions = response.Data;
         }
         catch (HttpRequestException)
         {
-            error = "Could not reach the server.";
+            error = L["Common.ServerUnreachable"];
         }
         isLoading = false;
     }
+
+    string SubjectsLink => $"<a href=\"subjects\">{WebUtility.HtmlEncode(L["Nav.Subjects"])}</a>";
 
     async Task Print() => await js.InvokeVoidAsync("print");
 }
