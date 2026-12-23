@@ -285,8 +285,14 @@
   <data name="Subjects.FrenchName" xml:space="preserve">
     <value>الاسم بالفرنسية</value>
   </data>
-  <data name="Subjects.Distributed" xml:space="preserve">
-    <value>موزّعة</value>
+  <data name="Subjects.Status" xml:space="preserve">
+    <value>التوزيع</value>
+  </data>
+  <data name="Subjects.Status.Distributed" xml:space="preserve">
+    <value>الطلاب:&#160;{2}، القاعات:&#160;{3}</value>
+  </data>
+  <data name="Subjects.Status.NotDistributed" xml:space="preserve">
+    <value>لم يتم التوزيع (الطلاب:&#160;{1})</value>
   </data>
   <data name="Subjects.Tab.Distributions" xml:space="preserve">
     <value>التوزيع على القاعات</value>

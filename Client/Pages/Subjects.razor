@@ -20,10 +20,12 @@
                       Disabled="isLoading || subjectList.Count == 0" />
         <RadzenButton Click="export" Icon="get_app" Text="@L["Common.Export"]"
                       ButtonStyle="ButtonStyle.Info" />
-        <RadzenButton ButtonStyle="ButtonStyle.Primary" style="position:relative">
+        <RadzenButton ButtonStyle="ButtonStyle.Primary" style="position:relative" Disabled="isImporting">
             <span class="oi oi-data-transfer-upload me-1" aria-hidden="true"></span>
             @L["Subjects.ImportFromExcel", maxAllowedFiles]
-            <InputFile OnChange="@AddStudentsFromExcel" multiple class="importButton"
+            @* New key after each attempt clears the selection, so the same file can be picked again *@
+            <InputFile @key="importInputKey" OnChange="@AddStudentsFromExcel" multiple class="importButton"
+                       disabled="@isImporting"
                        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
         </RadzenButton>
     </div>
@@ -37,6 +39,9 @@
     </div>
 }
 
+@* Narrow screens keep only the name column of the UI language (same rule as DisplayName) *@
+<RadzenMediaQuery Query="(max-width: 991.98px)" Change="@(narrow => isNarrow = narrow)" />
+
 @if (!isLoading)
 {
     <AppDataGrid Data="@subjectList" TItem="SubjectViewModel" @ref="grid"
@@ -46,20 +51,33 @@
                 ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName"
-                              Title="@L["Subjects.EnglishName"]" MinWidth="100px" />
+                              Title="@L["Subjects.EnglishName"]" MinWidth="100px" Visible="@(!isNarrow || !isFrench)" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName"
-                              Title="@L["Subjects.FrenchName"]" MinWidth="100px" />
+                              Title="@L["Subjects.FrenchName"]" MinWidth="100px" Visible="@(!isNarrow || isFrench)" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="@L["Common.Semester"]"
                               Width="120px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Title="@L["Subjects.Status"]"
+                              Property="DistributedStudents" Filterable=false MinWidth="140px">
+                <Template Context="subject">
+                    @if (subject.Distributions.Count > 0)
+                    {
+                        var students = subject.DistributedStudents;
+                        var rooms = subject.Distributions.Count;
+                        <span class="text-wrap">@L["Subjects.Status.Distributed", keepTogether(L.Plural("Common.StudentCount", students)),
+                            keepTogether(L.Plural("Rooms.RoomCount", rooms)), students, rooms]</span>
+                    }
+                    else
+                    {
+                        <span class="text-wrap text-muted">@L["Subjects.Status.NotDistributed",
+                            keepTogether(L.Plural("Common.StudentCount", subject.Students.Count)), subject.Students.Count]</span>
+                    }
+                </Template>
+            </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="@L["Common.Actions"]"
-                              Filterable=false Sortable=false Width="150px">
+                              Filterable=false Sortable=false Width="130px">
                 <Template Context="subject">
                     <RadzenButton Text="@L["Common.Distribute"]" Click="args => distribute(subject)"
                               ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Icon="dashboard" />
-                    @if (subject.Distributions.Count > 0)
-                    {
-                        <span class="oi oi-check text-success ms-2" title="@L["Subjects.Distributed"]"></span>
-                    }
                 </Template>
             </RadzenDataGridColumn>
         </Columns>
@@ -142,6 +160,10 @@
 @code {
     bool isLoading = true;
     bool isDistributingAll;
+    bool isImporting;
+    int importInputKey;
+    bool isNarrow;
+    static bool isFrench => System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
 
     List<SubjectViewModel> subjectList = new();
     RadzenDataGrid<SubjectViewModel> grid = new();
@@ -165,6 +187,9 @@
         else
             _notification.Notify(Notification.GetMessage(true, subjectResponse.Message));
     }
+
+    // Wrap the status between phrases, never inside "23 students"
+    private static string keepTogether(string text) => text.Replace(' ', '\u00A0');
 
     private static bool hasCustomLayout(SubjectViewModel subject)
         => subject.Distributions.Any(d => d.Seats is not null);
@@ -240,9 +265,24 @@
 
     protected async Task AddStudentsFromExcel(InputFileChangeEventArgs e)
     {
+        isImporting = true;
+        try
+        {
+            await importFiles(e);
+        }
+        finally
+        {
+            isImporting = false;
+            // Only after the attempt: the selected files stay readable while their input exists
+            importInputKey++;
+        }
+    }
+
+    private async Task importFiles(InputFileChangeEventArgs e)
+    {
         if (e.FileCount > maxAllowedFiles)
         {
-            await showImportError(L["Subjects.Import.TooManyFiles", maxAllowedFiles, e.FileCount]);
+            await showImportErrors(new[] { L["Subjects.Import.TooManyFiles", maxAllowedFiles, e.FileCount].Value });
             return;
         }
 
@@ -256,7 +296,7 @@
             .ToList();
         if (invalidFiles.Count > 0)
         {
-            await showImportError(string.Join("\n", invalidFiles));
+            await showImportErrors(invalidFiles);
             return;
         }
 
@@ -266,15 +306,11 @@
             var previewResponse = await previewHttpResponse.ReadMyResponseAsync<ImportPreview>();
             if (previewResponse.Error)
             {
-                await showImportError(previewResponse.Message);
+                await showImportDialog(new ImportPreview(), previewResponse.Message);
                 return;
             }
 
-            var confirmed = await DialogService.OpenAsync<ImportPreviewDialog>(
-                previewResponse.Data.Errors.Count > 0 ? L["Subjects.Import.CannotImport"] : L["Subjects.Import.Title"],
-                new Dictionary<string, object> { [nameof(ImportPreviewDialog.Preview)] = previewResponse.Data },
-                new DialogOptions { Width = "600px" });
-            if (confirmed is not true)
+            if (!await showImportDialog(previewResponse.Data))
                 return;
         }
 
@@ -284,7 +320,7 @@
         var importResponse = await response.ReadMyResponseAsync<List<UploadResult>>();
         if (importResponse.Error)
         {
-            await showImportError(importResponse.Message);
+            await showImportDialog(new ImportPreview(), importResponse.Message, L["Subjects.Import.Failed"]);
             return;
         }
 
@@ -311,10 +347,23 @@
         return content;
     }
 
-    // Dialog instead of a toast so multi-line error details stay readable
-    private Task showImportError(string message)
-        => DialogService.OpenAsync(L["Subjects.Import.Failed"], ds =>
-            @<div style="white-space: pre-line">@message</div>);
+    private Task showImportErrors(IEnumerable<string> errors)
+        => showImportDialog(new ImportPreview { Errors = errors.ToList() });
+
+    /// <summary>Opens the preview, or the errors when <paramref name="error"/> is set; true if the user confirmed.</summary>
+    private async Task<bool> showImportDialog(ImportPreview preview, string? error = null, string? title = null)
+    {
+        var hasErrors = error is not null || preview.Errors.Count > 0;
+        var result = await DialogService.OpenAsync<ImportPreviewDialog>(
+            title ?? (hasErrors ? L["Subjects.Import.CannotImport"] : L["Subjects.Import.Title"]),
+            new Dictionary<string, object?>
+            {
+                [nameof(ImportPreviewDialog.Preview)] = preview,
+                [nameof(ImportPreviewDialog.Error)] = error,
+            },
+            new DialogOptions { Width = "600px" });
+        return result is true;
+    }
 
     private async Task export()
     {

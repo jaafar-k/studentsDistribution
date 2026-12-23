@@ -300,8 +300,16 @@
   <data name="Subjects.FrenchName" xml:space="preserve">
     <value>Name (Fr)</value>
   </data>
-  <data name="Subjects.Distributed" xml:space="preserve">
-    <value>Distributed</value>
+  <data name="Subjects.Status" xml:space="preserve">
+    <value>Distribution</value>
+  </data>
+  <data name="Subjects.Status.Distributed" xml:space="preserve">
+    <value>{0} in {1}</value>
+    <comment>{0} = students (Common.StudentCount), {1} = rooms (Rooms.RoomCount), {2} = student count, {3} = room count</comment>
+  </data>
+  <data name="Subjects.Status.NotDistributed" xml:space="preserve">
+    <value>{0}, not distributed</value>
+    <comment>{0} = students (Common.StudentCount), {1} = student count</comment>
   </data>
   <data name="Subjects.Tab.Distributions" xml:space="preserve">
     <value>Distributions</value>
