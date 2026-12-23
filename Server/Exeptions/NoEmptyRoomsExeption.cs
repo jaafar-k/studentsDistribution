@@ -1,7 +1,9 @@
-﻿namespace StudentsDistribution.Server.Exeptions
+﻿using StudentsDistribution.Server.Resources;
+
+namespace StudentsDistribution.Server.Exeptions
 {
     public class NoEmptyRoomsExeption : DistributionException
     {
-        public NoEmptyRoomsExeption() : base("There are no rooms. Add a room.") { }
+        public NoEmptyRoomsExeption() : base(Messages.Get("NoRooms")) { }
     }
 }

@@ -7,6 +7,7 @@ using OfficeOpenXml;
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Services
@@ -87,8 +88,8 @@ namespace StudentsDistribution.Server.Services
             }
             catch (DbUpdateException ex)
             {
-                throw new DistributionException("Import failed. No data was changed.\nCould not save the imported data: "
-                    + (ex.InnerException?.Message ?? ex.Message));
+                throw new DistributionException(Messages.Get("ImportFailed") + "\n"
+                    + Messages.Get("ImportSaveFailed", ex.InnerException?.Message ?? ex.Message));
             }
         }
 
@@ -104,14 +105,14 @@ namespace StudentsDistribution.Server.Services
         }
 
         private static string formatErrors(List<string> errors)
-            => "Import failed. No data was changed.\n" + string.Join("\n", limitErrors(errors));
+            => Messages.Get("ImportFailed") + "\n" + string.Join("\n", limitErrors(errors));
 
         private static List<string> limitErrors(List<string> errors)
         {
             const int maxShown = 10;
             var shown = errors.Take(maxShown).ToList();
             if (errors.Count > maxShown)
-                shown.Add($"...and {errors.Count - maxShown} more.");
+                shown.Add(Messages.Get("MoreErrors", errors.Count - maxShown));
             return shown;
         }
 
@@ -140,14 +141,14 @@ namespace StudentsDistribution.Server.Services
             using var package = openPackage(file.Path!);
             if (package is null)
             {
-                errors.Add($"{fileName}: not a valid Excel (.xlsx) file.");
+                errors.Add(Messages.Get("InvalidExcelFile", fileName));
                 return preview;
             }
 
             var sheets = package.Workbook.Worksheets;
             if (sheets.Count == 0)
             {
-                errors.Add($"{fileName}: workbook has no sheets.");
+                errors.Add(Messages.Get("NoSheets", fileName));
                 return preview;
             }
 
@@ -164,7 +165,7 @@ namespace StudentsDistribution.Server.Services
 
             foreach (var sheet in sheets)
             {
-                var sheetLabel = $"{fileName}, sheet \"{sheet.Name}\"";
+                var sheetLabel = Messages.Get("SheetLabel", fileName, sheet.Name);
 
                 semester = sheet.Name.Split('(')[0].Trim();
                 language = languageRegex.Match(sheet.Name).Value.Trim().ToUpperInvariant();
@@ -172,12 +173,12 @@ namespace StudentsDistribution.Server.Services
 
                 if (semester.Length == 0 || (language != "EN" && language != "FR"))
                 {
-                    errors.Add($"{sheetLabel}: sheet name must look like \"S1 (EN)\" or \"S1 (FR)\".");
+                    errors.Add(Messages.Get("InvalidSheetName", sheetLabel));
                     continue;
                 }
                 if (sheet.Dimension is null)
                 {
-                    errors.Add($"{sheetLabel}: sheet is empty.");
+                    errors.Add(Messages.Get("EmptySheet", sheetLabel));
                     continue;
                 }
 
@@ -228,7 +229,7 @@ namespace StudentsDistribution.Server.Services
                                             && s.Semester == semester);
                             if (subject is null)
                             {
-                                errors.Add($"{sheetLabel}, cell {cell.Address}: student \"{cellValue}\" is in a column with no subject name in {letterAddress}1.");
+                                errors.Add(Messages.Get("StudentWithoutSubject", sheetLabel, cell.Address, cellValue, letterAddress));
                                 continue;
                             }
 
@@ -244,16 +245,16 @@ namespace StudentsDistribution.Server.Services
             }
 
             if (subjects.Count == 0)
-                errors.Add($"{fileName}: no subject names found in row 1.");
+                errors.Add(Messages.Get("NoSubjectNames", fileName));
             if (students.Count == 0)
-                errors.Add($"{fileName}: no students found below row 1.");
+                errors.Add(Messages.Get("NoStudents", fileName));
 
             foreach (var subject in subjects)
             {
                 if (string.IsNullOrEmpty(subject.EnglishName))
-                    errors.Add($"{fileName}, semester {subject.Semester}: subject in column {subject.Address} (\"{subject.FrenchName}\") has no English name. Add it in cell {subject.Address}1 of the \"{subject.Semester} (EN)\" sheet.");
+                    errors.Add(Messages.Get("MissingEnglishName", fileName, subject.Semester, subject.Address, subject.FrenchName));
                 if (string.IsNullOrEmpty(subject.FrenchName))
-                    errors.Add($"{fileName}, semester {subject.Semester}: subject in column {subject.Address} (\"{subject.EnglishName}\") has no French name. Add it in cell {subject.Address}1 of the \"{subject.Semester} (FR)\" sheet.");
+                    errors.Add(Messages.Get("MissingFrenchName", fileName, subject.Semester, subject.Address, subject.EnglishName));
             }
 
             allStudents.AddRange(students);

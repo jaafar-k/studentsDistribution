@@ -2,6 +2,7 @@
 
 using ILogger = Serilog.ILogger;
 
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Exeptions
@@ -36,7 +37,7 @@ namespace StudentsDistribution.Server.Exeptions
                         _logger.Error("Inner Stacktrace: {StackTrace}", ex.InnerException.StackTrace);
                     }
 
-                    response = MyResponse.Error<string>("An error occured. Reload the page.");
+                    response = MyResponse.Error<string>(Messages.Get("UnexpectedError"));
                 }
                 else
                 {

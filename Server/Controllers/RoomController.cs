@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Server.Services;
 using StudentsDistribution.Shared;
 
@@ -18,39 +19,39 @@ namespace StudentsDistribution.Server.Controllers
         public MyResponse<IEnumerable<RoomViewModel>> GetAllAsync()
         {
             var rooms = _rooms.GetAllAsync();
-            return MyResponse.Success(rooms.Select(r => r.AsViewModel()), "Loaded Rooms");
+            return MyResponse.Success(rooms.Select(r => r.AsViewModel()), Messages.Get("LoadedRooms"));
         }
 
         [HttpGet("capacity")]
         public async Task<MyResponse<RoomCapacitySummary>> GetCapacityAsync(CancellationToken cancellationToken)
-            => MyResponse.Success(await _rooms.GetCapacitySummaryAsync(cancellationToken), "Loaded room capacity");
+            => MyResponse.Success(await _rooms.GetCapacitySummaryAsync(cancellationToken), Messages.Get("LoadedRoomCapacity"));
 
         [HttpGet("{id}")]
         public async Task<MyResponse<RoomViewModel>> GetByIdAsync(int id, CancellationToken cancellationToken)
         {
             var room = await _rooms.GetById(id, cancellationToken);
-            return MyResponse.Success(room.AsViewModel(), "Loaded room " + room.Number);
+            return MyResponse.Success(room.AsViewModel(), Messages.Get("LoadedRoom", room.Number));
         }
 
         [HttpPost]
         public async Task<MyResponse<RoomViewModel>> AddRoom([FromBody] Room Room, CancellationToken cancellationToken)
         {
             var room = await _rooms.AddRoomAsync(Room, cancellationToken);
-            return MyResponse.Success(room.AsViewModel(), "Added Room " + room.Number);
+            return MyResponse.Success(room.AsViewModel(), Messages.Get("AddedRoom", room.Number));
         }
 
         [HttpPut]
         public async Task<MyResponse<RoomViewModel>> UpdateRoom([FromBody] Room room, CancellationToken cancellationToken)
         {
             await _rooms.UpdateRoomAsync(room, cancellationToken);
-            return MyResponse.Success(room.AsViewModel(), "Updated Room " + room.Number);
+            return MyResponse.Success(room.AsViewModel(), Messages.Get("UpdatedRoom", room.Number));
         }
 
         [HttpDelete("{id}")]
         public async Task<MyResponse<ushort>> DeleteRoom(int id, CancellationToken cancellationToken)
         {
             var roomNumber = await _rooms.DeleteAsync(id, cancellationToken);
-            return MyResponse.Success(roomNumber, "Deleted Room " + roomNumber);
+            return MyResponse.Success(roomNumber, Messages.Get("DeletedRoom", roomNumber));
         }
     }
 }

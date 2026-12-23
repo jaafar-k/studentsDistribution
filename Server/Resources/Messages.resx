@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="UnexpectedError" xml:space="preserve"><value>An error occurred. Reload the page.</value></data>
+  <data name="RoomNotFound" xml:space="preserve"><value>Room not found</value></data>
+  <data name="RoomAlreadyExists" xml:space="preserve"><value>Room {0} already exists</value></data>
+  <data name="InvalidRoomNumber" xml:space="preserve"><value>{0} is not a valid room number</value></data>
+  <data name="InvalidRoomCapacity" xml:space="preserve"><value>{0} is not a valid room capacity</value></data>
+  <data name="InvalidRoom" xml:space="preserve"><value>Invalid room</value></data>
+  <data name="DistributionNotFound" xml:space="preserve"><value>Distribution not found</value></data>
+  <data name="InvalidSeatLayout" xml:space="preserve"><value>Invalid seat layout</value></data>
+  <data name="SubjectNotFound" xml:space="preserve"><value>Subject not found</value></data>
+  <data name="NoRooms" xml:space="preserve"><value>There are no rooms. Add a room.</value></data>
+  <data name="NotEnoughCapacity" xml:space="preserve"><value>The student count is larger than the total room capacity. Add {0} more seat(s) by adding rooms or increasing room capacity.</value></data>
+  <data name="SubjectNotEnoughCapacity" xml:space="preserve"><value>"{0}" has more students than the total room capacity. Add {1} more seat(s) by adding rooms or increasing room capacity.</value></data>
+  <data name="ImportFailed" xml:space="preserve"><value>Import failed. No data was changed.</value></data>
+  <data name="ImportNoFiles" xml:space="preserve"><value>Import failed. No files were received.</value></data>
+  <data name="ImportSaveFailed" xml:space="preserve"><value>Could not save the imported data: {0}</value></data>
+  <data name="MoreErrors" xml:space="preserve"><value>...and {0} more.</value></data>
+  <data name="InvalidExcelFile" xml:space="preserve"><value>{0}: not a valid Excel (.xlsx) file.</value></data>
+  <data name="NoSheets" xml:space="preserve"><value>{0}: workbook has no sheets.</value></data>
+  <data name="SheetLabel" xml:space="preserve"><value>{0}, sheet "{1}"</value></data>
+  <data name="InvalidSheetName" xml:space="preserve"><value>{0}: sheet name must look like "S1 (EN)" or "S1 (FR)".</value></data>
+  <data name="EmptySheet" xml:space="preserve"><value>{0}: sheet is empty.</value></data>
+  <data name="StudentWithoutSubject" xml:space="preserve"><value>{0}, cell {1}: student "{2}" is in a column with no subject name in {3}1.</value></data>
+  <data name="NoSubjectNames" xml:space="preserve"><value>{0}: no subject names found in row 1.</value></data>
+  <data name="NoStudents" xml:space="preserve"><value>{0}: no students found below row 1.</value></data>
+  <data name="MissingEnglishName" xml:space="preserve"><value>{0}, semester {1}: subject in column {2} ("{3}") has no English name. Add it in cell {2}1 of the "{1} (EN)" sheet.</value></data>
+  <data name="MissingFrenchName" xml:space="preserve"><value>{0}, semester {1}: subject in column {2} ("{3}") has no French name. Add it in cell {2}1 of the "{1} (FR)" sheet.</value></data>
+  <data name="TooManyFiles" xml:space="preserve"><value>{0} not uploaded because the request exceeded the allowed number of files ({1})</value></data>
+  <data name="EmptyFile" xml:space="preserve"><value>{0} is empty</value></data>
+  <data name="FileTooLarge" xml:space="preserve"><value>{0} ({1} bytes) is larger than file size limit ({2} bytes)</value></data>
+  <data name="UploadError" xml:space="preserve"><value>Error uploading {0}: {1}</value></data>
+  <data name="LoadedStudents" xml:space="preserve"><value>Loaded Students</value></data>
+  <data name="LoadedStudent" xml:space="preserve"><value>Loaded Student</value></data>
+  <data name="LoadedSubjects" xml:space="preserve"><value>Loaded Subjects</value></data>
+  <data name="ImportedFiles" xml:space="preserve"><value>Imported {0} file(s)</value></data>
+  <data name="FilesValid" xml:space="preserve"><value>Files are valid</value></data>
+  <data name="FilesHaveProblems" xml:space="preserve"><value>Files have problems</value></data>
+  <data name="LoadedDistribution" xml:space="preserve"><value>Loaded distribution</value></data>
+  <data name="LoadedDistributions" xml:space="preserve"><value>Loaded distributions</value></data>
+  <data name="SavedSeats" xml:space="preserve"><value>Saved seats</value></data>
+  <data name="ResetSeating" xml:space="preserve"><value>Reset seating layout</value></data>
+  <data name="DistributedSubjects" xml:space="preserve"><value>Distributed {0} subject(s)</value></data>
+  <data name="DistributedStudents" xml:space="preserve"><value>Distributed students</value></data>
+  <data name="LoadedRooms" xml:space="preserve"><value>Loaded Rooms</value></data>
+  <data name="LoadedRoomCapacity" xml:space="preserve"><value>Loaded room capacity</value></data>
+  <data name="LoadedRoom" xml:space="preserve"><value>Loaded room {0}</value></data>
+  <data name="AddedRoom" xml:space="preserve"><value>Added Room {0}</value></data>
+  <data name="UpdatedRoom" xml:space="preserve"><value>Updated Room {0}</value></data>
+  <data name="DeletedRoom" xml:space="preserve"><value>Deleted Room {0}</value></data>
+  <data name="LoadedDashboard" xml:space="preserve"><value>Loaded dashboard</value></data>
+</root>

@@ -2,6 +2,7 @@
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Exeptions;
 using StudentsDistribution.Server.Models;
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Services
@@ -34,13 +35,13 @@ namespace StudentsDistribution.Server.Services
                                     .Include(d => d.Room)
                                     .Include(d => d.Students.OrderBy(s => s.Id))
                                     .SingleOrDefaultAsync(d => d.Id == id, cancellationToken)
-               ?? throw new DistributionException("Distribution not found");
+               ?? throw new DistributionException(Messages.Get("DistributionNotFound"));
 
         public async Task<List<int?>> SaveSeatsAsync(int id, List<int?>? seats, CancellationToken cancellationToken)
         {
             var distribution = await _distributions.Include(d => d.Students)
                                                    .SingleOrDefaultAsync(d => d.Id == id, cancellationToken)
-                ?? throw new DistributionException("Distribution not found");
+                ?? throw new DistributionException(Messages.Get("DistributionNotFound"));
 
             var studentIds = distribution.Students.Select(s => s.Id).ToHashSet();
             var seatedIds = seats?.Where(s => s.HasValue).Select(s => s!.Value).ToList() ?? new();
@@ -48,7 +49,7 @@ namespace StudentsDistribution.Server.Services
             // The chart has one seat per student plus one empty seat beside each
             if (seats is null || seats.Count < studentIds.Count || seats.Count > studentIds.Count * 2
                 || seatedIds.Count != studentIds.Count || !studentIds.SetEquals(seatedIds))
-                throw new DistributionException("Invalid seat layout");
+                throw new DistributionException(Messages.Get("InvalidSeatLayout"));
 
             distribution.Seats = seats;
             await _context.SaveChangesAsync(cancellationToken);
@@ -61,7 +62,7 @@ namespace StudentsDistribution.Server.Services
             int updated = await _distributions.Where(d => d.Id == id)
                 .ExecuteUpdateAsync(s => s.SetProperty(d => d.Seats, (List<int?>?)null), cancellationToken);
             if (updated == 0)
-                throw new DistributionException("Distribution not found");
+                throw new DistributionException(Messages.Get("DistributionNotFound"));
         }
 
         // Seating charts of every room of a subject, ordered by room number, in one query
@@ -101,7 +102,7 @@ namespace StudentsDistribution.Server.Services
                 .SingleOrDefaultAsync(s => s.Id == subjectId, cancellationToken);
 
             if (subject is null)
-                throw new DistributionException("Subject not found");
+                throw new DistributionException(Messages.Get("SubjectNotFound"));
 
             var rooms = await _rooms.OrderBy(r => r.Number).ToListAsync(cancellationToken);
 

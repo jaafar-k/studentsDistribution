@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 using Microsoft.Data.Sqlite;
@@ -12,9 +13,14 @@ namespace StudentsDistribution.Tests;
 
 internal static class TestSetup
 {
-    // Program.cs sets this at startup; tests never run Program.cs
+    // Program.cs sets the license at startup; tests never run Program.cs.
+    // English UI culture so message assertions don't depend on the machine's language.
     [ModuleInitializer]
-    internal static void Init() => ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+    internal static void Init()
+    {
+        ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+        CultureInfo.CurrentUICulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.GetCultureInfo("en");
+    }
 }
 
 /// <summary>In-memory SQLite database with the real schema and foreign keys enforced.</summary>

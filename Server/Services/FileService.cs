@@ -1,4 +1,5 @@
-﻿using StudentsDistribution.Shared;
+﻿using StudentsDistribution.Server.Resources;
+using StudentsDistribution.Shared;
 
 namespace StudentsDistribution.Server.Services
 {
@@ -32,7 +33,7 @@ namespace StudentsDistribution.Server.Services
                         uploadResult = new()
                         {
                             FileName = file.FileName,
-                            ErrorMessage = $"\"{file.FileName}\" not uploaded because the request exceeded the allowed number of files ({maxFilesAllowed})"
+                            ErrorMessage = Messages.Get("TooManyFiles", $"\"{file.FileName}\"", maxFilesAllowed)
                         };
 
                     uploadResults.Add(uploadResult);
@@ -76,9 +77,9 @@ namespace StudentsDistribution.Server.Services
             uploadResult.FileName = file.FileName;
 
             if (file.Length == 0)
-                uploadResult.ErrorMessage = displayFileName + " is empty";
+                uploadResult.ErrorMessage = Messages.Get("EmptyFile", displayFileName);
             else if (file.Length > maxFileSize)
-                uploadResult.ErrorMessage = displayFileName + " (" + file.Length + " bytes) is larger than file size limit (" + maxFileSize + " bytes)";
+                uploadResult.ErrorMessage = Messages.Get("FileTooLarge", displayFileName, file.Length, maxFileSize);
             else
             {
                 try
@@ -105,7 +106,7 @@ namespace StudentsDistribution.Server.Services
                 }
                 catch (IOException ex)
                 {
-                    uploadResult.ErrorMessage = "Error uploading " + displayFileName + ": " + ex.Message;
+                    uploadResult.ErrorMessage = Messages.Get("UploadError", displayFileName, ex.Message);
                 }
             }
             return uploadResult;

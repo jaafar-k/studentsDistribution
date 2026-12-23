@@ -6,6 +6,7 @@ using Serilog;
 
 using StudentsDistribution.Server.Data;
 using StudentsDistribution.Server.Exeptions;
+using StudentsDistribution.Server.Resources;
 using StudentsDistribution.Server.Services;
 
 // EPPlus throws on open/save without a license context
@@ -29,6 +30,9 @@ builder.Services.AddScoped<ExceptionMiddleware>();
 builder.Services.AddServices();
 
 var app = builder.Build();
+
+// Before ExceptionMiddleware so error messages use the request's UI culture (Accept-Language)
+app.UseRequestLocalization(Messages.CreateRequestLocalizationOptions());
 
 app.UseMiddleware<ExceptionMiddleware>();
 
