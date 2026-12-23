@@ -1,0 +1,64 @@
+@using System.Globalization
+@inject DialogService DialogService
+@inject HttpClient _httpClient
+@inject NotificationService _notification
+
+<div class="d-flex justify-content-center">
+    <RadzenDatePicker TValue="DateTime?" @bind-Value="value" Inline="true" ShowTime="true"
+                      ShowTimeOkButton="false" HourFormat="@hourFormat" MinutesStep="5" />
+</div>
+<p class="small text-center mt-2 mb-0 @(value is null ? "text-muted" : "")" aria-live="polite">
+    @(value is DateTime selected ? L.ExamTime(selected) : L["Exam.PickDate"])
+</p>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mt-3">
+    <div>
+        @if (Current is not null)
+        {
+            <RadzenButton Text="@L["Exam.Clear"]" Click="() => SaveAsync(null)" Disabled="saving" ButtonStyle="ButtonStyle.Light" />
+        }
+    </div>
+    <div class="d-flex gap-2">
+        <RadzenButton Text="@L["Common.Cancel"]" Click="() => DialogService.Close()" ButtonStyle="ButtonStyle.Light" />
+        <RadzenButton Text="@L["Common.Save"]" Click="() => SaveAsync(value)" Disabled="value is null || saving"
+                      ButtonStyle="ButtonStyle.Primary" />
+    </div>
+</div>
+
+@code {
+    /// <summary>Returned on Save and Clear; Cancel closes the dialog with null.</summary>
+    public sealed record Result(DateTime? ExamStart);
+
+    [Parameter, EditorRequired]
+    public int SubjectId { get; set; }
+
+    [Parameter]
+    public DateTime? Current { get; set; }
+
+    DateTime? value;
+    bool saving;
+
+    readonly string hourFormat = CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('H') ? "24" : "12";
+
+    protected override void OnInitialized() => value = Current;
+
+    async Task SaveAsync(DateTime? examStart)
+    {
+        saving = true;
+        MyResponse<DateTime?> response;
+        try
+        {
+            response = await (await _httpClient.PutAsJsonAsync($"api/subject/{SubjectId}/exam",
+                new ExamScheduleViewModel { ExamStart = examStart })).ReadMyResponseAsync<DateTime?>();
+        }
+        catch (HttpRequestException)
+        {
+            response = MyResponse.Error<DateTime?>(L["Common.ServerUnreachable"]);
+        }
+        saving = false;
+
+        _notification.Notify(Notification.GetMessage(response.Error, response.Message));
+        if (!response.Error)
+            DialogService.Close(new Result(response.Data));
+    }
+}

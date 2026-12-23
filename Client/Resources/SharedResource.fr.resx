@@ -351,6 +351,27 @@
   <data name="Subjects.Exported" xml:space="preserve">
     <value>Répartitions exportées vers un fichier Excel</value>
   </data>
+  <data name="Exam.Column" xml:space="preserve">
+    <value>Examen</value>
+  </data>
+  <data name="Exam.NotScheduled" xml:space="preserve">
+    <value>Non planifié</value>
+  </data>
+  <data name="Exam.Edit" xml:space="preserve">
+    <value>Définir la date d’examen</value>
+  </data>
+  <data name="Exam.DialogTitle" xml:space="preserve">
+    <value>Date d’examen : {0}</value>
+  </data>
+  <data name="Exam.PickDate" xml:space="preserve">
+    <value>Choisissez une date et une heure.</value>
+  </data>
+  <data name="Exam.Clear" xml:space="preserve">
+    <value>Effacer la date</value>
+  </data>
+  <data name="Exam.DateTime" xml:space="preserve">
+    <value>{0} à {1}</value>
+  </data>
   <data name="Import.Errors" xml:space="preserve">
     <value>Corrigez les problèmes ci-dessous, puis sélectionnez à nouveau les fichiers. Aucune donnée n’a été modifiée.</value>
   </data>
@@ -503,6 +524,54 @@
   </data>
   <data name="SubjectSeating.Empty.Hint" xml:space="preserve">
     <value>Répartissez d’abord la matière dans la page {0}.</value>
+  </data>
+  <data name="Printout.AttendanceSheet" xml:space="preserve">
+    <value>Feuille de présence</value>
+  </data>
+  <data name="Printout.AttendanceSheets" xml:space="preserve">
+    <value>Feuilles de présence</value>
+  </data>
+  <data name="Printout.NameList" xml:space="preserve">
+    <value>Liste alphabétique</value>
+  </data>
+  <data name="Printout.Row" xml:space="preserve">
+    <value>Rangée</value>
+  </data>
+  <data name="Printout.Seat" xml:space="preserve">
+    <value>Place</value>
+  </data>
+  <data name="Printout.Signature" xml:space="preserve">
+    <value>Signature</value>
+  </data>
+  <data name="Printout.Date" xml:space="preserve">
+    <value>Date</value>
+  </data>
+  <data name="Printout.Present" xml:space="preserve">
+    <value>Présents</value>
+  </data>
+  <data name="Printout.Absent" xml:space="preserve">
+    <value>Absents</value>
+  </data>
+  <data name="Printout.Invigilator" xml:space="preserve">
+    <value>Surveillant</value>
+  </data>
+  <data name="Printout.LoadFailed" xml:space="preserve">
+    <value>Impossible de charger les étudiants.</value>
+  </data>
+  <data name="Printout.Empty.Title" xml:space="preserve">
+    <value>Cette matière n’est pas encore répartie</value>
+  </data>
+  <data name="Attendance.Title" xml:space="preserve">
+    <value>{0} · Feuilles de présence</value>
+  </data>
+  <data name="NameList.Title" xml:space="preserve">
+    <value>{0} · Liste alphabétique</value>
+  </data>
+  <data name="NameList.Description" xml:space="preserve">
+    <value>{0}. Imprimez-la pour l’afficher aux portes des salles.</value>
+  </data>
+  <data name="NameList.Hint" xml:space="preserve">
+    <value>Cherchez votre nom pour connaître votre salle et votre place.</value>
   </data>
   <data name="SeatChart.Subject" xml:space="preserve">
     <value>Matière : {0}</value>

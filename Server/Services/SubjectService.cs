@@ -38,6 +38,20 @@ namespace StudentsDistribution.Server.Services
                               .AsNoTracking()
                               .ToListAsync(cancellationToken);
 
+        // Stored as a wall-clock time to the minute; null clears it
+        public async Task<DateTime?> SetExamStartAsync(int id, DateTime? examStart, CancellationToken cancellationToken)
+        {
+            DateTime? value = examStart is DateTime d
+                ? new DateTime(d.Year, d.Month, d.Day, d.Hour, d.Minute, 0, DateTimeKind.Unspecified)
+                : null;
+
+            int updated = await _subjects.Where(s => s.Id == id)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.ExamStart, value), cancellationToken);
+            if (updated == 0)
+                throw new DistributionException(Messages.Get("SubjectNotFound"));
+            return value;
+        }
+
         public async Task<ImportPreview> PreviewFiles(IList<UploadResult> files, CancellationToken cancellationToken)
         {
             var parsed = parseFiles(files);

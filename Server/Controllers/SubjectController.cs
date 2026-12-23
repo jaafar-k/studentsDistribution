@@ -28,6 +28,13 @@ namespace StudentsDistribution.Server.Controllers
             return MyResponse.Success(subjects, Messages.Get("LoadedSubjects"));
         }
 
+        [HttpPut("{id}/exam")]
+        public async Task<MyResponse<DateTime?>> PutExamAsync(int id, ExamScheduleViewModel schedule, CancellationToken cancellationToken)
+        {
+            var examStart = await _subjects.SetExamStartAsync(id, schedule.ExamStart, cancellationToken);
+            return MyResponse.Success(examStart, Messages.Get(examStart is null ? "ClearedExamDate" : "SavedExamDate"));
+        }
+
         //[HttpGet("{id}")]
         //public async Task DistributeStudents(int id, CancellationToken cancellationToken) 
         //    => await _subjects.DistrubuteAsync(id, cancellationToken);

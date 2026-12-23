@@ -52,6 +52,8 @@
   <data name="LoadedDistributions" xml:space="preserve"><value>Loaded distributions</value></data>
   <data name="SavedSeats" xml:space="preserve"><value>Saved seats</value></data>
   <data name="ResetSeating" xml:space="preserve"><value>Reset seating layout</value></data>
+  <data name="SavedExamDate" xml:space="preserve"><value>Saved exam date</value></data>
+  <data name="ClearedExamDate" xml:space="preserve"><value>Cleared exam date</value></data>
   <data name="DistributedSubjects" xml:space="preserve"><value>Distributed {0} subject(s)</value></data>
   <data name="DistributedStudents" xml:space="preserve"><value>Distributed students</value></data>
   <data name="LoadedRooms" xml:space="preserve"><value>Loaded Rooms</value></data>

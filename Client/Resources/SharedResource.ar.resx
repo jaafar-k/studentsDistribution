@@ -351,6 +351,27 @@
   <data name="Subjects.Exported" xml:space="preserve">
     <value>تم تصدير التوزيعات إلى ملف Excel</value>
   </data>
+  <data name="Exam.Column" xml:space="preserve">
+    <value>الامتحان</value>
+  </data>
+  <data name="Exam.NotScheduled" xml:space="preserve">
+    <value>غير محدد</value>
+  </data>
+  <data name="Exam.Edit" xml:space="preserve">
+    <value>تحديد موعد الامتحان</value>
+  </data>
+  <data name="Exam.DialogTitle" xml:space="preserve">
+    <value>موعد امتحان {0}</value>
+  </data>
+  <data name="Exam.PickDate" xml:space="preserve">
+    <value>اختر التاريخ والوقت.</value>
+  </data>
+  <data name="Exam.Clear" xml:space="preserve">
+    <value>حذف الموعد</value>
+  </data>
+  <data name="Exam.DateTime" xml:space="preserve">
+    <value>{0}، الساعة {1}</value>
+  </data>
   <data name="Import.Errors" xml:space="preserve">
     <value>صحّح المشكلات أدناه، ثم اختر الملفات من جديد. لم يتم تغيير أي بيانات.</value>
   </data>
@@ -503,6 +524,54 @@
   </data>
   <data name="SubjectSeating.Empty.Hint" xml:space="preserve">
     <value>وزّع المادة أولًا من صفحة {0}.</value>
+  </data>
+  <data name="Printout.AttendanceSheet" xml:space="preserve">
+    <value>ورقة الحضور</value>
+  </data>
+  <data name="Printout.AttendanceSheets" xml:space="preserve">
+    <value>أوراق الحضور</value>
+  </data>
+  <data name="Printout.NameList" xml:space="preserve">
+    <value>القائمة الأبجدية</value>
+  </data>
+  <data name="Printout.Row" xml:space="preserve">
+    <value>الصف</value>
+  </data>
+  <data name="Printout.Seat" xml:space="preserve">
+    <value>المقعد</value>
+  </data>
+  <data name="Printout.Signature" xml:space="preserve">
+    <value>التوقيع</value>
+  </data>
+  <data name="Printout.Date" xml:space="preserve">
+    <value>التاريخ</value>
+  </data>
+  <data name="Printout.Present" xml:space="preserve">
+    <value>الحاضرون</value>
+  </data>
+  <data name="Printout.Absent" xml:space="preserve">
+    <value>الغائبون</value>
+  </data>
+  <data name="Printout.Invigilator" xml:space="preserve">
+    <value>المراقب</value>
+  </data>
+  <data name="Printout.LoadFailed" xml:space="preserve">
+    <value>تعذّر تحميل الطلاب.</value>
+  </data>
+  <data name="Printout.Empty.Title" xml:space="preserve">
+    <value>لم يتم توزيع هذه المادة بعد</value>
+  </data>
+  <data name="Attendance.Title" xml:space="preserve">
+    <value>{0} · أوراق الحضور</value>
+  </data>
+  <data name="NameList.Title" xml:space="preserve">
+    <value>{0} · القائمة الأبجدية</value>
+  </data>
+  <data name="NameList.Description" xml:space="preserve">
+    <value>{0}. اطبعها لتعليقها على أبواب قاعات الامتحان.</value>
+  </data>
+  <data name="NameList.Hint" xml:space="preserve">
+    <value>ابحث عن اسمك لمعرفة قاعة الامتحان ومقعدك.</value>
   </data>
   <data name="SeatChart.Subject" xml:space="preserve">
     <value>المادة: {0}</value>

@@ -78,7 +78,8 @@ namespace StudentsDistribution.Server.Services
                         Address = d.Subject.Address,
                         EnglishName = d.Subject.EnglishName,
                         FrenchName = d.Subject.FrenchName,
-                        Semester = d.Subject.Semester
+                        Semester = d.Subject.Semester,
+                        ExamStart = d.Subject.ExamStart
                     },
                     Room = new RoomViewModel { Id = d.Room.Id, Number = d.Room.Number, Capacity = d.Room.Capacity },
                     Students = d.Students.OrderBy(s => s.Id)
