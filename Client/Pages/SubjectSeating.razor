@@ -34,6 +34,8 @@ else
         </div>
         <div class="page-actions">
             <a class="btn btn-outline-secondary" href="subjects">@L["Common.BackToSubjects"]</a>
+            <a class="btn btn-outline-secondary" href="distribution/subject/@SubjectId/attendance">@L["Printout.AttendanceSheets"]</a>
+            <a class="btn btn-outline-secondary" href="distribution/subject/@SubjectId/list">@L["Printout.NameList"]</a>
             <button class="btn btn-primary" @onclick="Print">
                 <span class="oi oi-print me-1" aria-hidden="true"></span> @L["Common.PrintAllRooms"]
             </button>

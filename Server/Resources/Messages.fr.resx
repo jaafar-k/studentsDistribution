@@ -55,6 +55,8 @@
   <data name="LoadedDistributions" xml:space="preserve"><value>Répartitions chargées</value></data>
   <data name="SavedSeats" xml:space="preserve"><value>Places enregistrées</value></data>
   <data name="ResetSeating" xml:space="preserve"><value>Plan des places réinitialisé</value></data>
+  <data name="SavedExamDate" xml:space="preserve"><value>Date d'examen enregistrée</value></data>
+  <data name="ClearedExamDate" xml:space="preserve"><value>Date d'examen supprimée</value></data>
   <data name="DistributedSubjects" xml:space="preserve"><value>{0} matière(s) répartie(s)</value></data>
   <data name="DistributedStudents" xml:space="preserve"><value>Étudiants répartis</value></data>
   <data name="LoadedRooms" xml:space="preserve"><value>Salles chargées</value></data>

@@ -73,6 +73,12 @@
                     }
                 </Template>
             </RadzenDataGridColumn>
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="ExamStart" Title="@L["Exam.Column"]"
+                              Filterable=false Width="200px">
+                <Template Context="subject">
+                    <ExamDateCell Subject="subject" />
+                </Template>
+            </RadzenDataGridColumn>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="@L["Common.Actions"]"
                               Filterable=false Sortable=false Width="130px">
                 <Template Context="subject">
@@ -87,7 +93,13 @@
                     <RadzenTabsItem Text="@L["Subjects.Tab.Distributions"]">
                         @if (subject.Distributions?.Count > 0)
                         {
-                            <div class="d-flex justify-content-end mb-2">
+                            <div class="d-flex flex-wrap justify-content-end gap-2 mb-2">
+                                <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id/attendance">
+                                    @L["Printout.AttendanceSheets"]
+                                </a>
+                                <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id/list">
+                                    @L["Printout.NameList"]
+                                </a>
                                 <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id">
                                     <span class="oi oi-print me-1" aria-hidden="true"></span>@L["Common.PrintAllRooms"]
                                 </a>

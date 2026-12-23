@@ -54,6 +54,8 @@
   <data name="LoadedDistribution" xml:space="preserve"><value>تم تحميل التوزيع</value></data>
   <data name="LoadedDistributions" xml:space="preserve"><value>تم تحميل التوزيعات</value></data>
   <data name="SavedSeats" xml:space="preserve"><value>تم حفظ المقاعد</value></data>
+  <data name="SavedExamDate" xml:space="preserve"><value>تم حفظ موعد الامتحان</value></data>
+  <data name="ClearedExamDate" xml:space="preserve"><value>تم حذف موعد الامتحان</value></data>
   <data name="ResetSeating" xml:space="preserve"><value>تمت إعادة تعيين مخطط المقاعد</value></data>
   <data name="DistributedSubjects" xml:space="preserve"><value>عدد المواد الموزعة: {0}</value></data>
   <data name="DistributedStudents" xml:space="preserve"><value>تم توزيع الطلاب</value></data>

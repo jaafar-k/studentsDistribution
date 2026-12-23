@@ -50,6 +50,11 @@ html:lang(ar) .rz-button, html:lang(ar) input, html:lang(ar) select, html:lang(a
     margin: 5px 0 0 5px;
 }
 
+/* Radzen sets overflow:auto inline; in RTL its 1px border offset adds a needless scrollbar */
+[dir=rtl] .rz-calendar-inline {
+    overflow: visible !important;
+}
+
 [dir=rtl] .rz-dialog-titlebar-close {
     float: left;
 }

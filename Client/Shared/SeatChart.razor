@@ -49,7 +49,7 @@
 </div>
 
 @code {
-    public const int Columns = 5;
+    public const int Columns = SeatLayout.Columns;
 
     [Parameter, EditorRequired]
     public DistributionViewModel Distribution { get; set; } = default!;
@@ -73,7 +73,7 @@
     [Parameter]
     public EventCallback SelectionCancelled { get; set; }
 
-    readonly string date = DateTime.Today.ToLongDateString();
+    string date => Distribution.Subject.ExamStart is DateTime exam ? L.ExamTime(exam) : DateTime.Today.ToLongDateString();
     int? dragIndex;
     int? overIndex;
 
@@ -104,12 +104,8 @@
     public static List<StudentViewModel?> BuildSeats(List<StudentViewModel> students, List<int?>? saved)
     {
         var byId = students.ToDictionary(s => s.Id);
-        var seated = saved?.Where(id => id.HasValue).Select(id => id!.Value).ToList();
-        if (saved is not null && seated!.Count == byId.Count && seated.All(byId.ContainsKey)
-            && seated.Distinct().Count() == byId.Count)
-            return saved.Select(id => id.HasValue ? byId[id.Value] : null).ToList();
-
-        return DefaultSeats(students);
+        return SeatLayout.Resolve(students.Select(s => s.Id).ToList(), saved)
+            .Select(id => id.HasValue ? byId[id.Value] : null).ToList();
     }
 
     async Task DropAsync(int index)

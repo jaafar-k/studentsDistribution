@@ -226,6 +226,39 @@
             border-color: var(--app-accent);
         }
 
+    [data-theme="dark"] .rz-datepicker,
+    [data-theme="dark"] .rz-datepicker-header {
+        color: var(--app-text);
+        background-color: var(--app-surface);
+        border-color: var(--app-border);
+    }
+
+    [data-theme="dark"] .rz-datepicker-header {
+        background-color: var(--app-surface-muted);
+    }
+
+    [data-theme="dark"] .rz-datepicker-calendar th {
+        color: var(--app-muted);
+    }
+
+    [data-theme="dark"] .rz-datepicker-calendar td > span:not(.rz-state-active),
+    [data-theme="dark"] .rz-timepicker,
+    [data-theme="dark"] .rz-spinner-input {
+        color: var(--app-text);
+    }
+
+        [data-theme="dark"] .rz-datepicker-calendar td > span:not(.rz-state-active):hover {
+            background-color: var(--app-surface-muted);
+        }
+
+    [data-theme="dark"] .rz-datepicker-calendar .rz-datepicker-other-month > span:not(.rz-state-active) {
+        color: var(--app-muted);
+    }
+
+    [data-theme="dark"] .rz-timepicker {
+        border-color: var(--app-border);
+    }
+
     [data-theme="dark"] .rz-dropdown-label,
     [data-theme="dark"] .rz-dropdown-trigger,
     [data-theme="dark"] .rz-spinner-input {

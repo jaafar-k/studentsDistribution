@@ -1,0 +1,95 @@
+@page "/distribution/{Id:int}/attendance"
+@page "/distribution/subject/{SubjectId:int}/attendance"
+@using System.Net
+@inject IJSRuntime js
+@inject HttpClient _httpClient
+
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-content-center">
+        <div class="spinner-border m-1" role="status">
+            <span class="visually-hidden">@L["Common.Loading"]</span>
+        </div>
+    </div>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (distributions.Count == 0)
+{
+    <div class="surface empty-state">
+        <h2>@L["Printout.Empty.Title"]</h2>
+        <p>@((MarkupString)L["SubjectSeating.Empty.Hint", SubjectsLink].Value)</p>
+    </div>
+}
+else
+{
+    <div class="page-header no-print">
+        <div>
+            <h1 class="page-title">@L["Attendance.Title", distributions[0].Subject.DisplayName()]</h1>
+            <p class="page-description">
+                @(Id is null ? L.Plural("SubjectSeating.Description", distributions.Count)
+                              : L["Common.RoomNumber", distributions[0].Room.Number])
+            </p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" href="subjects">@L["Common.BackToSubjects"]</a>
+            <button class="btn btn-primary" @onclick="Print">
+                <span class="oi oi-print me-1" aria-hidden="true"></span> @L["Common.Print"]
+            </button>
+        </div>
+    </div>
+    @foreach (var distribution in distributions)
+    {
+        <AttendanceSheet @key="distribution.Id" Distribution="distribution" />
+    }
+}
+
+@code {
+    // One room
+    [Parameter]
+    public int? Id { get; set; }
+
+    // Every room of a subject
+    [Parameter]
+    public int? SubjectId { get; set; }
+
+    bool isLoading = true;
+    string? error;
+    List<DistributionViewModel> distributions = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (Id is not null)
+            {
+                var response = await (await _httpClient.GetAsync($"api/distribution/{Id}"))
+                    .ReadMyResponseAsync<DistributionViewModel>();
+                if (response.Error || response.Data is null)
+                    error = response.Message ?? L["Distribution.NotFound"];
+                else
+                    distributions = new() { response.Data };
+            }
+            else
+            {
+                var response = await (await _httpClient.GetAsync($"api/distribution/subject/{SubjectId}"))
+                    .ReadMyResponseAsync<List<DistributionViewModel>>();
+                if (response.Error || response.Data is null)
+                    error = response.Message ?? L["Printout.LoadFailed"];
+                else
+                    distributions = response.Data;
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common.ServerUnreachable"];
+        }
+        isLoading = false;
+    }
+
+    string SubjectsLink => $"<a href=\"subjects\">{WebUtility.HtmlEncode(L["Nav.Subjects"])}</a>";
+
+    async Task Print() => await js.InvokeVoidAsync("print");
+}

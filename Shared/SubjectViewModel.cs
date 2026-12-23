@@ -9,6 +9,7 @@ namespace StudentsDistribution.Shared
         public string EnglishName { get; set; }
         public string FrenchName { get; set; }
         public string Semester { get; set; }
+        public DateTime? ExamStart { get; set; }
         public IList<StudentViewModel> Students { get; set; }
         public IList<DistributionViewModel> Distributions { get; set; }
 

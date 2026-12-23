@@ -30,6 +30,10 @@ namespace StudentsDistribution.Client.Shared
             return !string.IsNullOrWhiteSpace(preferred) ? preferred : fallback ?? "";
         }
 
+        /// <summary>Exam date and time in the UI culture: long date for printouts, short date for tables.</summary>
+        public static string ExamTime(this IStringLocalizer localizer, DateTime value, bool longDate = true)
+            => localizer["Exam.DateTime", value.ToString(longDate ? "D" : "d"), value.ToString("t")];
+
         private static bool IsFrench => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
     }
 }

@@ -1,0 +1,31 @@
+@inject DialogService DialogService
+
+<div class="d-flex align-items-center justify-content-between gap-2">
+    @if (Subject.ExamStart is DateTime exam)
+    {
+        <span>@L.ExamTime(exam, longDate: false)</span>
+    }
+    else
+    {
+        <span class="text-muted">@L["Exam.NotScheduled"]</span>
+    }
+    <RadzenButton Icon="edit" Click="EditAsync" ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small"
+                  title="@L["Exam.Edit"]" aria-label="@L["Exam.Edit"]" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public SubjectViewModel Subject { get; set; } = default!;
+
+    async Task EditAsync()
+    {
+        var parameters = new Dictionary<string, object> { [nameof(ExamDateDialog.SubjectId)] = Subject.Id };
+        if (Subject.ExamStart is DateTime current)
+            parameters[nameof(ExamDateDialog.Current)] = current;
+
+        var result = await DialogService.OpenAsync<ExamDateDialog>(L["Exam.DialogTitle", Subject.DisplayName()],
+            parameters, new DialogOptions { Width = "440px" });
+        if (result is ExamDateDialog.Result saved)
+            Subject.ExamStart = saved.ExamStart;
+    }
+}

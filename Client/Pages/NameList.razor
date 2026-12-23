@@ -1,0 +1,106 @@
+@page "/distribution/subject/{SubjectId:int}/list"
+@using System.Net
+@inject IJSRuntime js
+@inject HttpClient _httpClient
+
+@if (isLoading)
+{
+    <div class="d-flex justify-content-center align-content-center">
+        <div class="spinner-border m-1" role="status">
+            <span class="visually-hidden">@L["Common.Loading"]</span>
+        </div>
+    </div>
+}
+else if (error is not null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+else if (subject is null)
+{
+    <div class="surface empty-state">
+        <h2>@L["Printout.Empty.Title"]</h2>
+        <p>@((MarkupString)L["SubjectSeating.Empty.Hint", SubjectsLink].Value)</p>
+    </div>
+}
+else
+{
+    <div class="page-header no-print">
+        <div>
+            <h1 class="page-title">@L["NameList.Title", subject.DisplayName()]</h1>
+            <p class="page-description">@L["NameList.Description", L.Plural("Common.StudentCount", students.Count)]</p>
+        </div>
+        <div class="page-actions">
+            <a class="btn btn-outline-secondary" href="subjects">@L["Common.BackToSubjects"]</a>
+            <button class="btn btn-primary" @onclick="Print">
+                <span class="oi oi-print me-1" aria-hidden="true"></span> @L["Common.Print"]
+            </button>
+        </div>
+    </div>
+    <section class="printout name-list surface">
+        <PrintoutHeader ExamStart="subject.ExamStart" />
+        <div class="printout-title">
+            <div>
+                <h2>@subject.DisplayName()</h2>
+                <p>@L["NameList.Hint"]</p>
+            </div>
+        </div>
+        <div class="name-list-columns">
+            <table class="printout-table">
+                <thead>
+                    <tr>
+                        <th>@L["Common.Name"]</th>
+                        <th class="num">@L["Common.Room"]</th>
+                        <th class="num">@L["Printout.Row"]</th>
+                        <th class="num">@L["Printout.Seat"]</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var student in students)
+                    {
+                        <tr>
+                            <td>@student.Name</td>
+                            <td class="num name-list-room">@student.Room</td>
+                            <td class="num">@student.Row</td>
+                            <td class="num">@student.Seat</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter]
+    public int SubjectId { get; set; }
+
+    bool isLoading = true;
+    string? error;
+    SubjectViewModel? subject;
+    List<SeatedStudent> students = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var response = await (await _httpClient.GetAsync($"api/distribution/subject/{SubjectId}"))
+                .ReadMyResponseAsync<List<DistributionViewModel>>();
+            if (response.Error || response.Data is null)
+                error = response.Message ?? L["Printout.LoadFailed"];
+            else if (response.Data.Count > 0)
+            {
+                subject = response.Data[0].Subject;
+                students = ExamSheet.Alphabetical(response.Data);
+            }
+        }
+        catch (HttpRequestException)
+        {
+            error = L["Common.ServerUnreachable"];
+        }
+        isLoading = false;
+    }
+
+    string SubjectsLink => $"<a href=\"subjects\">{WebUtility.HtmlEncode(L["Nav.Subjects"])}</a>";
+
+    async Task Print() => await js.InvokeVoidAsync("print");
+}

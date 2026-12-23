@@ -1,0 +1,20 @@
+<header class="printout-header">
+    <p>@L["App.University"]<br />@L["App.Faculty"]</p>
+    @if (ExamStart is DateTime exam)
+    {
+        <p>@L.ExamTime(exam)</p>
+    }
+    else if (BlankDate)
+    {
+        <p class="fill-in">@L["Printout.Date"] <span class="fill-line"></span></p>
+    }
+</header>
+
+@code {
+    [Parameter]
+    public DateTime? ExamStart { get; set; }
+
+    // Leaves a line to write the date on when the exam isn't scheduled
+    [Parameter]
+    public bool BlankDate { get; set; }
+}

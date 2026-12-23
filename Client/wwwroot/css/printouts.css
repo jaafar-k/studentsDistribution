@@ -1,0 +1,187 @@
+/* Attendance sheets and the alphabetical name list. Screen styles follow the theme; print is always light. */
+.printout.surface {
+    padding: 1.5rem;
+}
+
+.printout + .printout {
+    margin-top: 1.5rem;
+}
+
+.printout p {
+    margin: 0;
+}
+
+.printout-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+    .printout-header p:last-child:not(:first-child) {
+        text-align: end;
+    }
+
+.printout-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 2px solid var(--app-text);
+}
+
+    .printout-title h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        margin: 0 0 0.125rem;
+    }
+
+.printout-room {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
+.printout-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+    .printout-table th {
+        font-weight: 600;
+        color: var(--app-muted);
+        text-align: start;
+        border-bottom: 1px solid var(--app-border-strong);
+    }
+
+    .printout-table th, .printout-table td {
+        padding: 0.25rem 0.5rem;
+    }
+
+    .printout-table td {
+        border-bottom: 1px solid var(--app-border);
+    }
+
+    .printout-table .num {
+        width: 1%;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .printout-table tr {
+        break-inside: avoid;
+    }
+
+/* Room for a handwritten signature */
+.attendance-sheet .printout-table td {
+    height: 2.25rem;
+}
+
+.attendance-sheet .signature {
+    width: 40%;
+}
+
+.fill-in {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.fill-line {
+    flex: 1;
+    min-width: 6rem;
+    border-bottom: 1px solid var(--app-text);
+}
+
+.attendance-footer {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 2rem;
+    margin-top: 1rem;
+    break-inside: avoid;
+}
+
+.attendance-total {
+    grid-column: 1 / -1;
+}
+
+/* One column on screen (multi-column tables only repeat their header when printed) */
+.name-list.surface {
+    max-width: 40rem;
+}
+
+.name-list .printout-table {
+    font-size: 0.8125rem;
+}
+
+    .name-list .printout-table th, .name-list .printout-table td {
+        padding: 0.125rem 0.375rem;
+    }
+
+.name-list-room {
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+@media print {
+    .printout, .printout.surface {
+        border: none;
+        padding: 0;
+        color: #000;
+    }
+
+    .printout + .printout {
+        margin-top: 0;
+        break-before: page;
+    }
+
+    .printout-title {
+        border-bottom-color: #000;
+    }
+
+    .printout-table th {
+        color: #333;
+        border-bottom-color: #555;
+    }
+
+    .printout-table td {
+        border-bottom-color: #999;
+    }
+
+    .attendance-sheet .printout-table td {
+        height: 8mm;
+    }
+
+    .fill-line {
+        border-bottom-color: #000;
+    }
+
+    .name-list.surface {
+        max-width: none;
+    }
+
+    /* About 100 names fit one A4 page in two columns */
+    .name-list-columns {
+        columns: 2;
+        column-gap: 2rem;
+    }
+
+    .name-list .printout-table {
+        font-size: 9pt;
+        line-height: 1.2;
+    }
+
+        .name-list .printout-table td {
+            padding-block: 1px;
+        }
+
+    .name-list-room {
+        font-size: 11pt;
+        line-height: 1;
+    }
+}
