@@ -404,7 +404,7 @@
     <value>Exam rooms and their seating capacity, used when distributing students.</value>
   </data>
   <data name="Rooms.New" xml:space="preserve">
-    <value>New Room</value>
+    <value>Add rooms</value>
   </data>
   <data name="Rooms.Number" xml:space="preserve">
     <value>Number</value>
@@ -458,9 +458,46 @@
   <data name="Rooms.Empty" xml:space="preserve">
     <value>No rooms yet. Add a room to start distributing students.</value>
   </data>
-  <data name="Rooms.Dialog.EditTitle" xml:space="preserve">
-    <value>Edit Room {0}</value>
-    <comment>{0} = room number</comment>
+  <data name="Rooms.Add.From" xml:space="preserve">
+    <value>Room number</value>
+  </data>
+  <data name="Rooms.Add.To" xml:space="preserve">
+    <value>To (optional)</value>
+  </data>
+  <data name="Rooms.Add.Capacity" xml:space="preserve">
+    <value>Capacity per room</value>
+  </data>
+  <data name="Rooms.Add.Hint" xml:space="preserve">
+    <value>Fill in “To” to add a range of rooms. Numbers that already exist are skipped.</value>
+  </data>
+  <data name="Rooms.Add.PreviewOne" xml:space="preserve">
+    <value>Adds room {0} with {1}.</value>
+    <comment>{0} = room number, {1} = Rooms.SeatCount, {2} = capacity</comment>
+  </data>
+  <data name="Rooms.Add.PreviewRange" xml:space="preserve">
+    <value>Adds {0}, {1} to {2}, with {3} each.</value>
+    <comment>{0} = Rooms.RoomCount, {1} = first number, {2} = last number, {3} = Rooms.SeatCount, {4} = capacity</comment>
+  </data>
+  <data name="Rooms.Add.SubmitOne" xml:space="preserve">
+    <value>Add room</value>
+  </data>
+  <data name="Rooms.Add.Submit.One" xml:space="preserve">
+    <value>Add {0} room</value>
+  </data>
+  <data name="Rooms.Add.Submit.Other" xml:space="preserve">
+    <value>Add {0} rooms</value>
+  </data>
+  <data name="Rooms.Validation.Number" xml:space="preserve">
+    <value>Enter a room number from 1 to {0}.</value>
+  </data>
+  <data name="Rooms.Validation.Order" xml:space="preserve">
+    <value>“To” can’t be lower than the room number.</value>
+  </data>
+  <data name="Rooms.Validation.TooMany" xml:space="preserve">
+    <value>Add at most {0} rooms at a time.</value>
+  </data>
+  <data name="Rooms.Validation.Capacity" xml:space="preserve">
+    <value>Enter a capacity from 1 to {0}.</value>
   </data>
   <data name="Rooms.Delete.Title" xml:space="preserve">
     <value>Delete room</value>
@@ -468,6 +505,31 @@
   <data name="Rooms.Delete.Message" xml:space="preserve">
     <value>Delete room {0}?</value>
     <comment>{0} = room number</comment>
+  </data>
+  <data name="Rooms.Delete.InUse" xml:space="preserve">
+    <value>Room {0} is used by {1} ({2}). Deleting it removes their seating in this room.</value>
+    <comment>{0} = room number, {1} = Common.SubjectCount, {2} = Common.StudentCount, {3} = subject count, {4} = student count</comment>
+  </data>
+  <data name="Rooms.Redistribute" xml:space="preserve">
+    <value>Redistribute</value>
+  </data>
+  <data name="Rooms.Redistribute.Later" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="Rooms.Redistribute.Title" xml:space="preserve">
+    <value>Redistribute subjects</value>
+  </data>
+  <data name="Rooms.Redistribute.Message.One" xml:space="preserve">
+    <value>Redistribute the subject that used room {1}? Its students are reseated in the remaining rooms.</value>
+  </data>
+  <data name="Rooms.Redistribute.Message.Other" xml:space="preserve">
+    <value>Redistribute the {0} subjects that used room {1}? Their students are reseated in the remaining rooms.</value>
+  </data>
+  <data name="Rooms.Redistribute.Done.One" xml:space="preserve">
+    <value>Redistributed {0} subject</value>
+  </data>
+  <data name="Rooms.Redistribute.Done.Other" xml:space="preserve">
+    <value>Redistributed {0} subjects</value>
   </data>
   <data name="Students.Description" xml:space="preserve">
     <value>Find a student to see their exam room and seat for each subject.</value>

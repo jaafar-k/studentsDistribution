@@ -1,0 +1,105 @@
+@inject DialogService DialogService
+@inject HttpClient _httpClient
+
+<form @onsubmit="submit" novalidate>
+    <div class="row g-3">
+        <div class="col-6">
+            <label for="room-from" class="form-label">@L["Rooms.Add.From"]</label>
+            <input id="room-from" type="number" min="1" max="@RoomRangeRequest.MaxNumber" class="form-control"
+                   @bind="from" @bind:event="oninput" @bind:after="clearServerError" autofocus />
+        </div>
+        <div class="col-6">
+            <label for="room-to" class="form-label">@L["Rooms.Add.To"]</label>
+            <input id="room-to" type="number" min="1" max="@RoomRangeRequest.MaxNumber" class="form-control"
+                   @bind="to" @bind:event="oninput" @bind:after="clearServerError" />
+        </div>
+        <div class="col-6">
+            <label for="room-capacity" class="form-label">@L["Rooms.Add.Capacity"]</label>
+            <input id="room-capacity" type="number" min="1" max="@RoomRangeRequest.MaxCapacity" class="form-control"
+                   @bind="capacity" @bind:event="oninput" @bind:after="clearServerError" />
+        </div>
+    </div>
+
+    <div class="mt-3 small" aria-live="polite">
+        @if (visibleError is not null)
+        {
+            <p class="validation-message mb-0">@visibleError</p>
+        }
+        else if (rangeError is null && capacityError is null)
+        {
+            <p class="mb-0">@preview()</p>
+        }
+        <p class="text-muted mb-0">@L["Rooms.Add.Hint"]</p>
+    </div>
+
+    <div class="d-flex justify-content-end gap-2 mt-3">
+        <RadzenButton Text="@L["Common.Cancel"]" Click="() => DialogService.Close(null)" ButtonStyle="ButtonStyle.Light" />
+        <RadzenButton ButtonType="ButtonType.Submit" Text="@submitText()" ButtonStyle="ButtonStyle.Primary"
+                      IsBusy="isSaving" Disabled="isSaving" />
+    </div>
+</form>
+
+@code {
+    int? from, to, capacity;
+    bool submitted, isSaving;
+    string? serverError;
+
+    int last => to ?? from ?? 0;
+    int count => from is null ? 0 : last - from.Value + 1;
+
+    string? rangeError
+        => from is null or < 1 or > RoomRangeRequest.MaxNumber || last is < 1 or > RoomRangeRequest.MaxNumber
+            ? L["Rooms.Validation.Number", RoomRangeRequest.MaxNumber].Value
+            : last < from ? L["Rooms.Validation.Order"].Value
+            : count > RoomRangeRequest.MaxRooms ? L["Rooms.Validation.TooMany", RoomRangeRequest.MaxRooms].Value
+            : null;
+
+    string? capacityError
+        => capacity is null or < 1 or > RoomRangeRequest.MaxCapacity
+            ? L["Rooms.Validation.Capacity", RoomRangeRequest.MaxCapacity].Value
+            : null;
+
+    void clearServerError() => serverError = null;
+
+    // Errors for empty fields wait for the first submit; out-of-range values show while typing
+    string? visibleError
+        => serverError
+            ?? (submitted || from is not null || to is not null ? rangeError : null)
+            ?? (submitted || capacity is not null ? capacityError : null);
+
+    string preview()
+    {
+        if (from is not int first || capacity is not int seatsPerRoom)
+            return "";
+        var seats = L.Plural("Rooms.SeatCount", seatsPerRoom);
+        return count == 1
+            ? L["Rooms.Add.PreviewOne", first, seats, seatsPerRoom]
+            : L["Rooms.Add.PreviewRange", L.Plural("Rooms.RoomCount", count), first, last, seats, seatsPerRoom];
+    }
+
+    string submitText() => count > 1 && rangeError is null ? L.Plural("Rooms.Add.Submit", count) : L["Rooms.Add.SubmitOne"];
+
+    async Task submit()
+    {
+        submitted = true;
+        serverError = null;
+        if (rangeError is not null || capacityError is not null || isSaving)
+            return;
+
+        isSaving = true;
+        try
+        {
+            var request = new RoomRangeRequest { From = from!.Value, To = last, Capacity = capacity!.Value };
+            var response = await _httpClient.PostAsJsonAsync("api/room/range", request);
+            var result = await response.ReadMyResponseAsync<RoomRangeResult>();
+            if (result.Error)
+                serverError = result.Message;
+            else
+                DialogService.Close(result);
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

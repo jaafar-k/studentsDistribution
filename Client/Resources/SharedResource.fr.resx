@@ -379,7 +379,7 @@
     <value>Les salles d’examen et leur capacité, utilisées pour répartir les étudiants.</value>
   </data>
   <data name="Rooms.New" xml:space="preserve">
-    <value>Nouvelle salle</value>
+    <value>Ajouter des salles</value>
   </data>
   <data name="Rooms.Number" xml:space="preserve">
     <value>Numéro</value>
@@ -423,14 +423,74 @@
   <data name="Rooms.Empty" xml:space="preserve">
     <value>Aucune salle pour l’instant. Ajoutez une salle pour commencer à répartir les étudiants.</value>
   </data>
-  <data name="Rooms.Dialog.EditTitle" xml:space="preserve">
-    <value>Modifier la salle {0}</value>
+  <data name="Rooms.Add.From" xml:space="preserve">
+    <value>Numéro de salle</value>
+  </data>
+  <data name="Rooms.Add.To" xml:space="preserve">
+    <value>Jusqu’à (facultatif)</value>
+  </data>
+  <data name="Rooms.Add.Capacity" xml:space="preserve">
+    <value>Capacité par salle</value>
+  </data>
+  <data name="Rooms.Add.Hint" xml:space="preserve">
+    <value>Renseignez « Jusqu’à » pour ajouter une série de salles. Les numéros existants sont ignorés.</value>
+  </data>
+  <data name="Rooms.Add.PreviewOne" xml:space="preserve">
+    <value>Ajoute la salle {0} avec {1}.</value>
+  </data>
+  <data name="Rooms.Add.PreviewRange" xml:space="preserve">
+    <value>Ajoute {0}, de {1} à {2}, avec {3} chacune.</value>
+  </data>
+  <data name="Rooms.Add.SubmitOne" xml:space="preserve">
+    <value>Ajouter la salle</value>
+  </data>
+  <data name="Rooms.Add.Submit.One" xml:space="preserve">
+    <value>Ajouter {0} salle</value>
+  </data>
+  <data name="Rooms.Add.Submit.Other" xml:space="preserve">
+    <value>Ajouter {0} salles</value>
+  </data>
+  <data name="Rooms.Validation.Number" xml:space="preserve">
+    <value>Saisissez un numéro de salle de 1 à {0}.</value>
+  </data>
+  <data name="Rooms.Validation.Order" xml:space="preserve">
+    <value>« Jusqu’à » ne peut pas être inférieur au numéro de salle.</value>
+  </data>
+  <data name="Rooms.Validation.TooMany" xml:space="preserve">
+    <value>Ajoutez au maximum {0} salles à la fois.</value>
+  </data>
+  <data name="Rooms.Validation.Capacity" xml:space="preserve">
+    <value>Saisissez une capacité de 1 à {0}.</value>
   </data>
   <data name="Rooms.Delete.Title" xml:space="preserve">
     <value>Supprimer la salle</value>
   </data>
   <data name="Rooms.Delete.Message" xml:space="preserve">
     <value>Supprimer la salle {0} ?</value>
+  </data>
+  <data name="Rooms.Delete.InUse" xml:space="preserve">
+    <value>La salle {0} est utilisée par {1} ({2}). La supprimer retire leurs places dans cette salle.</value>
+  </data>
+  <data name="Rooms.Redistribute" xml:space="preserve">
+    <value>Répartir à nouveau</value>
+  </data>
+  <data name="Rooms.Redistribute.Later" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="Rooms.Redistribute.Title" xml:space="preserve">
+    <value>Répartir à nouveau les matières</value>
+  </data>
+  <data name="Rooms.Redistribute.Message.One" xml:space="preserve">
+    <value>Répartir à nouveau la matière qui utilisait la salle {1} ? Ses étudiants sont replacés dans les salles restantes.</value>
+  </data>
+  <data name="Rooms.Redistribute.Message.Other" xml:space="preserve">
+    <value>Répartir à nouveau les {0} matières qui utilisaient la salle {1} ? Leurs étudiants sont replacés dans les salles restantes.</value>
+  </data>
+  <data name="Rooms.Redistribute.Done.One" xml:space="preserve">
+    <value>{0} matière répartie à nouveau</value>
+  </data>
+  <data name="Rooms.Redistribute.Done.Other" xml:space="preserve">
+    <value>{0} matières réparties à nouveau</value>
   </data>
   <data name="Students.Description" xml:space="preserve">
     <value>Recherchez un étudiant pour voir sa salle d’examen et sa place dans chaque matière.</value>
