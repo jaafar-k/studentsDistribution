@@ -94,4 +94,486 @@
     <value>Request failed: {0} {1}</value>
     <comment>{0} = HTTP status code, {1} = reason phrase</comment>
   </data>
+  <data name="App.University" xml:space="preserve">
+    <value>Lebanese University</value>
+  </data>
+  <data name="App.Faculty" xml:space="preserve">
+    <value>Faculty of Technology</value>
+  </data>
+  <data name="Common.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Common.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="Common.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="Common.Semester" xml:space="preserve">
+    <value>Semester</value>
+  </data>
+  <data name="Common.Subject" xml:space="preserve">
+    <value>Subject</value>
+  </data>
+  <data name="Common.Room" xml:space="preserve">
+    <value>Room</value>
+  </data>
+  <data name="Common.RoomNumber" xml:space="preserve">
+    <value>Room {0}</value>
+    <comment>{0} = room number</comment>
+  </data>
+  <data name="Common.ListSeparator" xml:space="preserve">
+    <value>, </value>
+    <comment>Joins items in a list, e.g. subject names</comment>
+  </data>
+  <data name="Common.LanguageCounts" xml:space="preserve">
+    <value>{0} EN, {1} FR</value>
+    <comment>{0} = English-track students, {1} = French-track students. EN/FR are data codes; keep them. Arabic wraps each count+code pair in Unicode isolates (U+2066…U+2069) so they stay in order in RTL.</comment>
+  </data>
+  <data name="Common.StudentCount.One" xml:space="preserve">
+    <value>{0} student</value>
+    <comment>{0} = count (French also uses this form for 0)</comment>
+  </data>
+  <data name="Common.StudentCount.Other" xml:space="preserve">
+    <value>{0} students</value>
+    <comment>{0} = count</comment>
+  </data>
+  <data name="Common.SubjectCount.One" xml:space="preserve">
+    <value>{0} subject</value>
+    <comment>{0} = count (French also uses this form for 0)</comment>
+  </data>
+  <data name="Common.SubjectCount.Other" xml:space="preserve">
+    <value>{0} subjects</value>
+    <comment>{0} = count</comment>
+  </data>
+  <data name="Common.BackToSubjects" xml:space="preserve">
+    <value>Back to subjects</value>
+  </data>
+  <data name="Common.PrintAllRooms" xml:space="preserve">
+    <value>Print all rooms</value>
+  </data>
+  <data name="Common.ServerUnreachable" xml:space="preserve">
+    <value>Could not reach the server.</value>
+  </data>
+  <data name="Grid.PagingSummary" xml:space="preserve">
+    <value>Page {0} of {1} ({2} items)</value>
+    <comment>{0} = current page, {1} = page count, {2} = item count</comment>
+  </data>
+  <data name="Grid.Empty" xml:space="preserve">
+    <value>No records to display.</value>
+  </data>
+  <data name="Grid.Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Grid.And" xml:space="preserve">
+    <value>And</value>
+  </data>
+  <data name="Grid.Or" xml:space="preserve">
+    <value>Or</value>
+  </data>
+  <data name="Grid.Equals" xml:space="preserve">
+    <value>Equals</value>
+  </data>
+  <data name="Grid.NotEquals" xml:space="preserve">
+    <value>Not equals</value>
+  </data>
+  <data name="Grid.LessThan" xml:space="preserve">
+    <value>Less than</value>
+  </data>
+  <data name="Grid.LessThanOrEquals" xml:space="preserve">
+    <value>Less than or equals</value>
+  </data>
+  <data name="Grid.GreaterThan" xml:space="preserve">
+    <value>Greater than</value>
+  </data>
+  <data name="Grid.GreaterThanOrEquals" xml:space="preserve">
+    <value>Greater than or equals</value>
+  </data>
+  <data name="Grid.Contains" xml:space="preserve">
+    <value>Contains</value>
+  </data>
+  <data name="Grid.DoesNotContain" xml:space="preserve">
+    <value>Does not contain</value>
+  </data>
+  <data name="Grid.StartsWith" xml:space="preserve">
+    <value>Starts with</value>
+  </data>
+  <data name="Grid.EndsWith" xml:space="preserve">
+    <value>Ends with</value>
+  </data>
+  <data name="Grid.IsNull" xml:space="preserve">
+    <value>Is null</value>
+  </data>
+  <data name="Grid.IsNotNull" xml:space="preserve">
+    <value>Is not null</value>
+  </data>
+  <data name="Grid.ClearFilter" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="Grid.ApplyFilter" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="Theme.Label" xml:space="preserve">
+    <value>Color theme</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="Theme.LightTitle" xml:space="preserve">
+    <value>Light theme</value>
+  </data>
+  <data name="Theme.DarkTitle" xml:space="preserve">
+    <value>Dark theme</value>
+  </data>
+  <data name="Theme.SystemTitle" xml:space="preserve">
+    <value>Match system theme</value>
+  </data>
+  <data name="Template.Download" xml:space="preserve">
+    <value>Download template</value>
+  </data>
+  <data name="Index.Description" xml:space="preserve">
+    <value>What still needs to be done before exams, and where each subject's students sit.</value>
+  </data>
+  <data name="Index.Seats" xml:space="preserve">
+    <value>Seats</value>
+  </data>
+  <data name="Index.Empty.Hint" xml:space="preserve">
+    <value>Import subjects from Excel on the {0} page, then distribute them into rooms.</value>
+    <comment>{0} = link to the Subjects page (Nav.Subjects)</comment>
+  </data>
+  <data name="Index.NeedsAttention" xml:space="preserve">
+    <value>Needs attention</value>
+  </data>
+  <data name="Index.AllClear" xml:space="preserve">
+    <value>All subjects with students are distributed and fit in the available seats.</value>
+  </data>
+  <data name="Index.OverCapacity.One" xml:space="preserve">
+    <value>{0} subject has more students than the {1} seats in all rooms</value>
+    <comment>{0} = subject count, {1} = total seats</comment>
+  </data>
+  <data name="Index.OverCapacity.Other" xml:space="preserve">
+    <value>{0} subjects have more students than the {1} seats in all rooms</value>
+    <comment>{0} = subject count, {1} = total seats</comment>
+  </data>
+  <data name="Index.ManageRooms" xml:space="preserve">
+    <value>Manage rooms</value>
+  </data>
+  <data name="Index.NotDistributed.One" xml:space="preserve">
+    <value>{0} subject is not distributed yet</value>
+    <comment>{0} = subject count</comment>
+  </data>
+  <data name="Index.NotDistributed.Other" xml:space="preserve">
+    <value>{0} subjects are not distributed yet</value>
+    <comment>{0} = subject count</comment>
+  </data>
+  <data name="Index.DistributeOnSubjects" xml:space="preserve">
+    <value>Distribute on Subjects</value>
+  </data>
+  <data name="Index.RoomsBySubject" xml:space="preserve">
+    <value>Rooms by subject</value>
+  </data>
+  <data name="Index.NotDistributedShort" xml:space="preserve">
+    <value>Not distributed</value>
+  </data>
+  <data name="Subjects.Description" xml:space="preserve">
+    <value>Import subjects and students from Excel, then distribute each subject into rooms.</value>
+  </data>
+  <data name="Subjects.DistributeAll" xml:space="preserve">
+    <value>Distribute all</value>
+  </data>
+  <data name="Subjects.Distributing" xml:space="preserve">
+    <value>Distributing…</value>
+  </data>
+  <data name="Subjects.ImportFromExcel" xml:space="preserve">
+    <value>Import from Excel (up to {0})</value>
+    <comment>{0} = maximum number of files</comment>
+  </data>
+  <data name="Subjects.EnglishName" xml:space="preserve">
+    <value>Name (En)</value>
+  </data>
+  <data name="Subjects.FrenchName" xml:space="preserve">
+    <value>Name (Fr)</value>
+  </data>
+  <data name="Subjects.Distributed" xml:space="preserve">
+    <value>Distributed</value>
+  </data>
+  <data name="Subjects.Tab.Distributions" xml:space="preserve">
+    <value>Distributions</value>
+  </data>
+  <data name="Subjects.Tab.AllStudents" xml:space="preserve">
+    <value>All Students</value>
+  </data>
+  <data name="Subjects.StudentCount" xml:space="preserve">
+    <value>Student Count</value>
+  </data>
+  <data name="Subjects.Empty.Title" xml:space="preserve">
+    <value>No subjects yet</value>
+  </data>
+  <data name="Subjects.Empty.Hint" xml:space="preserve">
+    <value>Use Import from Excel to add subjects and students.</value>
+  </data>
+  <data name="Subjects.NoMatch" xml:space="preserve">
+    <value>No subjects match the filters.</value>
+  </data>
+  <data name="Subjects.DistributeAll.Title" xml:space="preserve">
+    <value>Distribute all subjects</value>
+  </data>
+  <data name="Subjects.DistributeAll.Message.One" xml:space="preserve">
+    <value>Distribute {0} subject into rooms? Existing distributions are replaced.</value>
+    <comment>{0} = subject count</comment>
+  </data>
+  <data name="Subjects.DistributeAll.Message.Other" xml:space="preserve">
+    <value>Distribute all {0} subjects into rooms? Existing distributions are replaced.</value>
+    <comment>{0} = subject count</comment>
+  </data>
+  <data name="Subjects.DistributeAll.CustomLayout.One" xml:space="preserve">
+    <value>{0} subject will lose its custom seat layout.</value>
+    <comment>{0} = subject count</comment>
+  </data>
+  <data name="Subjects.DistributeAll.CustomLayout.Other" xml:space="preserve">
+    <value>{0} subjects will lose their custom seat layout.</value>
+    <comment>{0} = subject count</comment>
+  </data>
+  <data name="Subjects.Redistribute.Title" xml:space="preserve">
+    <value>Redistribute subject</value>
+  </data>
+  <data name="Subjects.Redistribute.Message" xml:space="preserve">
+    <value>Redistributing resets the custom seat layout for {0}.</value>
+    <comment>{0} = subject name</comment>
+  </data>
+  <data name="Subjects.Redistribute" xml:space="preserve">
+    <value>Redistribute</value>
+  </data>
+  <data name="Subjects.Import.TooManyFiles" xml:space="preserve">
+    <value>You can import up to {0} files at once. You selected {1}.</value>
+    <comment>{0} = maximum file count, {1} = selected file count</comment>
+  </data>
+  <data name="Subjects.Import.NotXlsx" xml:space="preserve">
+    <value>"{0}" is not an .xlsx file.</value>
+    <comment>{0} = file name</comment>
+  </data>
+  <data name="Subjects.Import.TooLarge" xml:space="preserve">
+    <value>"{0}" is larger than {1} MB.</value>
+    <comment>{0} = file name, {1} = size limit in MB</comment>
+  </data>
+  <data name="Subjects.Import.CannotImport" xml:space="preserve">
+    <value>Files can't be imported</value>
+  </data>
+  <data name="Subjects.Import.Title" xml:space="preserve">
+    <value>Import from Excel</value>
+  </data>
+  <data name="Subjects.Import.Failed" xml:space="preserve">
+    <value>Import failed</value>
+  </data>
+  <data name="Subjects.Exported" xml:space="preserve">
+    <value>Exported distributions to Excel file</value>
+  </data>
+  <data name="Import.Errors" xml:space="preserve">
+    <value>Fix the problems below, then select the files again. No data was changed.</value>
+  </data>
+  <data name="Import.File" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="Import.Semesters" xml:space="preserve">
+    <value>Semesters</value>
+  </data>
+  <data name="Import.EnglishStudents" xml:space="preserve">
+    <value>EN students</value>
+  </data>
+  <data name="Import.FrenchStudents" xml:space="preserve">
+    <value>FR students</value>
+  </data>
+  <data name="Import.DeletesAssignments" xml:space="preserve">
+    <value>Current room assignments will also be deleted. Rooms are kept.</value>
+  </data>
+  <data name="Import.Summary.New" xml:space="preserve">
+    <value>Import {0} and {1}.</value>
+    <comment>{0} = subjects (Common.SubjectCount), {1} = students (Common.StudentCount), {2} = subject count, {3} = student count</comment>
+  </data>
+  <data name="Import.Summary.Replace" xml:space="preserve">
+    <value>Replace {0} and {1} with {2} and {3}.</value>
+    <comment>{0}/{1} = current subjects/students, {2}/{3} = new subjects/students (Common.SubjectCount, Common.StudentCount); {4}-{7} = the same as plain numbers</comment>
+  </data>
+  <data name="Rooms.Description" xml:space="preserve">
+    <value>Exam rooms and their seating capacity, used when distributing students.</value>
+  </data>
+  <data name="Rooms.New" xml:space="preserve">
+    <value>New Room</value>
+  </data>
+  <data name="Rooms.Number" xml:space="preserve">
+    <value>Number</value>
+  </data>
+  <data name="Rooms.Capacity" xml:space="preserve">
+    <value>Capacity</value>
+  </data>
+  <data name="Rooms.SeatCount.One" xml:space="preserve">
+    <value>{0} seat</value>
+    <comment>{0} = count (French also uses this form for 0)</comment>
+  </data>
+  <data name="Rooms.SeatCount.Other" xml:space="preserve">
+    <value>{0} seats</value>
+    <comment>{0} = count</comment>
+  </data>
+  <data name="Rooms.RoomCount.One" xml:space="preserve">
+    <value>{0} room</value>
+    <comment>{0} = count (French also uses this form for 0)</comment>
+  </data>
+  <data name="Rooms.RoomCount.Other" xml:space="preserve">
+    <value>{0} rooms</value>
+    <comment>{0} = count</comment>
+  </data>
+  <data name="Rooms.Summary" xml:space="preserve">
+    <value>{0} in {1}.</value>
+    <comment>{0} = seats (Rooms.SeatCount), {1} = rooms (Rooms.RoomCount), {2} = seat count, {3} = room count</comment>
+  </data>
+  <data name="Rooms.NoRoomsYet" xml:space="preserve">
+    <value>No rooms yet.</value>
+  </data>
+  <data name="Rooms.LargestSubject" xml:space="preserve">
+    <value>Largest subject: {0}, {1}.</value>
+    <comment>{0} = subject name, {1} = students (Common.StudentCount)</comment>
+  </data>
+  <data name="Rooms.Shortfall.One" xml:space="preserve">
+    <value>Add {0} seat to distribute {1}.</value>
+    <comment>{0} = missing seats, {1} = subject name</comment>
+  </data>
+  <data name="Rooms.Shortfall.Other" xml:space="preserve">
+    <value>Add {0} seats to distribute {1}.</value>
+    <comment>{0} = missing seats, {1} = subject name</comment>
+  </data>
+  <data name="Rooms.ShortfallMore.One" xml:space="preserve">
+    <value>Add {0} more seat to distribute {1}.</value>
+    <comment>{0} = missing seats, {1} = subject name</comment>
+  </data>
+  <data name="Rooms.ShortfallMore.Other" xml:space="preserve">
+    <value>Add {0} more seats to distribute {1}.</value>
+    <comment>{0} = missing seats, {1} = subject name</comment>
+  </data>
+  <data name="Rooms.Empty" xml:space="preserve">
+    <value>No rooms yet. Add a room to start distributing students.</value>
+  </data>
+  <data name="Rooms.Dialog.EditTitle" xml:space="preserve">
+    <value>Edit Room {0}</value>
+    <comment>{0} = room number</comment>
+  </data>
+  <data name="Rooms.Delete.Title" xml:space="preserve">
+    <value>Delete room</value>
+  </data>
+  <data name="Rooms.Delete.Message" xml:space="preserve">
+    <value>Delete room {0}?</value>
+    <comment>{0} = room number</comment>
+  </data>
+  <data name="Students.Description" xml:space="preserve">
+    <value>Find a student to see their exam room and seat for each subject.</value>
+  </data>
+  <data name="Students.Search" xml:space="preserve">
+    <value>Search students</value>
+  </data>
+  <data name="Students.SearchPlaceholder" xml:space="preserve">
+    <value>Search by name, language, subject or room</value>
+  </data>
+  <data name="Students.ExamRooms" xml:space="preserve">
+    <value>Exam rooms</value>
+  </data>
+  <data name="Students.NoSubjects" xml:space="preserve">
+    <value>No subjects</value>
+  </data>
+  <data name="Students.SubjectLabel" xml:space="preserve">
+    <value>{0}:</value>
+    <comment>{0} = subject name</comment>
+  </data>
+  <data name="Students.NotDistributed" xml:space="preserve">
+    <value>not distributed yet</value>
+  </data>
+  <data name="Students.SeatSuffix" xml:space="preserve">
+    <value>, row {0}, seat {1}</value>
+    <comment>Follows the room link. {0} = row, {1} = seat</comment>
+  </data>
+  <data name="Students.Empty" xml:space="preserve">
+    <value>No students yet. Students are added when you import subjects from Excel.</value>
+  </data>
+  <data name="Students.NoMatch" xml:space="preserve">
+    <value>No students match "{0}".</value>
+    <comment>{0} = search text</comment>
+  </data>
+  <data name="Distribution.Title" xml:space="preserve">
+    <value>{0} · Room {1}</value>
+    <comment>{0} = subject name, {1} = room number</comment>
+  </data>
+  <data name="Distribution.Empty" xml:space="preserve">
+    <value>No students in this distribution.</value>
+  </data>
+  <data name="Distribution.NotFound" xml:space="preserve">
+    <value>Distribution not found</value>
+  </data>
+  <data name="Distribution.Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Distribution.ResetLayout" xml:space="preserve">
+    <value>Reset layout</value>
+  </data>
+  <data name="Distribution.Reset.Message" xml:space="preserve">
+    <value>Seats go back to the default order: each student followed by an empty seat. Undo history is cleared.</value>
+  </data>
+  <data name="Distribution.Hint" xml:space="preserve">
+    <value>Click a seat, then another seat to swap them, or drag a student. Changes are saved automatically.</value>
+  </data>
+  <data name="Distribution.HintSelected" xml:space="preserve">
+    <value>{0} selected ({1}). Click another seat to swap, or press Esc to cancel.</value>
+    <comment>{0} = student name or Seat.Empty, {1} = Seat.Position</comment>
+  </data>
+  <data name="SubjectSeating.Title" xml:space="preserve">
+    <value>{0} · All rooms</value>
+    <comment>{0} = subject name</comment>
+  </data>
+  <data name="SubjectSeating.Description.One" xml:space="preserve">
+    <value>{0} room. Each room prints on its own page.</value>
+    <comment>{0} = room count</comment>
+  </data>
+  <data name="SubjectSeating.Description.Other" xml:space="preserve">
+    <value>{0} rooms. Each room prints on its own page.</value>
+    <comment>{0} = room count</comment>
+  </data>
+  <data name="SubjectSeating.LoadFailed" xml:space="preserve">
+    <value>Could not load the seating charts.</value>
+  </data>
+  <data name="SubjectSeating.Empty.Title" xml:space="preserve">
+    <value>No seating charts for this subject</value>
+  </data>
+  <data name="SubjectSeating.Empty.Hint" xml:space="preserve">
+    <value>Distribute the subject on the {0} page first.</value>
+    <comment>{0} = link to the Subjects page (Nav.Subjects)</comment>
+  </data>
+  <data name="SeatChart.Subject" xml:space="preserve">
+    <value>Subject: {0}</value>
+    <comment>{0} = subject name</comment>
+  </data>
+  <data name="SeatChart.Room" xml:space="preserve">
+    <value>Room: {0}</value>
+    <comment>{0} = room number</comment>
+  </data>
+  <data name="SeatChart.French" xml:space="preserve">
+    <value>French: {0}</value>
+    <comment>{0} = number of French-track students</comment>
+  </data>
+  <data name="SeatChart.English" xml:space="preserve">
+    <value>English: {0}</value>
+    <comment>{0} = number of English-track students</comment>
+  </data>
+  <data name="SeatChart.Board" xml:space="preserve">
+    <value>Board</value>
+  </data>
+  <data name="Seat.Empty" xml:space="preserve">
+    <value>Empty seat</value>
+  </data>
+  <data name="Seat.Position" xml:space="preserve">
+    <value>row {0}, seat {1}</value>
+    <comment>{0} = row, {1} = seat in the row</comment>
+  </data>
 </root>

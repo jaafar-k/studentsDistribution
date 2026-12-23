@@ -93,4 +93,436 @@
   <data name="Error.RequestFailed" xml:space="preserve">
     <value>La requête a échoué : {0} {1}</value>
   </data>
+  <data name="App.University" xml:space="preserve">
+    <value>Université libanaise</value>
+  </data>
+  <data name="App.Faculty" xml:space="preserve">
+    <value>Faculté de technologie</value>
+  </data>
+  <data name="Common.Actions" xml:space="preserve">
+    <value>Actions</value>
+  </data>
+  <data name="Common.Name" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="Common.Language" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="Common.Semester" xml:space="preserve">
+    <value>Semestre</value>
+  </data>
+  <data name="Common.Subject" xml:space="preserve">
+    <value>Matière</value>
+  </data>
+  <data name="Common.Room" xml:space="preserve">
+    <value>Salle</value>
+  </data>
+  <data name="Common.RoomNumber" xml:space="preserve">
+    <value>Salle {0}</value>
+  </data>
+  <data name="Common.ListSeparator" xml:space="preserve">
+    <value>, </value>
+  </data>
+  <data name="Common.LanguageCounts" xml:space="preserve">
+    <value>{0} EN, {1} FR</value>
+  </data>
+  <data name="Common.StudentCount.One" xml:space="preserve">
+    <value>{0} étudiant</value>
+  </data>
+  <data name="Common.StudentCount.Other" xml:space="preserve">
+    <value>{0} étudiants</value>
+  </data>
+  <data name="Common.SubjectCount.One" xml:space="preserve">
+    <value>{0} matière</value>
+  </data>
+  <data name="Common.SubjectCount.Other" xml:space="preserve">
+    <value>{0} matières</value>
+  </data>
+  <data name="Common.BackToSubjects" xml:space="preserve">
+    <value>Retour aux matières</value>
+  </data>
+  <data name="Common.PrintAllRooms" xml:space="preserve">
+    <value>Imprimer toutes les salles</value>
+  </data>
+  <data name="Common.ServerUnreachable" xml:space="preserve">
+    <value>Impossible de joindre le serveur.</value>
+  </data>
+  <data name="Grid.PagingSummary" xml:space="preserve">
+    <value>Page {0} sur {1} ({2} éléments)</value>
+  </data>
+  <data name="Grid.Empty" xml:space="preserve">
+    <value>Aucun élément à afficher.</value>
+  </data>
+  <data name="Grid.Filter" xml:space="preserve">
+    <value>Filtrer</value>
+  </data>
+  <data name="Grid.And" xml:space="preserve">
+    <value>Et</value>
+  </data>
+  <data name="Grid.Or" xml:space="preserve">
+    <value>Ou</value>
+  </data>
+  <data name="Grid.Equals" xml:space="preserve">
+    <value>Égal à</value>
+  </data>
+  <data name="Grid.NotEquals" xml:space="preserve">
+    <value>Différent de</value>
+  </data>
+  <data name="Grid.LessThan" xml:space="preserve">
+    <value>Inférieur à</value>
+  </data>
+  <data name="Grid.LessThanOrEquals" xml:space="preserve">
+    <value>Inférieur ou égal à</value>
+  </data>
+  <data name="Grid.GreaterThan" xml:space="preserve">
+    <value>Supérieur à</value>
+  </data>
+  <data name="Grid.GreaterThanOrEquals" xml:space="preserve">
+    <value>Supérieur ou égal à</value>
+  </data>
+  <data name="Grid.Contains" xml:space="preserve">
+    <value>Contient</value>
+  </data>
+  <data name="Grid.DoesNotContain" xml:space="preserve">
+    <value>Ne contient pas</value>
+  </data>
+  <data name="Grid.StartsWith" xml:space="preserve">
+    <value>Commence par</value>
+  </data>
+  <data name="Grid.EndsWith" xml:space="preserve">
+    <value>Se termine par</value>
+  </data>
+  <data name="Grid.IsNull" xml:space="preserve">
+    <value>Est vide</value>
+  </data>
+  <data name="Grid.IsNotNull" xml:space="preserve">
+    <value>N’est pas vide</value>
+  </data>
+  <data name="Grid.ClearFilter" xml:space="preserve">
+    <value>Effacer</value>
+  </data>
+  <data name="Grid.ApplyFilter" xml:space="preserve">
+    <value>Appliquer</value>
+  </data>
+  <data name="Theme.Label" xml:space="preserve">
+    <value>Thème de couleurs</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>Clair</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>Sombre</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="Theme.LightTitle" xml:space="preserve">
+    <value>Thème clair</value>
+  </data>
+  <data name="Theme.DarkTitle" xml:space="preserve">
+    <value>Thème sombre</value>
+  </data>
+  <data name="Theme.SystemTitle" xml:space="preserve">
+    <value>Suivre le thème du système</value>
+  </data>
+  <data name="Template.Download" xml:space="preserve">
+    <value>Télécharger le modèle</value>
+  </data>
+  <data name="Index.Description" xml:space="preserve">
+    <value>Ce qu’il reste à faire avant les examens, et où sont placés les étudiants de chaque matière.</value>
+  </data>
+  <data name="Index.Seats" xml:space="preserve">
+    <value>Places</value>
+  </data>
+  <data name="Index.Empty.Hint" xml:space="preserve">
+    <value>Importez les matières depuis Excel dans la page {0}, puis répartissez-les dans les salles.</value>
+  </data>
+  <data name="Index.NeedsAttention" xml:space="preserve">
+    <value>À traiter</value>
+  </data>
+  <data name="Index.AllClear" xml:space="preserve">
+    <value>Toutes les matières ayant des étudiants sont réparties et tiennent dans les places disponibles.</value>
+  </data>
+  <data name="Index.OverCapacity.One" xml:space="preserve">
+    <value>{0} matière compte plus d’étudiants que les {1} places de toutes les salles</value>
+  </data>
+  <data name="Index.OverCapacity.Other" xml:space="preserve">
+    <value>{0} matières comptent plus d’étudiants que les {1} places de toutes les salles</value>
+  </data>
+  <data name="Index.ManageRooms" xml:space="preserve">
+    <value>Gérer les salles</value>
+  </data>
+  <data name="Index.NotDistributed.One" xml:space="preserve">
+    <value>{0} matière n’est pas encore répartie</value>
+  </data>
+  <data name="Index.NotDistributed.Other" xml:space="preserve">
+    <value>{0} matières ne sont pas encore réparties</value>
+  </data>
+  <data name="Index.DistributeOnSubjects" xml:space="preserve">
+    <value>Répartir depuis Matières</value>
+  </data>
+  <data name="Index.RoomsBySubject" xml:space="preserve">
+    <value>Salles par matière</value>
+  </data>
+  <data name="Index.NotDistributedShort" xml:space="preserve">
+    <value>Non répartie</value>
+  </data>
+  <data name="Subjects.Description" xml:space="preserve">
+    <value>Importez les matières et les étudiants depuis Excel, puis répartissez chaque matière dans les salles.</value>
+  </data>
+  <data name="Subjects.DistributeAll" xml:space="preserve">
+    <value>Tout répartir</value>
+  </data>
+  <data name="Subjects.Distributing" xml:space="preserve">
+    <value>Répartition…</value>
+  </data>
+  <data name="Subjects.ImportFromExcel" xml:space="preserve">
+    <value>Importer depuis Excel ({0} max.)</value>
+  </data>
+  <data name="Subjects.EnglishName" xml:space="preserve">
+    <value>Nom anglais</value>
+  </data>
+  <data name="Subjects.FrenchName" xml:space="preserve">
+    <value>Nom français</value>
+  </data>
+  <data name="Subjects.Distributed" xml:space="preserve">
+    <value>Répartie</value>
+  </data>
+  <data name="Subjects.Tab.Distributions" xml:space="preserve">
+    <value>Répartitions</value>
+  </data>
+  <data name="Subjects.Tab.AllStudents" xml:space="preserve">
+    <value>Tous les étudiants</value>
+  </data>
+  <data name="Subjects.StudentCount" xml:space="preserve">
+    <value>Nombre d’étudiants</value>
+  </data>
+  <data name="Subjects.Empty.Title" xml:space="preserve">
+    <value>Aucune matière pour l’instant</value>
+  </data>
+  <data name="Subjects.Empty.Hint" xml:space="preserve">
+    <value>Utilisez « Importer depuis Excel » pour ajouter des matières et des étudiants.</value>
+  </data>
+  <data name="Subjects.NoMatch" xml:space="preserve">
+    <value>Aucune matière ne correspond aux filtres.</value>
+  </data>
+  <data name="Subjects.DistributeAll.Title" xml:space="preserve">
+    <value>Répartir toutes les matières</value>
+  </data>
+  <data name="Subjects.DistributeAll.Message.One" xml:space="preserve">
+    <value>Répartir {0} matière dans les salles ? Les répartitions existantes seront remplacées.</value>
+  </data>
+  <data name="Subjects.DistributeAll.Message.Other" xml:space="preserve">
+    <value>Répartir les {0} matières dans les salles ? Les répartitions existantes seront remplacées.</value>
+  </data>
+  <data name="Subjects.DistributeAll.CustomLayout.One" xml:space="preserve">
+    <value>{0} matière perdra sa disposition personnalisée des places.</value>
+  </data>
+  <data name="Subjects.DistributeAll.CustomLayout.Other" xml:space="preserve">
+    <value>{0} matières perdront leur disposition personnalisée des places.</value>
+  </data>
+  <data name="Subjects.Redistribute.Title" xml:space="preserve">
+    <value>Répartir à nouveau la matière</value>
+  </data>
+  <data name="Subjects.Redistribute.Message" xml:space="preserve">
+    <value>Une nouvelle répartition réinitialise la disposition personnalisée des places de {0}.</value>
+  </data>
+  <data name="Subjects.Redistribute" xml:space="preserve">
+    <value>Répartir à nouveau</value>
+  </data>
+  <data name="Subjects.Import.TooManyFiles" xml:space="preserve">
+    <value>Vous pouvez importer jusqu’à {0} fichiers à la fois. Vous en avez sélectionné {1}.</value>
+  </data>
+  <data name="Subjects.Import.NotXlsx" xml:space="preserve">
+    <value>« {0} » n’est pas un fichier .xlsx.</value>
+  </data>
+  <data name="Subjects.Import.TooLarge" xml:space="preserve">
+    <value>« {0} » dépasse {1} Mo.</value>
+  </data>
+  <data name="Subjects.Import.CannotImport" xml:space="preserve">
+    <value>Impossible d’importer les fichiers</value>
+  </data>
+  <data name="Subjects.Import.Title" xml:space="preserve">
+    <value>Importer depuis Excel</value>
+  </data>
+  <data name="Subjects.Import.Failed" xml:space="preserve">
+    <value>Échec de l’importation</value>
+  </data>
+  <data name="Subjects.Exported" xml:space="preserve">
+    <value>Répartitions exportées vers un fichier Excel</value>
+  </data>
+  <data name="Import.Errors" xml:space="preserve">
+    <value>Corrigez les problèmes ci-dessous, puis sélectionnez à nouveau les fichiers. Aucune donnée n’a été modifiée.</value>
+  </data>
+  <data name="Import.File" xml:space="preserve">
+    <value>Fichier</value>
+  </data>
+  <data name="Import.Semesters" xml:space="preserve">
+    <value>Semestres</value>
+  </data>
+  <data name="Import.EnglishStudents" xml:space="preserve">
+    <value>Étudiants EN</value>
+  </data>
+  <data name="Import.FrenchStudents" xml:space="preserve">
+    <value>Étudiants FR</value>
+  </data>
+  <data name="Import.DeletesAssignments" xml:space="preserve">
+    <value>Les affectations actuelles aux salles seront aussi supprimées. Les salles sont conservées.</value>
+  </data>
+  <data name="Import.Summary.New" xml:space="preserve">
+    <value>Importer {0} et {1}.</value>
+  </data>
+  <data name="Import.Summary.Replace" xml:space="preserve">
+    <value>Remplacer {0} et {1} par {2} et {3}.</value>
+  </data>
+  <data name="Rooms.Description" xml:space="preserve">
+    <value>Les salles d’examen et leur capacité, utilisées pour répartir les étudiants.</value>
+  </data>
+  <data name="Rooms.New" xml:space="preserve">
+    <value>Nouvelle salle</value>
+  </data>
+  <data name="Rooms.Number" xml:space="preserve">
+    <value>Numéro</value>
+  </data>
+  <data name="Rooms.Capacity" xml:space="preserve">
+    <value>Capacité</value>
+  </data>
+  <data name="Rooms.SeatCount.One" xml:space="preserve">
+    <value>{0} place</value>
+  </data>
+  <data name="Rooms.SeatCount.Other" xml:space="preserve">
+    <value>{0} places</value>
+  </data>
+  <data name="Rooms.RoomCount.One" xml:space="preserve">
+    <value>{0} salle</value>
+  </data>
+  <data name="Rooms.RoomCount.Other" xml:space="preserve">
+    <value>{0} salles</value>
+  </data>
+  <data name="Rooms.Summary" xml:space="preserve">
+    <value>{0} dans {1}.</value>
+  </data>
+  <data name="Rooms.NoRoomsYet" xml:space="preserve">
+    <value>Aucune salle pour l’instant.</value>
+  </data>
+  <data name="Rooms.LargestSubject" xml:space="preserve">
+    <value>Matière la plus nombreuse : {0}, {1}.</value>
+  </data>
+  <data name="Rooms.Shortfall.One" xml:space="preserve">
+    <value>Ajoutez {0} place pour répartir {1}.</value>
+  </data>
+  <data name="Rooms.Shortfall.Other" xml:space="preserve">
+    <value>Ajoutez {0} places pour répartir {1}.</value>
+  </data>
+  <data name="Rooms.ShortfallMore.One" xml:space="preserve">
+    <value>Ajoutez {0} place supplémentaire pour répartir {1}.</value>
+  </data>
+  <data name="Rooms.ShortfallMore.Other" xml:space="preserve">
+    <value>Ajoutez {0} places supplémentaires pour répartir {1}.</value>
+  </data>
+  <data name="Rooms.Empty" xml:space="preserve">
+    <value>Aucune salle pour l’instant. Ajoutez une salle pour commencer à répartir les étudiants.</value>
+  </data>
+  <data name="Rooms.Dialog.EditTitle" xml:space="preserve">
+    <value>Modifier la salle {0}</value>
+  </data>
+  <data name="Rooms.Delete.Title" xml:space="preserve">
+    <value>Supprimer la salle</value>
+  </data>
+  <data name="Rooms.Delete.Message" xml:space="preserve">
+    <value>Supprimer la salle {0} ?</value>
+  </data>
+  <data name="Students.Description" xml:space="preserve">
+    <value>Recherchez un étudiant pour voir sa salle d’examen et sa place dans chaque matière.</value>
+  </data>
+  <data name="Students.Search" xml:space="preserve">
+    <value>Rechercher des étudiants</value>
+  </data>
+  <data name="Students.SearchPlaceholder" xml:space="preserve">
+    <value>Rechercher par nom, langue, matière ou salle</value>
+  </data>
+  <data name="Students.ExamRooms" xml:space="preserve">
+    <value>Salles d’examen</value>
+  </data>
+  <data name="Students.NoSubjects" xml:space="preserve">
+    <value>Aucune matière</value>
+  </data>
+  <data name="Students.SubjectLabel" xml:space="preserve">
+    <value>{0} :</value>
+  </data>
+  <data name="Students.NotDistributed" xml:space="preserve">
+    <value>pas encore répartie</value>
+  </data>
+  <data name="Students.SeatSuffix" xml:space="preserve">
+    <value>, rang {0}, place {1}</value>
+  </data>
+  <data name="Students.Empty" xml:space="preserve">
+    <value>Aucun étudiant pour l’instant. Les étudiants sont ajoutés lors de l’importation des matières depuis Excel.</value>
+  </data>
+  <data name="Students.NoMatch" xml:space="preserve">
+    <value>Aucun étudiant ne correspond à « {0} ».</value>
+  </data>
+  <data name="Distribution.Title" xml:space="preserve">
+    <value>{0} · Salle {1}</value>
+  </data>
+  <data name="Distribution.Empty" xml:space="preserve">
+    <value>Aucun étudiant dans cette répartition.</value>
+  </data>
+  <data name="Distribution.NotFound" xml:space="preserve">
+    <value>Répartition introuvable</value>
+  </data>
+  <data name="Distribution.Undo" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="Distribution.ResetLayout" xml:space="preserve">
+    <value>Réinitialiser la disposition</value>
+  </data>
+  <data name="Distribution.Reset.Message" xml:space="preserve">
+    <value>Les places reviennent à l’ordre par défaut : chaque étudiant suivi d’une place vide. L’historique d’annulation est effacé.</value>
+  </data>
+  <data name="Distribution.Hint" xml:space="preserve">
+    <value>Cliquez sur une place, puis sur une autre pour les échanger, ou faites glisser un étudiant. Les modifications sont enregistrées automatiquement.</value>
+  </data>
+  <data name="Distribution.HintSelected" xml:space="preserve">
+    <value>Sélection : {0} ({1}). Cliquez sur une autre place pour échanger, ou appuyez sur Échap pour annuler.</value>
+  </data>
+  <data name="SubjectSeating.Title" xml:space="preserve">
+    <value>{0} · Toutes les salles</value>
+  </data>
+  <data name="SubjectSeating.Description.One" xml:space="preserve">
+    <value>{0} salle. Chaque salle s’imprime sur sa propre page.</value>
+  </data>
+  <data name="SubjectSeating.Description.Other" xml:space="preserve">
+    <value>{0} salles. Chaque salle s’imprime sur sa propre page.</value>
+  </data>
+  <data name="SubjectSeating.LoadFailed" xml:space="preserve">
+    <value>Impossible de charger les plans de placement.</value>
+  </data>
+  <data name="SubjectSeating.Empty.Title" xml:space="preserve">
+    <value>Aucun plan de placement pour cette matière</value>
+  </data>
+  <data name="SubjectSeating.Empty.Hint" xml:space="preserve">
+    <value>Répartissez d’abord la matière dans la page {0}.</value>
+  </data>
+  <data name="SeatChart.Subject" xml:space="preserve">
+    <value>Matière : {0}</value>
+  </data>
+  <data name="SeatChart.Room" xml:space="preserve">
+    <value>Salle : {0}</value>
+  </data>
+  <data name="SeatChart.French" xml:space="preserve">
+    <value>Français : {0}</value>
+  </data>
+  <data name="SeatChart.English" xml:space="preserve">
+    <value>Anglais : {0}</value>
+  </data>
+  <data name="SeatChart.Board" xml:space="preserve">
+    <value>Tableau</value>
+  </data>
+  <data name="Seat.Empty" xml:space="preserve">
+    <value>Place vide</value>
+  </data>
+  <data name="Seat.Position" xml:space="preserve">
+    <value>rang {0}, place {1}</value>
+  </data>
 </root>

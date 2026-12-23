@@ -1,0 +1,28 @@
+using System.Globalization;
+
+using Microsoft.Extensions.Localization;
+
+using StudentsDistribution.Shared;
+
+namespace StudentsDistribution.Client.Shared
+{
+    public static class LocalizationExtensions
+    {
+        /// <summary>
+        /// Formats "{key}.One" or "{key}.Other" with the count as {0}, followed by <paramref name="args"/>.
+        /// Arabic resources word the Other form so it reads correctly for any number.
+        /// </summary>
+        public static string Plural(this IStringLocalizer localizer, string key, int count, params object[] args)
+        {
+            // French uses the singular for 0 too
+            var one = count == 1 || (count == 0 && IsFrench);
+            return localizer[$"{key}.{(one ? "One" : "Other")}", args.Prepend(count).ToArray()];
+        }
+
+        /// <summary>French name in the French UI; English otherwise, since the data has no Arabic names.</summary>
+        public static string DisplayName(this SubjectViewModel subject)
+            => IsFrench && !string.IsNullOrWhiteSpace(subject.FrenchName) ? subject.FrenchName : subject.EnglishName;
+
+        private static bool IsFrench => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+    }
+}

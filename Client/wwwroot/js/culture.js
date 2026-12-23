@@ -29,11 +29,12 @@
 
     // Static markup in index.html is shown before (or without) Blazor, so it can't use the .resx files
     const staticText = {
-        fr: { loading: 'Chargement…', error: 'Une erreur inattendue s’est produite.', reload: 'Recharger', dismiss: 'Fermer' },
-        'ar-LB': { loading: 'جارٍ التحميل…', error: 'حدث خطأ غير متوقع.', reload: 'إعادة التحميل', dismiss: 'إغلاق' }
+        fr: { title: 'Répartition des étudiants', loading: 'Chargement…', error: 'Une erreur inattendue s’est produite.', reload: 'Recharger', dismiss: 'Fermer' },
+        'ar-LB': { title: 'توزيع الطلاب', loading: 'جارٍ التحميل…', error: 'حدث خطأ غير متوقع.', reload: 'إعادة التحميل', dismiss: 'إغلاق' }
     }[culture];
 
     if (staticText) {
+        document.title = staticText.title;
         document.addEventListener('DOMContentLoaded', function () {
             document.querySelectorAll('[data-l10n]').forEach(function (el) {
                 const key = el.getAttribute('data-l10n');

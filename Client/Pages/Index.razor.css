@@ -22,7 +22,7 @@
     color: var(--app-muted);
     font-size: 0.85rem;
     font-weight: 400;
-    margin-left: 0.25rem;
+    margin-inline-start: 0.25rem;
 }
 
 .section-title {
@@ -50,7 +50,7 @@
         align-items: flex-start;
         gap: 1rem;
         padding: 0.875rem 1.25rem;
-        border-left: 3px solid transparent;
+        border-inline-start: 3px solid transparent;
     }
 
         .attention-list li + li {
@@ -59,11 +59,11 @@
 
     /* Over capacity blocks distribution; not distributed is the next step */
     .attention-list .attention-danger {
-        border-left-color: var(--app-danger);
+        border-inline-start-color: var(--app-danger);
     }
 
     .attention-list .attention-warning {
-        border-left-color: var(--app-warning);
+        border-inline-start-color: var(--app-warning);
     }
 
     .attention-list a {

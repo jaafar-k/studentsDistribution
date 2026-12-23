@@ -443,6 +443,14 @@ a, .btn-link {
         content: "An error has occurred."
     }
 
+    html:lang(fr) .blazor-error-boundary::after {
+        content: "Une erreur s’est produite.";
+    }
+
+    html:lang(ar) .blazor-error-boundary::after {
+        content: "حدث خطأ.";
+    }
+
 /* Copyright 2018 Google LLC.
 SPDX-License-Identifier: Apache-2.0 */
 

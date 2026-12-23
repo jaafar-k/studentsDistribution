@@ -9,7 +9,7 @@
 {
     <div class="d-flex justify-content-center align-content-center">
         <div class="spinner-border m-1" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["Common.Loading"]</span>
         </div>
     </div>
 }
@@ -19,31 +19,31 @@ else if (error is not null)
 }
 else if (students.Count == 0)
 {
-    <div class="alert alert-secondary">No students in this distribution.</div>
+    <div class="alert alert-secondary">@L["Distribution.Empty"]</div>
 }
 else
 {
     <div class="page-header no-print">
         <div>
-            <h1 class="page-title">@distribution.Subject.EnglishName · Room @distribution.Room.Number</h1>
+            <h1 class="page-title">@L["Distribution.Title", distribution.Subject.DisplayName(), distribution.Room.Number]</h1>
             <p class="page-description" aria-live="polite">@Hint</p>
         </div>
         <div class="page-actions">
             <button class="btn btn-outline-secondary" @onclick="UndoAsync" disabled="@(undo.Count == 0 || saving)">
-                <span class="oi oi-action-undo me-1" aria-hidden="true"></span> Undo
+                <span class="oi oi-action-undo me-1" aria-hidden="true"></span> @L["Distribution.Undo"]
             </button>
             <button class="btn btn-outline-secondary" @onclick="ResetAsync" disabled="@(IsDefaultLayout || saving)">
-                Reset layout
+                @L["Distribution.ResetLayout"]
             </button>
-            <a class="btn btn-outline-secondary" href="subjects">Back to subjects</a>
+            <a class="btn btn-outline-secondary" href="subjects">@L["Common.BackToSubjects"]</a>
             @if (distribution.Subject.Distributions?.Count > 1)
             {
                 <a class="btn btn-outline-secondary" href="distribution/subject/@distribution.Subject.Id">
-                    Print all rooms
+                    @L["Common.PrintAllRooms"]
                 </a>
             }
             <button class="btn btn-primary" @onclick="Print">
-                <span class="oi oi-print me-1" aria-hidden="true"></span> Print
+                <span class="oi oi-print me-1" aria-hidden="true"></span> @L["Common.Print"]
             </button>
         </div>
     </div>
@@ -69,8 +69,8 @@ else
     bool saving;
 
     string Hint => selectedIndex is int i
-        ? $"{(seats[i]?.Name ?? "Empty seat")} selected ({SeatChart.Position(i)}). Click another seat to swap, or press Esc to cancel."
-        : "Click a seat, then another seat to swap them, or drag a student. Changes are saved automatically.";
+        ? L["Distribution.HintSelected", seats[i]?.Name ?? L["Seat.Empty"], SeatChart.Position(L, i)]
+        : L["Distribution.Hint"];
 
     bool IsDefaultLayout => seats.SequenceEqual(SeatChart.DefaultSeats(students));
 
@@ -81,7 +81,7 @@ else
             var response = await (await _httpClient.GetAsync("api/distribution/" + Id))
                 .ReadMyResponseAsync<DistributionViewModel>();
             if (response.Error || response.Data is null)
-                error = response.Message ?? "Distribution not found";
+                error = response.Message ?? L["Distribution.NotFound"];
             else
             {
                 distribution = response.Data;
@@ -91,7 +91,7 @@ else
         }
         catch (HttpRequestException)
         {
-            error = "Could not reach the server.";
+            error = L["Common.ServerUnreachable"];
         }
         isLoading = false;
     }
@@ -136,9 +136,9 @@ else
     async Task ResetAsync()
     {
         var confirmed = await DialogService.Confirm(
-            "Seats go back to the default order: each student followed by an empty seat. Undo history is cleared.",
-            "Reset layout",
-            new ConfirmOptions() { OkButtonText = "Reset layout", CancelButtonText = "Cancel" });
+            L["Distribution.Reset.Message"],
+            L["Distribution.ResetLayout"],
+            new ConfirmOptions() { OkButtonText = L["Distribution.ResetLayout"], CancelButtonText = L["Common.Cancel"] });
         if (confirmed != true || saving)
             return;
 
@@ -151,7 +151,7 @@ else
         }
         catch (HttpRequestException)
         {
-            response = MyResponse.Error<bool>("Could not reach the server.");
+            response = MyResponse.Error<bool>(L["Common.ServerUnreachable"]);
         }
         saving = false;
 
@@ -177,7 +177,7 @@ else
         }
         catch (HttpRequestException)
         {
-            response = MyResponse.Error<List<int?>>("Could not reach the server.");
+            response = MyResponse.Error<List<int?>>(L["Common.ServerUnreachable"]);
         }
         saving = false;
         if (response.Error)

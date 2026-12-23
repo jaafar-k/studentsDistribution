@@ -93,4 +93,436 @@
   <data name="Error.RequestFailed" xml:space="preserve">
     <value>تعذّر تنفيذ الطلب: {0} {1}</value>
   </data>
+  <data name="App.University" xml:space="preserve">
+    <value>الجامعة اللبنانية</value>
+  </data>
+  <data name="App.Faculty" xml:space="preserve">
+    <value>كلية التكنولوجيا</value>
+  </data>
+  <data name="Common.Actions" xml:space="preserve">
+    <value>الإجراءات</value>
+  </data>
+  <data name="Common.Name" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="Common.Language" xml:space="preserve">
+    <value>اللغة</value>
+  </data>
+  <data name="Common.Semester" xml:space="preserve">
+    <value>الفصل</value>
+  </data>
+  <data name="Common.Subject" xml:space="preserve">
+    <value>المادة</value>
+  </data>
+  <data name="Common.Room" xml:space="preserve">
+    <value>القاعة</value>
+  </data>
+  <data name="Common.RoomNumber" xml:space="preserve">
+    <value>القاعة {0}</value>
+  </data>
+  <data name="Common.ListSeparator" xml:space="preserve">
+    <value>، </value>
+  </data>
+  <data name="Common.LanguageCounts" xml:space="preserve">
+    <value>⁦{0} EN⁩، ⁦{1} FR⁩</value>
+  </data>
+  <data name="Common.StudentCount.One" xml:space="preserve">
+    <value>طالب واحد</value>
+  </data>
+  <data name="Common.StudentCount.Other" xml:space="preserve">
+    <value>عدد الطلاب: {0}</value>
+  </data>
+  <data name="Common.SubjectCount.One" xml:space="preserve">
+    <value>مادة واحدة</value>
+  </data>
+  <data name="Common.SubjectCount.Other" xml:space="preserve">
+    <value>عدد المواد: {0}</value>
+  </data>
+  <data name="Common.BackToSubjects" xml:space="preserve">
+    <value>العودة إلى المواد</value>
+  </data>
+  <data name="Common.PrintAllRooms" xml:space="preserve">
+    <value>طباعة جميع القاعات</value>
+  </data>
+  <data name="Common.ServerUnreachable" xml:space="preserve">
+    <value>تعذّر الاتصال بالخادم.</value>
+  </data>
+  <data name="Grid.PagingSummary" xml:space="preserve">
+    <value>الصفحة {0} من {1} (العناصر: {2})</value>
+  </data>
+  <data name="Grid.Empty" xml:space="preserve">
+    <value>لا توجد بيانات لعرضها.</value>
+  </data>
+  <data name="Grid.Filter" xml:space="preserve">
+    <value>تصفية</value>
+  </data>
+  <data name="Grid.And" xml:space="preserve">
+    <value>و</value>
+  </data>
+  <data name="Grid.Or" xml:space="preserve">
+    <value>أو</value>
+  </data>
+  <data name="Grid.Equals" xml:space="preserve">
+    <value>يساوي</value>
+  </data>
+  <data name="Grid.NotEquals" xml:space="preserve">
+    <value>لا يساوي</value>
+  </data>
+  <data name="Grid.LessThan" xml:space="preserve">
+    <value>أقل من</value>
+  </data>
+  <data name="Grid.LessThanOrEquals" xml:space="preserve">
+    <value>أقل من أو يساوي</value>
+  </data>
+  <data name="Grid.GreaterThan" xml:space="preserve">
+    <value>أكبر من</value>
+  </data>
+  <data name="Grid.GreaterThanOrEquals" xml:space="preserve">
+    <value>أكبر من أو يساوي</value>
+  </data>
+  <data name="Grid.Contains" xml:space="preserve">
+    <value>يحتوي على</value>
+  </data>
+  <data name="Grid.DoesNotContain" xml:space="preserve">
+    <value>لا يحتوي على</value>
+  </data>
+  <data name="Grid.StartsWith" xml:space="preserve">
+    <value>يبدأ بـ</value>
+  </data>
+  <data name="Grid.EndsWith" xml:space="preserve">
+    <value>ينتهي بـ</value>
+  </data>
+  <data name="Grid.IsNull" xml:space="preserve">
+    <value>فارغ</value>
+  </data>
+  <data name="Grid.IsNotNull" xml:space="preserve">
+    <value>غير فارغ</value>
+  </data>
+  <data name="Grid.ClearFilter" xml:space="preserve">
+    <value>مسح</value>
+  </data>
+  <data name="Grid.ApplyFilter" xml:space="preserve">
+    <value>تطبيق</value>
+  </data>
+  <data name="Theme.Label" xml:space="preserve">
+    <value>المظهر</value>
+  </data>
+  <data name="Theme.Light" xml:space="preserve">
+    <value>فاتح</value>
+  </data>
+  <data name="Theme.Dark" xml:space="preserve">
+    <value>داكن</value>
+  </data>
+  <data name="Theme.System" xml:space="preserve">
+    <value>النظام</value>
+  </data>
+  <data name="Theme.LightTitle" xml:space="preserve">
+    <value>المظهر الفاتح</value>
+  </data>
+  <data name="Theme.DarkTitle" xml:space="preserve">
+    <value>المظهر الداكن</value>
+  </data>
+  <data name="Theme.SystemTitle" xml:space="preserve">
+    <value>مطابقة مظهر النظام</value>
+  </data>
+  <data name="Template.Download" xml:space="preserve">
+    <value>تنزيل النموذج</value>
+  </data>
+  <data name="Index.Description" xml:space="preserve">
+    <value>ما تبقّى إنجازه قبل الامتحانات، وأماكن جلوس طلاب كل مادة.</value>
+  </data>
+  <data name="Index.Seats" xml:space="preserve">
+    <value>المقاعد</value>
+  </data>
+  <data name="Index.Empty.Hint" xml:space="preserve">
+    <value>استورد المواد من Excel في صفحة {0}، ثم وزّعها على القاعات.</value>
+  </data>
+  <data name="Index.NeedsAttention" xml:space="preserve">
+    <value>يتطلب المتابعة</value>
+  </data>
+  <data name="Index.AllClear" xml:space="preserve">
+    <value>جميع المواد التي لها طلاب موزّعة، وتتّسع لها المقاعد المتاحة.</value>
+  </data>
+  <data name="Index.OverCapacity.One" xml:space="preserve">
+    <value>مادة واحدة يتجاوز عدد طلابها مجموع المقاعد في جميع القاعات ({1})</value>
+  </data>
+  <data name="Index.OverCapacity.Other" xml:space="preserve">
+    <value>مواد يتجاوز عدد طلابها مجموع المقاعد في جميع القاعات ({1}): {0}</value>
+  </data>
+  <data name="Index.ManageRooms" xml:space="preserve">
+    <value>إدارة القاعات</value>
+  </data>
+  <data name="Index.NotDistributed.One" xml:space="preserve">
+    <value>مادة واحدة لم تُوزَّع بعد</value>
+  </data>
+  <data name="Index.NotDistributed.Other" xml:space="preserve">
+    <value>مواد لم تُوزَّع بعد: {0}</value>
+  </data>
+  <data name="Index.DistributeOnSubjects" xml:space="preserve">
+    <value>التوزيع من صفحة المواد</value>
+  </data>
+  <data name="Index.RoomsBySubject" xml:space="preserve">
+    <value>القاعات حسب المادة</value>
+  </data>
+  <data name="Index.NotDistributedShort" xml:space="preserve">
+    <value>غير موزّعة</value>
+  </data>
+  <data name="Subjects.Description" xml:space="preserve">
+    <value>استورد المواد والطلاب من ملفات Excel، ثم وزّع طلاب كل مادة على القاعات.</value>
+  </data>
+  <data name="Subjects.DistributeAll" xml:space="preserve">
+    <value>توزيع الكل</value>
+  </data>
+  <data name="Subjects.Distributing" xml:space="preserve">
+    <value>جارٍ التوزيع…</value>
+  </data>
+  <data name="Subjects.ImportFromExcel" xml:space="preserve">
+    <value>استيراد من Excel (الحد الأقصى {0})</value>
+  </data>
+  <data name="Subjects.EnglishName" xml:space="preserve">
+    <value>الاسم بالإنجليزية</value>
+  </data>
+  <data name="Subjects.FrenchName" xml:space="preserve">
+    <value>الاسم بالفرنسية</value>
+  </data>
+  <data name="Subjects.Distributed" xml:space="preserve">
+    <value>موزّعة</value>
+  </data>
+  <data name="Subjects.Tab.Distributions" xml:space="preserve">
+    <value>التوزيع على القاعات</value>
+  </data>
+  <data name="Subjects.Tab.AllStudents" xml:space="preserve">
+    <value>جميع الطلاب</value>
+  </data>
+  <data name="Subjects.StudentCount" xml:space="preserve">
+    <value>عدد الطلاب</value>
+  </data>
+  <data name="Subjects.Empty.Title" xml:space="preserve">
+    <value>لا توجد مواد بعد</value>
+  </data>
+  <data name="Subjects.Empty.Hint" xml:space="preserve">
+    <value>استخدم «استيراد من Excel» لإضافة المواد والطلاب.</value>
+  </data>
+  <data name="Subjects.NoMatch" xml:space="preserve">
+    <value>لا توجد مواد تطابق عوامل التصفية.</value>
+  </data>
+  <data name="Subjects.DistributeAll.Title" xml:space="preserve">
+    <value>توزيع جميع المواد</value>
+  </data>
+  <data name="Subjects.DistributeAll.Message.One" xml:space="preserve">
+    <value>توزيع المادة على القاعات؟ ستُستبدل التوزيعات الحالية.</value>
+  </data>
+  <data name="Subjects.DistributeAll.Message.Other" xml:space="preserve">
+    <value>توزيع جميع المواد ({0}) على القاعات؟ ستُستبدل التوزيعات الحالية.</value>
+  </data>
+  <data name="Subjects.DistributeAll.CustomLayout.One" xml:space="preserve">
+    <value>ستفقد مادة واحدة ترتيب المقاعد المخصّص لها.</value>
+  </data>
+  <data name="Subjects.DistributeAll.CustomLayout.Other" xml:space="preserve">
+    <value>عدد المواد التي ستفقد ترتيب المقاعد المخصّص لها: {0}.</value>
+  </data>
+  <data name="Subjects.Redistribute.Title" xml:space="preserve">
+    <value>إعادة توزيع المادة</value>
+  </data>
+  <data name="Subjects.Redistribute.Message" xml:space="preserve">
+    <value>ستؤدي إعادة التوزيع إلى إعادة ضبط ترتيب المقاعد المخصّص لمادة {0}.</value>
+  </data>
+  <data name="Subjects.Redistribute" xml:space="preserve">
+    <value>إعادة التوزيع</value>
+  </data>
+  <data name="Subjects.Import.TooManyFiles" xml:space="preserve">
+    <value>الحد الأقصى لعدد الملفات في المرة الواحدة: {0}. عدد الملفات المحددة: {1}.</value>
+  </data>
+  <data name="Subjects.Import.NotXlsx" xml:space="preserve">
+    <value>الملف «{0}» ليس بصيغة xlsx.</value>
+  </data>
+  <data name="Subjects.Import.TooLarge" xml:space="preserve">
+    <value>حجم الملف «{0}» يتجاوز {1} ميغابايت.</value>
+  </data>
+  <data name="Subjects.Import.CannotImport" xml:space="preserve">
+    <value>تعذّر استيراد الملفات</value>
+  </data>
+  <data name="Subjects.Import.Title" xml:space="preserve">
+    <value>استيراد من Excel</value>
+  </data>
+  <data name="Subjects.Import.Failed" xml:space="preserve">
+    <value>فشل الاستيراد</value>
+  </data>
+  <data name="Subjects.Exported" xml:space="preserve">
+    <value>تم تصدير التوزيعات إلى ملف Excel</value>
+  </data>
+  <data name="Import.Errors" xml:space="preserve">
+    <value>صحّح المشكلات أدناه، ثم اختر الملفات من جديد. لم يتم تغيير أي بيانات.</value>
+  </data>
+  <data name="Import.File" xml:space="preserve">
+    <value>الملف</value>
+  </data>
+  <data name="Import.Semesters" xml:space="preserve">
+    <value>الفصول</value>
+  </data>
+  <data name="Import.EnglishStudents" xml:space="preserve">
+    <value>طلاب EN</value>
+  </data>
+  <data name="Import.FrenchStudents" xml:space="preserve">
+    <value>طلاب FR</value>
+  </data>
+  <data name="Import.DeletesAssignments" xml:space="preserve">
+    <value>ستُحذف أيضًا توزيعات القاعات الحالية، مع الإبقاء على القاعات نفسها.</value>
+  </data>
+  <data name="Import.Summary.New" xml:space="preserve">
+    <value>سيتم استيراد المواد ({2}) والطلاب ({3}).</value>
+  </data>
+  <data name="Import.Summary.Replace" xml:space="preserve">
+    <value>سيتم استبدال البيانات الحالية (المواد: {4}، الطلاب: {5}) بالبيانات الجديدة (المواد: {6}، الطلاب: {7}).</value>
+  </data>
+  <data name="Rooms.Description" xml:space="preserve">
+    <value>قاعات الامتحانات وسعتها من المقاعد، وتُستخدم عند توزيع الطلاب.</value>
+  </data>
+  <data name="Rooms.New" xml:space="preserve">
+    <value>قاعة جديدة</value>
+  </data>
+  <data name="Rooms.Number" xml:space="preserve">
+    <value>الرقم</value>
+  </data>
+  <data name="Rooms.Capacity" xml:space="preserve">
+    <value>السعة</value>
+  </data>
+  <data name="Rooms.SeatCount.One" xml:space="preserve">
+    <value>مقعد واحد</value>
+  </data>
+  <data name="Rooms.SeatCount.Other" xml:space="preserve">
+    <value>عدد المقاعد: {0}</value>
+  </data>
+  <data name="Rooms.RoomCount.One" xml:space="preserve">
+    <value>قاعة واحدة</value>
+  </data>
+  <data name="Rooms.RoomCount.Other" xml:space="preserve">
+    <value>عدد القاعات: {0}</value>
+  </data>
+  <data name="Rooms.Summary" xml:space="preserve">
+    <value>عدد المقاعد: {2}، عدد القاعات: {3}.</value>
+  </data>
+  <data name="Rooms.NoRoomsYet" xml:space="preserve">
+    <value>لا توجد قاعات بعد.</value>
+  </data>
+  <data name="Rooms.LargestSubject" xml:space="preserve">
+    <value>المادة الأكبر: {0}، {1}.</value>
+  </data>
+  <data name="Rooms.Shortfall.One" xml:space="preserve">
+    <value>أضف مقعدًا واحدًا لتوزيع {1}.</value>
+  </data>
+  <data name="Rooms.Shortfall.Other" xml:space="preserve">
+    <value>أضف مقاعد لتوزيع {1} (العدد المطلوب: {0}).</value>
+  </data>
+  <data name="Rooms.ShortfallMore.One" xml:space="preserve">
+    <value>أضف مقعدًا واحدًا إضافيًا لتوزيع {1}.</value>
+  </data>
+  <data name="Rooms.ShortfallMore.Other" xml:space="preserve">
+    <value>أضف مقاعد إضافية لتوزيع {1} (العدد المطلوب: {0}).</value>
+  </data>
+  <data name="Rooms.Empty" xml:space="preserve">
+    <value>لا توجد قاعات بعد. أضف قاعة لبدء توزيع الطلاب.</value>
+  </data>
+  <data name="Rooms.Dialog.EditTitle" xml:space="preserve">
+    <value>تعديل القاعة {0}</value>
+  </data>
+  <data name="Rooms.Delete.Title" xml:space="preserve">
+    <value>حذف القاعة</value>
+  </data>
+  <data name="Rooms.Delete.Message" xml:space="preserve">
+    <value>هل تريد حذف القاعة {0}؟</value>
+  </data>
+  <data name="Students.Description" xml:space="preserve">
+    <value>ابحث عن طالب لمعرفة قاعة امتحانه ومقعده في كل مادة.</value>
+  </data>
+  <data name="Students.Search" xml:space="preserve">
+    <value>البحث عن الطلاب</value>
+  </data>
+  <data name="Students.SearchPlaceholder" xml:space="preserve">
+    <value>ابحث بالاسم أو اللغة أو المادة أو القاعة</value>
+  </data>
+  <data name="Students.ExamRooms" xml:space="preserve">
+    <value>قاعات الامتحانات</value>
+  </data>
+  <data name="Students.NoSubjects" xml:space="preserve">
+    <value>لا توجد مواد</value>
+  </data>
+  <data name="Students.SubjectLabel" xml:space="preserve">
+    <value>{0}:</value>
+  </data>
+  <data name="Students.NotDistributed" xml:space="preserve">
+    <value>لم تُوزَّع بعد</value>
+  </data>
+  <data name="Students.SeatSuffix" xml:space="preserve">
+    <value>، الصف {0}، المقعد {1}</value>
+  </data>
+  <data name="Students.Empty" xml:space="preserve">
+    <value>لا يوجد طلاب بعد. يُضاف الطلاب عند استيراد المواد من Excel.</value>
+  </data>
+  <data name="Students.NoMatch" xml:space="preserve">
+    <value>لا يوجد طلاب يطابقون «{0}».</value>
+  </data>
+  <data name="Distribution.Title" xml:space="preserve">
+    <value>{0} · القاعة {1}</value>
+  </data>
+  <data name="Distribution.Empty" xml:space="preserve">
+    <value>لا يوجد طلاب في هذا التوزيع.</value>
+  </data>
+  <data name="Distribution.NotFound" xml:space="preserve">
+    <value>التوزيع غير موجود</value>
+  </data>
+  <data name="Distribution.Undo" xml:space="preserve">
+    <value>تراجع</value>
+  </data>
+  <data name="Distribution.ResetLayout" xml:space="preserve">
+    <value>إعادة ضبط الترتيب</value>
+  </data>
+  <data name="Distribution.Reset.Message" xml:space="preserve">
+    <value>تعود المقاعد إلى الترتيب الافتراضي: كل طالب يليه مقعد فارغ. ويُمسح سجل التراجع.</value>
+  </data>
+  <data name="Distribution.Hint" xml:space="preserve">
+    <value>انقر على مقعد ثم على مقعد آخر لتبديلهما، أو اسحب طالبًا. تُحفظ التغييرات تلقائيًا.</value>
+  </data>
+  <data name="Distribution.HintSelected" xml:space="preserve">
+    <value>تم تحديد {0} ({1}). انقر على مقعد آخر للتبديل، أو اضغط Esc للإلغاء.</value>
+  </data>
+  <data name="SubjectSeating.Title" xml:space="preserve">
+    <value>{0} · جميع القاعات</value>
+  </data>
+  <data name="SubjectSeating.Description.One" xml:space="preserve">
+    <value>قاعة واحدة. تُطبع كل قاعة على صفحة مستقلة.</value>
+  </data>
+  <data name="SubjectSeating.Description.Other" xml:space="preserve">
+    <value>عدد القاعات: {0}. تُطبع كل قاعة على صفحة مستقلة.</value>
+  </data>
+  <data name="SubjectSeating.LoadFailed" xml:space="preserve">
+    <value>تعذّر تحميل مخططات المقاعد.</value>
+  </data>
+  <data name="SubjectSeating.Empty.Title" xml:space="preserve">
+    <value>لا توجد مخططات مقاعد لهذه المادة</value>
+  </data>
+  <data name="SubjectSeating.Empty.Hint" xml:space="preserve">
+    <value>وزّع المادة أولًا من صفحة {0}.</value>
+  </data>
+  <data name="SeatChart.Subject" xml:space="preserve">
+    <value>المادة: {0}</value>
+  </data>
+  <data name="SeatChart.Room" xml:space="preserve">
+    <value>القاعة: {0}</value>
+  </data>
+  <data name="SeatChart.French" xml:space="preserve">
+    <value>الفرنسية: {0}</value>
+  </data>
+  <data name="SeatChart.English" xml:space="preserve">
+    <value>الإنجليزية: {0}</value>
+  </data>
+  <data name="SeatChart.Board" xml:space="preserve">
+    <value>اللوح</value>
+  </data>
+  <data name="Seat.Empty" xml:space="preserve">
+    <value>مقعد فارغ</value>
+  </data>
+  <data name="Seat.Position" xml:space="preserve">
+    <value>الصف {0}، المقعد {1}</value>
+  </data>
 </root>

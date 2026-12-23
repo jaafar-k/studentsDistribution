@@ -2,7 +2,7 @@
 @inject IJSRuntime JS
 @inject NotificationService _notification
 
-<button type="button" class="btn btn-link p-0 align-baseline" @onclick="download">Download template</button>
+<button type="button" class="btn btn-link p-0 align-baseline" @onclick="download">@L["Template.Download"]</button>
 
 @code {
     private async Task download()

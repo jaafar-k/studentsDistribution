@@ -11,18 +11,18 @@
 
 <div class="page-header">
     <div>
-        <h1 class="page-title">Subjects</h1>
-        <p class="page-description">Import subjects and students from Excel, then distribute each subject into rooms.</p>
+        <h1 class="page-title">@L["Nav.Subjects"]</h1>
+        <p class="page-description">@L["Subjects.Description"]</p>
     </div>
     <div class="page-actions">
-        <RadzenButton Click="distributeAll" Icon="dashboard" Text="Distribute all"
-                      ButtonStyle="ButtonStyle.Light" IsBusy="isDistributingAll" BusyText="Distributing..."
+        <RadzenButton Click="distributeAll" Icon="dashboard" Text="@L["Subjects.DistributeAll"]"
+                      ButtonStyle="ButtonStyle.Light" IsBusy="isDistributingAll" BusyText="@L["Subjects.Distributing"]"
                       Disabled="isLoading || subjectList.Count == 0" />
-        <RadzenButton Click="export" Icon="get_app" Text="Export"
+        <RadzenButton Click="export" Icon="get_app" Text="@L["Common.Export"]"
                       ButtonStyle="ButtonStyle.Info" />
         <RadzenButton ButtonStyle="ButtonStyle.Primary" style="position:relative">
             <span class="oi oi-data-transfer-upload me-1" aria-hidden="true"></span>
-            Import from Excel (up to @maxAllowedFiles)
+            @L["Subjects.ImportFromExcel", maxAllowedFiles]
             <InputFile OnChange="@AddStudentsFromExcel" multiple class="importButton"
                        accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
         </RadzenButton>
@@ -32,7 +32,7 @@
 {
     <div class="d-flex justify-content-center align-content-center">
         <div class="spinner-border m-1" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden">@L["Common.Loading"]</span>
         </div>
     </div>
 }
@@ -46,19 +46,19 @@
                 ExpandMode="DataGridExpandMode.Multiple">
         <Columns>
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="EnglishName"
-                              Title="Name (En)" MinWidth="100px" />
+                              Title="@L["Subjects.EnglishName"]" MinWidth="100px" />
             <RadzenDataGridColumn TItem="SubjectViewModel" Property="FrenchName"
-                              Title="Name (Fr)" MinWidth="100px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="Semester"
+                              Title="@L["Subjects.FrenchName"]" MinWidth="100px" />
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Semester" Title="@L["Common.Semester"]"
                               Width="120px" />
-            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="Actions"
+            <RadzenDataGridColumn TItem="SubjectViewModel" Property="Id" Title="@L["Common.Actions"]"
                               Filterable=false Sortable=false Width="150px">
                 <Template Context="subject">
-                    <RadzenButton Text="Distribute" Click="args => distribute(subject)"
+                    <RadzenButton Text="@L["Common.Distribute"]" Click="args => distribute(subject)"
                               ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" Icon="dashboard" />
                     @if (subject.Distributions.Count > 0)
                     {
-                        <span class="oi oi-check text-success ms-2" title="Distributed"></span>
+                        <span class="oi oi-check text-success ms-2" title="@L["Subjects.Distributed"]"></span>
                     }
                 </Template>
             </RadzenDataGridColumn>
@@ -66,12 +66,12 @@
         <Template Context="subject">
             <RadzenTabs>
                 <Tabs>
-                    <RadzenTabsItem Text="Distributions">
+                    <RadzenTabsItem Text="@L["Subjects.Tab.Distributions"]">
                         @if (subject.Distributions?.Count > 0)
                         {
                             <div class="d-flex justify-content-end mb-2">
                                 <a class="btn btn-sm btn-outline-secondary" href="distribution/subject/@subject.Id">
-                                    <span class="oi oi-print me-1" aria-hidden="true"></span>Print all rooms
+                                    <span class="oi oi-print me-1" aria-hidden="true"></span>@L["Common.PrintAllRooms"]
                                 </a>
                             </div>
                         }
@@ -79,25 +79,25 @@
                                     TItem="DistributionViewModel"
                                     AllowFiltering AllowSorting AllowPaging ShowPagingSummary>
                             <Columns>
-                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="Room"
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="@L["Common.Room"]"
                                                   Filterable=false Sortable=false Width="100px">
                                     <Template Context="distribution">
                                         @distribution.Room.Number
                                     </Template>
                                 </RadzenDataGridColumn>
                                 <RadzenDataGridColumn TItem="DistributionViewModel"
-                                                  Title="Student Count" Width="100px" Sortable=false
+                                                  Title="@L["Subjects.StudentCount"]" Width="100px" Sortable=false
                                                   Filterable=false>
                                     <Template Context="distribution">
-                                        @distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN
+                                        <bdi>@distribution.Students.Where(s => s.Language.ToUpper() == "EN").Count() EN</bdi>
                                         <br />
-                                        @distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR
+                                        <bdi>@distribution.Students.Where(s => s.Language.ToUpper() == "FR").Count() FR</bdi>
                                     </Template>
                                 </RadzenDataGridColumn>
-                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="View"
+                                <RadzenDataGridColumn TItem="DistributionViewModel" Title="@L["Common.View"]"
                                                   Filterable=false Sortable=false Width="130px">
                                     <Template Context="distribution">
-                                        <RadzenButton Text="View" Width="100px"
+                                        <RadzenButton Text="@L["Common.View"]" Width="100px"
                                                   Click="args => viewDistribution(distribution.Id)"
                                                   ButtonStyle="ButtonStyle.Light" Size="ButtonSize.Small" />
                                     </Template>
@@ -105,13 +105,13 @@
                             </Columns>
                         </AppDataGrid>
                     </RadzenTabsItem>
-                    <RadzenTabsItem Text="All Students">
+                    <RadzenTabsItem Text="@L["Subjects.Tab.AllStudents"]">
                         <AppDataGrid Data="@subject.Students" TItem="StudentViewModel"
                                     AllowFiltering AllowPaging AllowSorting>
                             <Columns>
                                 <RadzenDataGridColumn TItem="StudentViewModel" Property="Name"
-                                                  Title="Name" Width="200px" />
-                                <RadzenDataGridColumn TItem="StudentViewModel" Title="Language"
+                                                  Title="@L["Common.Name"]" Width="200px" />
+                                <RadzenDataGridColumn TItem="StudentViewModel" Title="@L["Common.Language"]"
                                                   Property="Language" Width="120px" />
                             </Columns>
                         </AppDataGrid>
@@ -124,15 +124,15 @@
             @if (subjectList.Count == 0)
             {
                 <div class="empty-state">
-                    <h2>No subjects yet</h2>
-                    <p>Use Import from Excel to add subjects and students.</p>
+                    <h2>@L["Subjects.Empty.Title"]</h2>
+                    <p>@L["Subjects.Empty.Hint"]</p>
                     <p class="mt-2"><TemplateDownloadLink /></p>
                 </div>
             }
             else
             {
                 <div class="empty-state">
-                    <p>No subjects match the filters.</p>
+                    <p>@L["Subjects.NoMatch"]</p>
                 </div>
             }
         </EmptyTemplate>
@@ -172,12 +172,12 @@
     protected async Task distributeAll()
     {
         var customCount = subjectList.Count(hasCustomLayout);
-        var message = $"Distribute all {subjectList.Count} subjects into rooms? Existing distributions are replaced.";
+        var message = L.Plural("Subjects.DistributeAll.Message", subjectList.Count);
         if (customCount > 0)
-            message += $" {customCount} subject(s) will lose their custom seat layout.";
+            message += " " + L.Plural("Subjects.DistributeAll.CustomLayout", customCount);
 
-        var confirmed = await DialogService.Confirm(message, "Distribute all subjects",
-            new ConfirmOptions() { OkButtonText = "Distribute all", CancelButtonText = "Cancel" });
+        var confirmed = await DialogService.Confirm(message, L["Subjects.DistributeAll.Title"],
+            new ConfirmOptions() { OkButtonText = L["Subjects.DistributeAll"], CancelButtonText = L["Common.Cancel"] });
         if (confirmed != true)
             return;
 
@@ -207,8 +207,8 @@
         if (hasCustomLayout(subject))
         {
             var confirmed = await DialogService.Confirm(
-                $"Redistributing resets the custom seat layout for {subject.EnglishName}.", "Redistribute subject",
-                new ConfirmOptions() { OkButtonText = "Redistribute", CancelButtonText = "Cancel" });
+                L["Subjects.Redistribute.Message", subject.DisplayName()], L["Subjects.Redistribute.Title"],
+                new ConfirmOptions() { OkButtonText = L["Subjects.Redistribute"], CancelButtonText = L["Common.Cancel"] });
             if (confirmed != true)
                 return;
         }
@@ -242,17 +242,17 @@
     {
         if (e.FileCount > maxAllowedFiles)
         {
-            await showImportError($"You can import up to {maxAllowedFiles} files at once. You selected {e.FileCount}.");
+            await showImportError(L["Subjects.Import.TooManyFiles", maxAllowedFiles, e.FileCount]);
             return;
         }
 
         var files = e.GetMultipleFiles(maxAllowedFiles);
         var invalidFiles = files
             .Where(f => !f.Name.EndsWith(".xlsx", StringComparison.OrdinalIgnoreCase))
-            .Select(f => $"\"{f.Name}\" is not an .xlsx file.")
+            .Select(f => L["Subjects.Import.NotXlsx", f.Name].Value)
             .Concat(files
                 .Where(f => f.Size > maxFileSize)
-                .Select(f => $"\"{f.Name}\" is larger than {maxFileSize / (1024 * 1024)} MB."))
+                .Select(f => L["Subjects.Import.TooLarge", f.Name, maxFileSize / (1024 * 1024)].Value))
             .ToList();
         if (invalidFiles.Count > 0)
         {
@@ -271,7 +271,7 @@
             }
 
             var confirmed = await DialogService.OpenAsync<ImportPreviewDialog>(
-                previewResponse.Data.Errors.Count > 0 ? "Files can't be imported" : "Import from Excel",
+                previewResponse.Data.Errors.Count > 0 ? L["Subjects.Import.CannotImport"] : L["Subjects.Import.Title"],
                 new Dictionary<string, object> { [nameof(ImportPreviewDialog.Preview)] = previewResponse.Data },
                 new DialogOptions { Width = "600px" });
             if (confirmed is not true)
@@ -313,7 +313,7 @@
 
     // Dialog instead of a toast so multi-line error details stay readable
     private Task showImportError(string message)
-        => DialogService.OpenAsync("Import failed", ds =>
+        => DialogService.OpenAsync(L["Subjects.Import.Failed"], ds =>
             @<div style="white-space: pre-line">@message</div>);
 
     private async Task export()
@@ -336,7 +336,7 @@
         using var streamRef = new DotNetStreamReference(stream);
         await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
 
-        _notification.Notify(Notification.GetMessage(false, "Exported distributions to excel file"));
+        _notification.Notify(Notification.GetMessage(false, L["Subjects.Exported"]));
     }
 
     private int CountStudentsByLanguage(List<StudentViewModel> students, string language)

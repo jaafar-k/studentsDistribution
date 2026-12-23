@@ -15,6 +15,15 @@ html:lang(ar) .rz-button, html:lang(ar) input, html:lang(ar) select, html:lang(a
     margin-left: 0;
 }
 
+[dir=rtl] .blazor-error-boundary {
+    padding: 1rem 3.7rem 1rem 1rem;
+    background-position: right 1rem center;
+}
+
+[dir=rtl] .oi-action-undo {
+    transform: scaleX(-1);
+}
+
 [dir=rtl] #blazor-error-ui .dismiss {
     right: auto;
     left: 0.75rem;
