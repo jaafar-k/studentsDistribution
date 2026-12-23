@@ -227,7 +227,8 @@
         }
 
     [data-theme="dark"] .rz-dropdown-label,
-    [data-theme="dark"] .rz-dropdown-trigger {
+    [data-theme="dark"] .rz-dropdown-trigger,
+    [data-theme="dark"] .rz-spinner-input {
         color: var(--app-text);
     }
 

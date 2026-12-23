@@ -62,9 +62,31 @@
             <Columns>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Number" Title="@L["Rooms.Number"]"
                                   MinWidth="120px">
+                    <EditTemplate Context="data">
+                        <div class="room-edit" @onkeyup="onEditKey">
+                            <RadzenNumeric TValue="int?" @bind-Value="draftNumber" ShowUpDown="false"
+                                           class="@editInputClass(NumberError)"
+                                           Placeholder="@L["Rooms.Number"]" />
+                            @if (editSubmitted && NumberError is not null)
+                            {
+                                <div class="validation-message">@NumberError</div>
+                            }
+                        </div>
+                    </EditTemplate>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Capacity"
                                   Title="@L["Rooms.Capacity"]" MinWidth="120px">
+                    <EditTemplate Context="data">
+                        <div class="room-edit" @onkeyup="onEditKey">
+                            <RadzenNumeric TValue="int?" @bind-Value="draftCapacity" ShowUpDown="false"
+                                           class="@editInputClass(CapacityError)"
+                                           Placeholder="@L["Rooms.Capacity"]" />
+                            @if (editSubmitted && CapacityError is not null)
+                            {
+                                <div class="validation-message">@CapacityError</div>
+                            }
+                        </div>
+                    </EditTemplate>
                 </RadzenDataGridColumn>
                 <RadzenDataGridColumn TItem="RoomViewModel" Property="Id" Title="@L["Common.Actions"]"
                                   Width="110px" Filterable=false Sortable=false>
@@ -74,6 +96,12 @@
                         <RadzenButton Click="args => onDelete(data)" Icon="delete" title="@L["Common.Delete"]"
                                   ButtonStyle="ButtonStyle.Danger" Size="ButtonSize.Small" />
                     </Template>
+                    <EditTemplate Context="data">
+                        <RadzenButton Click="args => onSave(data)" Icon="check" title="@L["Common.Save"]"
+                                  ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small" Disabled="isSavingEdit" />
+                        <RadzenButton Click="args => onCancelEdit(data)" Icon="close" title="@L["Common.Cancel"]"
+                                  ButtonStyle="ButtonStyle.Secondary" Size="ButtonSize.Small" Disabled="isSavingEdit" />
+                    </EditTemplate>
                 </RadzenDataGridColumn>
             </Columns>
         </AppDataGrid>
@@ -120,115 +148,158 @@
 
     protected async Task onAdd()
     {
-        RoomViewModel room = new();
-        var result = await DialogService.OpenAsync(
-        L["Rooms.New"], ds =>
-        @<div>
-            <div class="row">
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="Number">@L["Rooms.Number"]</label>
-                        <input form="Number" @bind="@room.Number"
-                           type="number" min="0" max="999" class="form-control" />
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group">
-                        <label for="Capacity">@L["Rooms.Capacity"]</label>
-                        <input @bind="@room.Capacity" form="Capacity"
-                           type="number" min="0" max="999" class="form-control" />
-                    </div>
-                </div>
-            </div>
-            <br />
-            <RadzenButton Text="@L["Common.Save"]" Click="() => ds.Close(true)"
-                      Style="margin-bottom: 10px; width: 150px" />
-            <RadzenButton Text="@L["Common.Cancel"]" Click="() => ds.Close(false)"
-                      ButtonStyle="ButtonStyle.Secondary"
-                      Style="margin-bottom: 10px; width: 150px" />
-        </div>
-    );
+        cancelEdit();
+        var result = await DialogService.OpenAsync<AddRoomsDialog>(L["Rooms.New"], options: new DialogOptions { Width = "480px" });
+        if (result is not MyResponse<RoomRangeResult> { Data: not null } added)
+            return;
 
-        if (result is true)
-        {
-            var response = await _httpClient.PostAsJsonAsync("api/Room", @room);
-            var roomResponse = await response.ReadMyResponseAsync<RoomViewModel>();
-            if (!roomResponse.Error && roomResponse.Data is not null)
-            {
-                rooms.Add(roomResponse.Data);
-                await roomGrid.Reload();
-                await GetCapacityAsync();
-            }
-            _notification.Notify(
-                Notification.GetMessage(roomResponse.Error, roomResponse.Message));
-        }
+        rooms.AddRange(added.Data.Added);
+        await roomGrid.Reload();
+        await GetCapacityAsync();
+        _notification.Notify(Notification.GetMessage(false, added.Message));
     }
 
     protected async Task onDelete(RoomViewModel room)
     {
-        var result = await DialogService.Confirm(
-        L["Rooms.Delete.Message", room.Number],
-        L["Rooms.Delete.Title"],
-        new ConfirmOptions() { OkButtonText = L["Common.Delete"], CancelButtonText = L["Common.Cancel"] });
-
-        if (result is true)
+        cancelEdit();
+        var usageResponse = await (await _httpClient.GetAsync($"api/room/{room.Id}/usage")).ReadMyResponseAsync<RoomUsage>();
+        if (usageResponse.Error || usageResponse.Data is null)
         {
-            var response = await _httpClient.DeleteAsync("api/room/" + room.Id);
-            var roomResponse = await response.ReadMyResponseAsync<ushort>();
-            _notification.Notify(
-                Notification.GetMessage(roomResponse.Error, roomResponse.Message));
-            if (!roomResponse.Error)
+            _notification.Notify(Notification.GetMessage(true, usageResponse.Message));
+            return;
+        }
+
+        var usage = usageResponse.Data;
+        int subjects = usage.SubjectIds.Count;
+        string message = subjects == 0
+            ? L["Rooms.Delete.Message", room.Number]
+            : L["Rooms.Delete.InUse", room.Number, L.Plural("Common.SubjectCount", subjects),
+                L.Plural("Common.StudentCount", usage.StudentCount), subjects, usage.StudentCount];
+
+        var result = await DialogService.Confirm(message, L["Rooms.Delete.Title"],
+            new ConfirmOptions() { OkButtonText = L["Common.Delete"], CancelButtonText = L["Common.Cancel"] });
+        if (result is not true)
+            return;
+
+        var response = await _httpClient.DeleteAsync("api/room/" + room.Id);
+        var roomResponse = await response.ReadMyResponseAsync<ushort>();
+        _notification.Notify(
+            Notification.GetMessage(roomResponse.Error, roomResponse.Message));
+        if (roomResponse.Error)
+            return;
+
+        rooms.Remove(room);
+        await roomGrid.Reload();
+        await GetCapacityAsync();
+        if (subjects > 0)
+            await offerRedistribute(room.Number, usage.SubjectIds);
+    }
+
+    // Only the affected subjects, so the others keep their seating (including custom layouts)
+    private async Task offerRedistribute(ushort roomNumber, List<int> subjectIds)
+    {
+        var confirmed = await DialogService.Confirm(
+            L.Plural("Rooms.Redistribute.Message", subjectIds.Count, roomNumber), L["Rooms.Redistribute.Title"],
+            new ConfirmOptions() { OkButtonText = L["Rooms.Redistribute"], CancelButtonText = L["Rooms.Redistribute.Later"] });
+        if (confirmed is not true)
+            return;
+
+        foreach (var subjectId in subjectIds)
+        {
+            var response = await _httpClient.PostAsync($"api/distribution/{subjectId}", null);
+            var distributionResponse = await response.ReadMyResponseAsync<object>();
+            if (distributionResponse.Error)
             {
-                rooms.Remove(room);
-                await roomGrid.Reload();
-                await GetCapacityAsync();
+                _notification.Notify(Notification.GetMessage(true, distributionResponse.Message));
+                return;
             }
         }
+        _notification.Notify(Notification.GetMessage(false, L.Plural("Rooms.Redistribute.Done", subjectIds.Count)));
     }
-    protected async Task onEdit(RoomViewModel original)
-    {
-        // Dialog binds to a copy so Cancel/failed save leave the grid row untouched
-        var room = new RoomViewModel { Id = original.Id, Number = original.Number, Capacity = original.Capacity };
-        var result = await DialogService.OpenAsync(
-        L["Rooms.Dialog.EditTitle", room.Number], ds =>
-    @<div>
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label for="Number">@L["Rooms.Number"]</label>
-                    <input form="Number" @bind="@room.Number"
-                       type="number" min="0" max="999" class="form-control" />
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-group">
-                    <label for="Capacity">@L["Rooms.Capacity"]</label>
-                    <input @bind="@room.Capacity" form="Capacity"
-                       type="number" min="0" max="999" class="form-control" />
-                </div>
-            </div>
-        </div> <br />
-        <RadzenButton Text="@L["Common.Save"]" Click="() => ds.Close(true)"
-                  Style="margin-bottom: 10px; width: 150px" />
-        <RadzenButton Text="@L["Common.Cancel"]" Click="() => ds.Close(false)"
-                  ButtonStyle="ButtonStyle.Secondary"
-                  Style="margin-bottom: 10px; width: 150px" />
-        </div>
-    );
 
-        if (result is true)
+    RoomViewModel? editing;
+    int? draftNumber, draftCapacity;
+    bool editSubmitted, isSavingEdit;
+
+    string? NumberError => draftNumber is null or < 1 or > RoomRangeRequest.MaxNumber
+        ? L["Rooms.Validation.Number", RoomRangeRequest.MaxNumber].Value : null;
+
+    string? CapacityError => draftCapacity is null or < 1 or > RoomRangeRequest.MaxCapacity
+        ? L["Rooms.Validation.Capacity", RoomRangeRequest.MaxCapacity].Value : null;
+
+    string editInputClass(string? error) => editSubmitted && error is not null ? "w-100 invalid" : "w-100";
+
+    // The row itself is only changed after the server accepts the edit, so cancelling needs no revert
+    protected async Task onEdit(RoomViewModel room)
+    {
+        cancelEdit();
+        editing = room;
+        draftNumber = room.Number;
+        draftCapacity = room.Capacity;
+        editSubmitted = false;
+        await roomGrid.EditRow(room);
+    }
+
+    protected void onCancelEdit(RoomViewModel room)
+    {
+        if (editing == room)
+            cancelEdit();
+    }
+
+    private void cancelEdit()
+    {
+        if (editing is null)
+            return;
+        roomGrid.CancelEditRow(editing);
+        editing = null;
+    }
+
+    // keyup, not keydown: RadzenNumeric commits its value on change, which fires after keydown
+    private async Task onEditKey(KeyboardEventArgs e)
+    {
+        if (editing is null)
+            return;
+        if (e.Key == "Enter")
+            await onSave(editing);
+        else if (e.Key == "Escape")
+            cancelEdit();
+    }
+
+    protected async Task onSave(RoomViewModel room)
+    {
+        editSubmitted = true;
+        if (NumberError is not null || CapacityError is not null || isSavingEdit)
+            return;
+        if (draftNumber == room.Number && draftCapacity == room.Capacity)
         {
-            var response = await _httpClient.PutAsJsonAsync("api/room/", @room);
+            cancelEdit();
+            return;
+        }
+
+        isSavingEdit = true;
+        try
+        {
+            var update = new RoomViewModel { Id = room.Id, Number = (ushort)draftNumber!.Value, Capacity = (ushort)draftCapacity!.Value };
+            var response = await _httpClient.PutAsJsonAsync("api/room", update);
             var roomResponse = await response.ReadMyResponseAsync<RoomViewModel>();
-            if (!roomResponse.Error)
-            {
-                original.Number = room.Number;
-                original.Capacity = room.Capacity;
-                await roomGrid.Reload();
-                await GetCapacityAsync();
-            }
             _notification.Notify(
                 Notification.GetMessage(roomResponse.Error, roomResponse.Message));
+            if (roomResponse.Error)
+            {
+                cancelEdit();
+                return;
+            }
+
+            room.Number = update.Number;
+            room.Capacity = update.Capacity;
+            editing = null;
+            await roomGrid.UpdateRow(room);
+            await roomGrid.Reload();
+            await GetCapacityAsync();
+        }
+        finally
+        {
+            isSavingEdit = false;
         }
     }
 }

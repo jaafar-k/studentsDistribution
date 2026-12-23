@@ -385,7 +385,7 @@
     <value>قاعات الامتحانات وسعتها من المقاعد، وتُستخدم عند توزيع الطلاب.</value>
   </data>
   <data name="Rooms.New" xml:space="preserve">
-    <value>قاعة جديدة</value>
+    <value>إضافة قاعات</value>
   </data>
   <data name="Rooms.Number" xml:space="preserve">
     <value>الرقم</value>
@@ -429,14 +429,74 @@
   <data name="Rooms.Empty" xml:space="preserve">
     <value>لا توجد قاعات بعد. أضف قاعة لبدء توزيع الطلاب.</value>
   </data>
-  <data name="Rooms.Dialog.EditTitle" xml:space="preserve">
-    <value>تعديل القاعة {0}</value>
+  <data name="Rooms.Add.From" xml:space="preserve">
+    <value>رقم القاعة</value>
+  </data>
+  <data name="Rooms.Add.To" xml:space="preserve">
+    <value>حتى (اختياري)</value>
+  </data>
+  <data name="Rooms.Add.Capacity" xml:space="preserve">
+    <value>السعة لكل قاعة</value>
+  </data>
+  <data name="Rooms.Add.Hint" xml:space="preserve">
+    <value>املأ حقل «حتى» لإضافة سلسلة من القاعات. يتم تخطي الأرقام الموجودة مسبقًا.</value>
+  </data>
+  <data name="Rooms.Add.PreviewOne" xml:space="preserve">
+    <value>ستُضاف القاعة {0} بسعة {2}.</value>
+  </data>
+  <data name="Rooms.Add.PreviewRange" xml:space="preserve">
+    <value>ستُضاف القاعات من {1} إلى {2}، بسعة {4} لكل قاعة.</value>
+  </data>
+  <data name="Rooms.Add.SubmitOne" xml:space="preserve">
+    <value>إضافة القاعة</value>
+  </data>
+  <data name="Rooms.Add.Submit.One" xml:space="preserve">
+    <value>إضافة قاعة واحدة</value>
+  </data>
+  <data name="Rooms.Add.Submit.Other" xml:space="preserve">
+    <value>إضافة القاعات ({0})</value>
+  </data>
+  <data name="Rooms.Validation.Number" xml:space="preserve">
+    <value>أدخل رقم قاعة من 1 إلى {0}.</value>
+  </data>
+  <data name="Rooms.Validation.Order" xml:space="preserve">
+    <value>لا يمكن أن يكون «حتى» أقل من رقم القاعة.</value>
+  </data>
+  <data name="Rooms.Validation.TooMany" xml:space="preserve">
+    <value>يمكن إضافة {0} قاعة كحد أقصى في المرة الواحدة.</value>
+  </data>
+  <data name="Rooms.Validation.Capacity" xml:space="preserve">
+    <value>أدخل سعة من 1 إلى {0}.</value>
   </data>
   <data name="Rooms.Delete.Title" xml:space="preserve">
     <value>حذف القاعة</value>
   </data>
   <data name="Rooms.Delete.Message" xml:space="preserve">
     <value>هل تريد حذف القاعة {0}؟</value>
+  </data>
+  <data name="Rooms.Delete.InUse" xml:space="preserve">
+    <value>القاعة {0} مستخدمة في مواد عددها {3} (عدد الطلاب: {4}). حذفها يزيل مقاعدهم في هذه القاعة.</value>
+  </data>
+  <data name="Rooms.Redistribute" xml:space="preserve">
+    <value>إعادة التوزيع</value>
+  </data>
+  <data name="Rooms.Redistribute.Later" xml:space="preserve">
+    <value>ليس الآن</value>
+  </data>
+  <data name="Rooms.Redistribute.Title" xml:space="preserve">
+    <value>إعادة توزيع المواد</value>
+  </data>
+  <data name="Rooms.Redistribute.Message.One" xml:space="preserve">
+    <value>هل تريد إعادة توزيع المادة التي كانت تستخدم القاعة {1}؟ سيُعاد توزيع طلابها على القاعات المتبقية.</value>
+  </data>
+  <data name="Rooms.Redistribute.Message.Other" xml:space="preserve">
+    <value>هل تريد إعادة توزيع المواد التي كانت تستخدم القاعة {1} (عددها: {0})؟ سيُعاد توزيع طلابها على القاعات المتبقية.</value>
+  </data>
+  <data name="Rooms.Redistribute.Done.One" xml:space="preserve">
+    <value>تمت إعادة توزيع مادة واحدة</value>
+  </data>
+  <data name="Rooms.Redistribute.Done.Other" xml:space="preserve">
+    <value>عدد المواد المعاد توزيعها: {0}</value>
   </data>
   <data name="Students.Description" xml:space="preserve">
     <value>ابحث عن طالب لمعرفة قاعة امتحانه ومقعده في كل مادة.</value>

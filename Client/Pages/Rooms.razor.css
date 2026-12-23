@@ -11,3 +11,18 @@
     color: var(--app-danger);
     font-weight: 600;
 }
+
+/* No EditContext here, so Radzen's "valid modified" state says nothing about our validation */
+.room-edit ::deep .rz-spinner.modified {
+    outline: none;
+}
+
+.room-edit ::deep .rz-spinner.invalid {
+    outline: 1px solid var(--app-danger);
+}
+
+.room-edit .validation-message {
+    margin-top: 0.25rem;
+    font-size: 0.8rem;
+    white-space: normal;
+}
