@@ -40,6 +40,22 @@ namespace StudentsDistribution.Server.Controllers
             return MyResponse.Success(room.AsViewModel(), Messages.Get("AddedRoom", room.Number));
         }
 
+        [HttpPost("range")]
+        public async Task<MyResponse<RoomRangeResult>> AddRooms([FromBody] RoomRangeRequest request, CancellationToken cancellationToken)
+        {
+            var result = await _rooms.AddRoomsAsync(request, cancellationToken);
+            var message = result.Skipped.Count > 0
+                ? Messages.Get("AddedRoomsSkipped", result.Added.Count, string.Join(", ", result.Skipped))
+                : result.Added.Count == 1
+                    ? Messages.Get("AddedRoom", result.Added[0].Number)
+                    : Messages.Get("AddedRooms", result.Added.Count);
+            return MyResponse.Success(result, message);
+        }
+
+        [HttpGet("{id}/usage")]
+        public async Task<MyResponse<RoomUsage>> GetUsageAsync(int id, CancellationToken cancellationToken)
+            => MyResponse.Success(await _rooms.GetUsageAsync(id, cancellationToken), Messages.Get("LoadedRoomUsage"));
+
         [HttpPut]
         public async Task<MyResponse<RoomViewModel>> UpdateRoom([FromBody] Room room, CancellationToken cancellationToken)
         {

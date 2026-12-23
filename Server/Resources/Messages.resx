@@ -15,6 +15,9 @@
   <data name="UnexpectedError" xml:space="preserve"><value>An error occurred. Reload the page.</value></data>
   <data name="RoomNotFound" xml:space="preserve"><value>Room not found</value></data>
   <data name="RoomAlreadyExists" xml:space="preserve"><value>Room {0} already exists</value></data>
+  <data name="RoomsAlreadyExist" xml:space="preserve"><value>Rooms {0} to {1} already exist</value></data>
+  <data name="InvalidRoomRange" xml:space="preserve"><value>The first room number ({0}) must not be greater than the last ({1})</value></data>
+  <data name="TooManyRooms" xml:space="preserve"><value>Add at most {0} rooms at a time</value></data>
   <data name="InvalidRoomNumber" xml:space="preserve"><value>{0} is not a valid room number</value></data>
   <data name="InvalidRoomCapacity" xml:space="preserve"><value>{0} is not a valid room capacity</value></data>
   <data name="InvalidRoom" xml:space="preserve"><value>Invalid room</value></data>
@@ -58,6 +61,9 @@
   <data name="LoadedRoomCapacity" xml:space="preserve"><value>Loaded room capacity</value></data>
   <data name="LoadedRoom" xml:space="preserve"><value>Loaded room {0}</value></data>
   <data name="AddedRoom" xml:space="preserve"><value>Added Room {0}</value></data>
+  <data name="AddedRooms" xml:space="preserve"><value>Added {0} rooms</value></data>
+  <data name="AddedRoomsSkipped" xml:space="preserve"><value>Added {0} room(s). Skipped existing: {1}</value></data>
+  <data name="LoadedRoomUsage" xml:space="preserve"><value>Loaded room usage</value></data>
   <data name="UpdatedRoom" xml:space="preserve"><value>Updated Room {0}</value></data>
   <data name="DeletedRoom" xml:space="preserve"><value>Deleted Room {0}</value></data>
   <data name="LoadedDashboard" xml:space="preserve"><value>Loaded dashboard</value></data>

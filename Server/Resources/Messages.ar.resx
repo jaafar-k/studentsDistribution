@@ -15,6 +15,9 @@
   <data name="UnexpectedError" xml:space="preserve"><value>حدث خطأ. أعد تحميل الصفحة.</value></data>
   <data name="RoomNotFound" xml:space="preserve"><value>القاعة غير موجودة</value></data>
   <data name="RoomAlreadyExists" xml:space="preserve"><value>القاعة {0} موجودة مسبقًا</value></data>
+  <data name="RoomsAlreadyExist" xml:space="preserve"><value>القاعات من {0} إلى {1} موجودة مسبقًا</value></data>
+  <data name="InvalidRoomRange" xml:space="preserve"><value>يجب ألا يتجاوز رقم القاعة الأول ({0}) الرقم الأخير ({1})</value></data>
+  <data name="TooManyRooms" xml:space="preserve"><value>يمكن إضافة {0} قاعة كحد أقصى في المرة الواحدة</value></data>
   <data name="InvalidRoomNumber" xml:space="preserve"><value>{0} ليس رقم قاعة صالحًا</value></data>
   <data name="InvalidRoomCapacity" xml:space="preserve"><value>{0} ليست سعة قاعة صالحة</value></data>
   <data name="InvalidRoom" xml:space="preserve"><value>قاعة غير صالحة</value></data>
@@ -58,6 +61,9 @@
   <data name="LoadedRoomCapacity" xml:space="preserve"><value>تم تحميل سعة القاعات</value></data>
   <data name="LoadedRoom" xml:space="preserve"><value>تم تحميل القاعة {0}</value></data>
   <data name="AddedRoom" xml:space="preserve"><value>تمت إضافة القاعة {0}</value></data>
+  <data name="AddedRooms" xml:space="preserve"><value>عدد القاعات المضافة: {0}</value></data>
+  <data name="AddedRoomsSkipped" xml:space="preserve"><value>عدد القاعات المضافة: {0}. تم تخطي القاعات الموجودة: {1}</value></data>
+  <data name="LoadedRoomUsage" xml:space="preserve"><value>تم تحميل استخدام القاعة</value></data>
   <data name="UpdatedRoom" xml:space="preserve"><value>تم تحديث القاعة {0}</value></data>
   <data name="DeletedRoom" xml:space="preserve"><value>تم حذف القاعة {0}</value></data>
   <data name="LoadedDashboard" xml:space="preserve"><value>تم تحميل لوحة المعلومات</value></data>
